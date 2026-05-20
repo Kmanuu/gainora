@@ -28,8 +28,8 @@
 
 Antes que NADA del roadmap ambicioso.
 
-- [ ] Sincronización factura↔cobro — al pagar cobro, factura queda como pagada
-- [ ] Política y validación de fechas en facturas (pasado/futuro/hora)
+- [x] ~~Sincronización factura↔cobro — al pagar cobro, factura queda como pagada~~ → PR #1
+- [x] ~~Política y validación de fechas en facturas (pasado/futuro/hora)~~ → PR #2
 - [ ] Numeración correlativa blindada (transacción atómica, sin huecos)
 - [ ] Estados de factura blindados (borrador→emitida→pagada, no editar emitida)
 - [ ] Auditoría y fix de cálculos 303/130

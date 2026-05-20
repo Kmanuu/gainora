@@ -53,14 +53,18 @@ Ninguno.
 ## PRs abiertas (pendientes de revisar por ti)
 
 - 🟢 **[#1 — fix(payments): sincronizar Invoice↔Payment al cambiar status](https://github.com/Kmanuu/gainora-app/pull/1)**
-  Bug nº1 de Fase 0 resuelto. Helper unificado + 3 endpoints arreglados + 5 tests unitarios pasando en 83ms. Listo para review y merge.
+  Bug nº1 de Fase 0 resuelto. Helper unificado + 3 endpoints arreglados + 5 tests unitarios pasando en 83ms.
 
-## Sesión 2026-05-20 (interactiva con Claude)
+- 🟢 **[#2 — feat(invoices): validar fechas de emisión y vencimiento (Verifactu)](https://github.com/Kmanuu/gainora-app/pull/2)**
+  Bug nº2 de Fase 0 resuelto. Rechaza issueDate futura, antiguas (>60 días), dueDate anterior. Mensajes humanos. 16 tests verdes en 79ms.
 
-- 🎯 **Meta**: Fase 0 — sincronización factura↔cobro
-- ✅ Hecho: helper `invoicePaymentSync.ts` + fix en updatePayment, addPaymentTransaction y deletePaymentTransaction
-- 🧪 Tests: 5/5 verde
-- 🔗 PR: #1
+## Sesión 2026-05-20 12:13-12:25 (interactiva con Claude)
+
+- 🎯 **Meta**: arrancar Fase 0 a fondo
+- ✅ Bug factura↔cobro sincronizado (PR #1)
+- ✅ Política y validación de fechas de factura (PR #2)
+- 🧪 Tests añadidos: 21 unitarios, todos verde (5 sync + 16 fechas)
+- 🔗 PRs: #1 y #2, ambos con CI verde en jobs core (test-server + build-client)
 
 ## Tests pasando
 
