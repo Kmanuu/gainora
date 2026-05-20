@@ -38,6 +38,14 @@ Antes que NADA del roadmap ambicioso.
 - [ ] Autosave de borradores
 - [ ] Confirmaciones en acciones destructivas
 
+### Deuda técnica del setup (a sacar de soft-fail)
+
+- [ ] Arreglar los 19 errores ESLint del client (unused-vars, setState in effect, react-refresh)
+- [ ] Configurar `webServer` en `playwright.config.ts` para que E2E arranque server+client en CI
+- [ ] Añadir Vitest config al client (tests unitarios) + primeros tests
+- [ ] Quitar `continue-on-error` del job de lint cuando estén los 0 errores
+- [ ] Quitar `continue-on-error` del job de E2E cuando los tests pasen
+
 ---
 
 ## 🟠 FASE 1 — Basics pulidos + comodidades + features expo (~3-4 sem)

@@ -2,7 +2,7 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-20 — setup local completado
+**Última actualización:** 2026-05-20 — setup + GitHub + CI verde + email funcionando
 
 ---
 
@@ -12,7 +12,8 @@
 
 ## En curso
 
-✅ Setup local terminado. **Esperando 4 pasos manuales del usuario** (ver abajo).
+✅ Repo creado en `Kmanuu/gainora-app`. CI verde. Email diario funcionando.
+**Esperando 2 pasos manuales del usuario** (Claude GitHub App + desactivar training).
 
 ## Pasos del setup
 
@@ -27,14 +28,22 @@
 - [x] 9. Scripts Resend para email diario/semanal listos (.github/scripts/)
 - [x] 10. Primer commit local hecho (`0a80d64`)
 
-## Pasos manuales pendientes del usuario (4)
+## Pasos manuales completados ✅
 
-1. **`gh auth login`** en terminal (proceso interactivo)
-2. **Crear repo `gainora` en GitHub y pushear** — un solo comando una vez autenticado
-3. **Cuenta Resend gratis** + meter API key como secret en GitHub
-4. **Autorizar Claude GitHub App** + activar Routines en el panel de Anthropic
+1. ~~`gh auth login`~~ ✅ Autenticado como Kmanuu
+2. ~~Crear repo y push~~ ✅ `Kmanuu/gainora-app` privado
+3. ~~Resend + secrets~~ ✅ RESEND_API_KEY + REPORT_TO_EMAIL configurados, email de prueba recibido
 
-Instrucciones detalladas en el chat (Claude las soltó al terminar el setup).
+## Pasos manuales pendientes (2)
+
+4. **Autorizar Claude GitHub App** en el repo `gainora-app`
+5. **Desactivar model training** en settings Anthropic
+
+## Deuda técnica conocida (post-setup, se arregla en Fase 0/1)
+
+- 19 errores de ESLint en código del client (pre-existentes) → soft-fail en CI
+- Tests E2E Playwright requieren config `webServer` para arrancar server+client en CI → soft-fail
+- 0 tests en el server por ahora (Vitest pasa con `--passWithNoTests`)
 
 ## Bloqueos técnicos
 
