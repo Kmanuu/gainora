@@ -50,6 +50,18 @@
 
 Ninguno.
 
+## PRs abiertas (pendientes de revisar por ti)
+
+- 🟢 **[#1 — fix(payments): sincronizar Invoice↔Payment al cambiar status](https://github.com/Kmanuu/gainora-app/pull/1)**
+  Bug nº1 de Fase 0 resuelto. Helper unificado + 3 endpoints arreglados + 5 tests unitarios pasando en 83ms. Listo para review y merge.
+
+## Sesión 2026-05-20 (interactiva con Claude)
+
+- 🎯 **Meta**: Fase 0 — sincronización factura↔cobro
+- ✅ Hecho: helper `invoicePaymentSync.ts` + fix en updatePayment, addPaymentTransaction y deletePaymentTransaction
+- 🧪 Tests: 5/5 verde
+- 🔗 PR: #1
+
 ## Tests pasando
 
 N/A todavía — primer test CI corre cuando se haga el primer push al repo de GitHub.
