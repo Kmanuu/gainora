@@ -1,0 +1,60 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { env } from './config/env.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import authRoutes from './routes/auth.routes.js';
+import fixedCostRoutes from './routes/fixedCost.routes.js';
+import projectRoutes from './routes/project.routes.js';
+import timeEntryRoutes from './routes/timeEntry.routes.js';
+import varCostRoutes from './routes/varCost.routes.js';
+import dashboardRoutes from './routes/dashboard.routes.js';
+import meRoutes from './routes/me.routes.js';
+import clientRoutes from './routes/client.routes.js';
+import contractRoutes from './routes/contract.routes.js';
+import issueRoutes from './routes/issue.routes.js';
+import paymentRoutes from './routes/payment.routes.js';
+import planRoutes from './routes/plan.routes.js';
+import invoiceRoutes from './routes/invoice.routes.js';
+import demoRoutes from './routes/demo.routes.js';
+import adminRoutes from './routes/admin.routes.js';
+import teamRoutes from './routes/team.routes.js';
+import viesRoutes from './routes/vies.routes.js';
+import { startRollPaymentsCron } from './jobs/rollPaymentsCron.js';
+
+const app = express();
+
+app.use(helmet());
+const allowedOrigins = [env.CLIENT_URL, env.CLIENT_URL_PROD].filter(Boolean) as string[];
+app.use(cors({ origin: allowedOrigins }));
+app.use(express.json());
+
+// --- Rutas ---
+app.use('/api/auth', authRoutes);
+app.use('/api/v1/fixed-costs', fixedCostRoutes);
+app.use('/api/v1/projects', projectRoutes);
+app.use('/api/v1/time-entries', timeEntryRoutes);
+app.use('/api/v1/variable-costs', varCostRoutes);
+app.use('/api/v1/dashboard', dashboardRoutes);
+app.use('/api/v1/me', meRoutes);
+app.use('/api/v1/clients', clientRoutes);
+app.use('/api/v1/contracts', contractRoutes);
+app.use('/api/v1/issues', issueRoutes);
+app.use('/api/v1/payments', paymentRoutes);
+app.use('/api/v1/plans', planRoutes);
+app.use('/api/v1/invoices', invoiceRoutes);
+app.use('/api/v1/demo', demoRoutes);
+app.use('/api/v1/admin', adminRoutes);
+app.use('/api/v1/team', teamRoutes);
+app.use('/api/v1/vies', viesRoutes);
+
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+app.use(errorHandler);
+
+app.listen(env.PORT, '0.0.0.0', () => {
+  console.log(`Gainora API running on http://0.0.0.0:${env.PORT}`);
+  startRollPaymentsCron();
+});

@@ -1,0 +1,39 @@
+{
+  "name": "gainora",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Gainora — SaaS de facturación, tiempo y compliance fiscal para autónomos y pymes.",
+  "scripts": {
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev",
+    "build:client": "npm --prefix client run build",
+    "build:server": "npm --prefix server run build",
+    "build": "npm run build:server && npm run build:client",
+    "test:client": "echo 'No tests in client yet (Playwright corre en CI)'",
+    "test:server": "npm --prefix server run test -- --run",
+    "test": "npm run test:server",
+    "lint:client": "npm --prefix client run lint",
+    "lint:server": "echo 'No lint config in server yet — pendiente'",
+    "lint": "npm run lint:client",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\" --ignore-path .gitignore",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\" --ignore-path .gitignore",
+    "status": "node scripts/status.mjs",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^15.2.10",
+    "prettier": "^3.4.2"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": [
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

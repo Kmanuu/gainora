@@ -1,0 +1,83 @@
+# Dependencias
+node_modules/
+**/node_modules/
+
+# Builds
+dist/
+build/
+client/dist/
+server/dist/
+.next/
+out/
+
+# Test artifacts
+coverage/
+**/coverage/
+client/test-results/
+client/playwright-report/
+**/playwright-report/
+
+# Entornos
+.env
+.env.local
+.env.*.local
+.env.development.local
+.env.production.local
+.env.test.local
+client/.env*
+server/.env*
+!client/.env.example
+!server/.env.example
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Prisma generado
+**/src/generated/prisma/
+prisma/migrations/dev/
+
+# Husky internals (.husky/_ no se commitea)
+.husky/_/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Claude / IA local
+.claude/
+.aider*
+
+# Documentación interna sensible
+documentaciones/INDICE.md
+documentaciones/README-para-estudiar.md
+
+# Archivos de debug puntuales
+server/test.ts
+server/test_db.ts
+
+# Apuntes locales
+APUNTES.md
+.testing_hidden.md
+.testing_hidden/
+image/.testing_hidden/
+
+# Backups
+*.bak
+*.backup
+*.old
+
+# Sistema
+.history/

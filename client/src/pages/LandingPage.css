@@ -1,0 +1,236 @@
+.landing-page {
+  background: #050816;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #F5F7FA;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-feature-settings: 'ss01' on, 'cv11' on;
+}
+
+.landing-page::-webkit-scrollbar { width: 4px; }
+.landing-page::-webkit-scrollbar-track { background: #050816; }
+.landing-page::-webkit-scrollbar-thumb { background: rgba(10,132,255,.2); border-radius: 2px; }
+.landing-page::-webkit-scrollbar-thumb:hover { background: rgba(10,132,255,.4); }
+
+@keyframes mesh-drift {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  33%      { transform: translate(40px, -30px) rotate(40deg); }
+  66%      { transform: translate(-30px, 50px) rotate(-30deg); }
+}
+@keyframes mesh-drift-slow {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(-60px, 40px) scale(1.08); }
+}
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-12px); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes draw-line {
+  from { stroke-dashoffset: 1200; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes shimmer-line {
+  0%, 100% { opacity: .4; }
+  50%      { opacity: 1; }
+}
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.4); opacity: .55; }
+}
+@keyframes ring-pulse {
+  0%   { transform: scale(.95); opacity: .9; }
+  100% { transform: scale(2.4);  opacity: 0; }
+}
+
+.landing-page .mesh        { animation: mesh-drift 22s ease-in-out infinite; }
+.landing-page .mesh-slow   { animation: mesh-drift-slow 30s ease-in-out infinite; }
+.landing-page .float-soft  { animation: float-soft 8s ease-in-out infinite; }
+.landing-page .draw-chart  { animation: draw-line 2.4s ease-out forwards; }
+.landing-page .shimmer     { animation: shimmer-line 4s ease-in-out infinite; }
+.landing-page .pulse-dot   { animation: pulse-dot 1.6s ease-in-out infinite; }
+
+.landing-page input[type=range] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(10,132,255,.4), rgba(94,92,230,.18));
+  outline: none;
+  cursor: pointer;
+}
+.landing-page input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 3px solid #0A84FF;
+  box-shadow: 0 0 0 6px rgba(10,132,255,.18), 0 4px 12px rgba(10,132,255,.4);
+  cursor: pointer;
+  transition: transform .18s ease;
+}
+.landing-page input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+
+/* Spotlight card */
+.landing-page .spotlight {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.landing-page .spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(420px circle at var(--x, 50%) var(--y, 50%),
+    rgba(94,92,230,.22) 0%,
+    rgba(10,132,255,.18) 30%,
+    transparent 60%);
+  opacity: 0;
+  transition: opacity .3s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+.landing-page .spotlight:hover {
+  border-color: rgba(10,132,255,.35) !important;
+}
+.landing-page .spotlight:hover::before { opacity: 1; }
+.landing-page .spotlight > * { position: relative; z-index: 2; }
+
+/* Body bg lock */
+body.landing-active {
+  background-color: #050816 !important;
+  color: #F5F7FA !important;
+}
+
+/* Selection */
+.landing-page ::selection { background: rgba(10,132,255,.35); color: #FFFFFF; }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Responsive + Apple Human Interface Guidelines (HIG)
+   - Tap targets ≥ 44×44 (Apple HIG mandatorio)
+   - Safe area insets para iPhone con notch / Dynamic Island
+   - Espaciado generoso (Apple respeta el whitespace incluso en móvil)
+   - Jerarquía tipográfica clara y line-height relajado
+   - Padding horizontal mínimo de 20px en móvil (Apple HIG)
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* Safe area para iPhone modernos (notch / Dynamic Island) */
+.landing-page nav {
+  padding-left: max(20px, env(safe-area-inset-left)) !important;
+  padding-right: max(20px, env(safe-area-inset-right)) !important;
+}
+
+@media (max-width: 768px) {
+  .landing-page section {
+    padding-left: max(20px, env(safe-area-inset-left)) !important;
+    padding-right: max(20px, env(safe-area-inset-right)) !important;
+  }
+
+  /* Nav: compacta pero respetando 44px tap target */
+  .landing-page nav { padding: 0 16px !important; height: 56px !important; }
+  .landing-page nav button,
+  .landing-page nav a {
+    font-size: 13px !important;
+    min-height: 44px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+
+  /* Demo del dashboard: la sidebar y la tabla ya tienen `hidden sm:block`,
+     pero el grid padre sigue con `200px 1fr`. Lo colapsamos a 1 columna. */
+  #dashboard-mock > div:nth-child(2) {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* KPI cards: 3→1 columna */
+  #dashboard-mock div[style*="repeat(3, 1fr)"] {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+
+  /* Tablas con 5 columnas que asoman tras el `hidden sm:block` (por si acaso) */
+  #dashboard-mock div[style*="1.6fr 1fr"] {
+    grid-template-columns: 1fr !important;
+    gap: 4px !important;
+  }
+
+  /* Heatmap 6 columnas → 3 en móvil */
+  .landing-page section[id="flow"] div[style*="repeat(6, 1fr)"] {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+
+  /* Grids 1fr 1fr genéricos → 1 columna en móvil
+     (pricing, sección hero/dashboard layout, etc.) */
+  .landing-page section[id="pricing"] div[style*="repeat(2, 1fr)"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Padding generoso entre secciones (Apple HIG: respira) */
+  .landing-page section[id="flow"],
+  .landing-page section[id="fiscal"],
+  .landing-page section[id="pricing"],
+  .landing-page section[id="about"] {
+    padding-top: 72px !important;
+    padding-bottom: 72px !important;
+  }
+
+  /* Tipografía Apple-like: tracking más relajado, line-height generoso */
+  .landing-page h1 {
+    line-height: 1.08 !important;
+    letter-spacing: -.025em !important;
+  }
+  .landing-page h2 {
+    line-height: 1.12 !important;
+    letter-spacing: -.022em !important;
+    font-size: clamp(28px, 5.5vw, 48px) !important;
+  }
+  .landing-page p {
+    line-height: 1.55 !important;
+  }
+
+  /* Botones primary/CTA: tap target 44×44 y padding cómodo */
+  .landing-page button[style*="background"],
+  .landing-page a[style*="background"] {
+    min-height: 44px !important;
+  }
+
+  /* Safe area inferior para iPhone con home indicator */
+  .landing-page > footer,
+  .landing-page section:last-of-type {
+    padding-bottom: max(72px, env(safe-area-inset-bottom)) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  /* iPhone SE / Mini / Android pequeño */
+
+  /* KPI grid: a una sola columna en pantallas muy pequeñas */
+  #dashboard-mock div[style*="repeat(3, 1fr)"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Hero más compacto en pantallas pequeñas */
+  .landing-page section:first-of-type {
+    padding-top: 96px !important;
+    padding-bottom: 56px !important;
+  }
+
+  /* Tipografía hero un punto más controlada */
+  .landing-page h1 {
+    font-size: clamp(30px, 9vw, 44px) !important;
+  }
+
+  /* Pills y badges: que no se desborden */
+  .landing-page section:first-of-type div[style*="border-radius: 999"] {
+    font-size: 11px !important;
+    padding: 6px 12px !important;
+  }
+}

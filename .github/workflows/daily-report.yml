@@ -1,0 +1,29 @@
+name: Daily Report
+
+on:
+  schedule:
+    # 19:00 UTC = 21:00 Madrid (CEST verano) / 20:00 CET invierno
+    - cron: '0 19 * * 1-6'
+  workflow_dispatch:
+
+jobs:
+  send-daily-report:
+    name: Send daily report by email (Resend)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Send report
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          REPORT_TO_EMAIL: ${{ secrets.REPORT_TO_EMAIL }}
+          REPORT_FROM_EMAIL: ${{ secrets.REPORT_FROM_EMAIL || 'onboarding@resend.dev' }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+        run: node .github/scripts/send-daily-report.mjs
