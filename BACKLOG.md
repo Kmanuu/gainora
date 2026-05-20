@@ -30,8 +30,8 @@ Antes que NADA del roadmap ambicioso.
 
 - [x] ~~Sincronización factura↔cobro — al pagar cobro, factura queda como pagada~~ → PR #1
 - [x] ~~Política y validación de fechas en facturas (pasado/futuro/hora)~~ → PR #2
-- [ ] Numeración correlativa blindada (transacción atómica, sin huecos)
-- [ ] Estados de factura blindados (borrador→emitida→pagada, no editar emitida)
+- [x] ~~Numeración correlativa blindada~~ → audit 2026-05-20: ya implementado en `issueInvoice` con `prisma.$transaction` + `invoiceSeries.update({ increment: 1 })` (lock de fila Postgres). Sin huecos posibles.
+- [x] ~~Estados de factura blindados~~ → audit 2026-05-20: `updateInvoice`, `deleteInvoice`, `issueInvoice`, `voidInvoice` ya validan transiciones de estado con mensajes humanos en `AppError(409, ...)`.
 - [ ] Auditoría y fix de cálculos 303/130
 - [ ] Mensajes de error humanos (nada de "Error 500")
 - [ ] Validación inline en formularios mientras se escribe
