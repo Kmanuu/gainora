@@ -52,19 +52,21 @@ Ninguno.
 
 ## PRs abiertas (pendientes de revisar por ti)
 
-- 🟢 **[#1 — fix(payments): sincronizar Invoice↔Payment al cambiar status](https://github.com/Kmanuu/gainora-app/pull/1)**
-  Bug nº1 de Fase 0 resuelto. Helper unificado + 3 endpoints arreglados + 5 tests unitarios pasando en 83ms.
+- 🟢 **[#1 — fix(payments): sincronizar Invoice↔Payment al cambiar status](https://github.com/Kmanuu/gainora-app/pull/1)** — 5 tests
+- 🟢 **[#2 — feat(invoices): validar fechas de emisión y vencimiento (Verifactu)](https://github.com/Kmanuu/gainora-app/pull/2)** — 16 tests
+- 🟢 **[#3 — feat(errors): errorHandler con mensajes humanos y Prisma errors traducidos](https://github.com/Kmanuu/gainora-app/pull/3)** — 11 tests
 
-- 🟢 **[#2 — feat(invoices): validar fechas de emisión y vencimiento (Verifactu)](https://github.com/Kmanuu/gainora-app/pull/2)**
-  Bug nº2 de Fase 0 resuelto. Rechaza issueDate futura, antiguas (>60 días), dueDate anterior. Mensajes humanos. 16 tests verdes en 79ms.
+## Sesión 2026-05-20 12:13-12:35 (interactiva con Claude)
 
-## Sesión 2026-05-20 12:13-12:25 (interactiva con Claude)
-
-- 🎯 **Meta**: arrancar Fase 0 a fondo
-- ✅ Bug factura↔cobro sincronizado (PR #1)
-- ✅ Política y validación de fechas de factura (PR #2)
-- 🧪 Tests añadidos: 21 unitarios, todos verde (5 sync + 16 fechas)
-- 🔗 PRs: #1 y #2, ambos con CI verde en jobs core (test-server + build-client)
+- 🎯 **Meta**: Fase 0 a fondo
+- ✅ Bug factura↔cobro sincronizado (PR #1, 5 tests)
+- ✅ Política y validación de fechas de factura (PR #2, 16 tests)
+- ✅ ErrorHandler humano + Prisma errors traducidos (PR #3, 11 tests)
+- ✅ Audit: numeración correlativa ya estaba blindada (marcado en BACKLOG)
+- ✅ Audit: estados de factura ya estaban blindados (marcado en BACKLOG)
+- 🧪 **Total tests añadidos: 32, todos verdes** (5 + 16 + 11)
+- 🔗 3 PRs abiertas, todas con CI verde en jobs core
+- 🤖 Routine `Nightly Auto-Coder` disparada manualmente (ver claude.ai/code/routines)
 
 ## Tests pasando
 

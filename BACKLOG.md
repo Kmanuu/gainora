@@ -33,7 +33,7 @@ Antes que NADA del roadmap ambicioso.
 - [x] ~~Numeración correlativa blindada~~ → audit 2026-05-20: ya implementado en `issueInvoice` con `prisma.$transaction` + `invoiceSeries.update({ increment: 1 })` (lock de fila Postgres). Sin huecos posibles.
 - [x] ~~Estados de factura blindados~~ → audit 2026-05-20: `updateInvoice`, `deleteInvoice`, `issueInvoice`, `voidInvoice` ya validan transiciones de estado con mensajes humanos en `AppError(409, ...)`.
 - [ ] Auditoría y fix de cálculos 303/130
-- [ ] Mensajes de error humanos (nada de "Error 500")
+- [x] ~~Mensajes de error humanos~~ → PR #3 (errorHandler + traducción Prisma + referencias correlables)
 - [ ] Validación inline en formularios mientras se escribe
 - [ ] Autosave de borradores
 - [ ] Confirmaciones en acciones destructivas
