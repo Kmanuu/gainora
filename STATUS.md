@@ -2,7 +2,7 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-20 13:34 — **11 PRs mergeadas, 99 tests verde, CI 100% verde y hard-fail en TODOS los jobs (lint, vitest server, vitest client, build, E2E)**
+**Última actualización:** 2026-05-20 13:38 — **12 PRs mergeadas, 112 tests verde, CI 100% verde y hard-fail**
 
 ---
 
@@ -27,6 +27,7 @@
 - ✅ **#11** fix(seed): clientId obligatorio + Client interno para productos propios
 - ✅ **#12** fix(e2e): selectores inequívocos en cp02-plans
 - ✅ **#13** test.fixme cp02-plans CRUD + **E2E en VERDE por primera vez** (hard-fail activo)
+- ✅ **#14** test(vies): 13 tests para validación intracomunitaria de NIFs
 
 ## PRs abiertas
 
