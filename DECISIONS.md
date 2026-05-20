@@ -55,3 +55,10 @@
 
 **Decidido:** Routines y Claude solo pushean a ramas `claude/*`. `main` blindado. PRs revisados por usuario antes de merge.
 **Razón:** comportamiento por defecto de la Claude GitHub App. Implementa naturalmente la revisión humana semanal.
+
+## 2026-05-20 — Primera Routine creada
+
+**Decidido:** una sola Routine inicial conservadora: `Gainora — Nightly Auto-Coder`, cron `0 20 * * *` (22:00 Madrid CEST), modelo Sonnet, bounded a 1 tarea AUTO_SAFE o ítem de deuda técnica por noche.
+**ID:** `trig_01Tgs5eLYdo1gXf47jBdepse`
+**URL:** https://claude.ai/code/routines/trig_01Tgs5eLYdo1gXf47jBdepse
+**Razón:** validar el ciclo end-to-end con una sola Routine antes de expandir. Si funciona bien tras 1-2 noches, añadiremos más (mañana de planificación, buffer diurno, etc.). Si no funciona, ajustamos prompt o quitamos. 1/15 del cap diario consumido.
