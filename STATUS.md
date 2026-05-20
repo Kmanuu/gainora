@@ -2,7 +2,7 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-20 — Fase 0 al 67%, 3 PRs mergeadas + 1 PR de Routine pendiente
+**Última actualización:** 2026-05-20 — Fase 0 al 78%, 6 PRs mergeadas + lint hard-fail activo + 73 tests verde
 
 ---
 
@@ -19,11 +19,13 @@
 - ✅ **#1** fix(payments): sincronización Invoice↔Payment — 5 tests
 - ✅ **#2** feat(invoices): validación de fechas Verifactu — 16 tests
 - ✅ **#3** feat(errors): errorHandler humano + Prisma traducidos — 11 tests
+- ✅ **#4** fix(lint): reducir errores ESLint del client de 18 a 6 (de la Routine)
+- ✅ **#6** fix(lint): cerrar últimos 6 errores + activar lint hard-fail en CI
+- ✅ **#7** test(payment-math): 41 tests unitarios para las 8 funciones puras críticas
 
-## PRs abiertas (pendientes de revisión)
+## PRs abiertas
 
-- 🟢 **[#4 — fix(lint): reducir errores ESLint del client de 18 a 6](https://github.com/Kmanuu/gainora-app/pull/4)** *(de la Routine)*
-  Deuda técnica del setup: 12 errores ESLint resueltos. Quedan 6 en `ContractsTab.tsx` (extracción de constantes a archivo aparte).
+Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 
 ## Sesión 2026-05-20 12:13-12:38 (interactiva con Claude)
 
@@ -47,9 +49,9 @@
 
 ## Deuda técnica conocida
 
-- ~~19 errores ESLint del client~~ → bajados a 6 (PR #4 al mergear) → quedan 6 → próximo paso: extraer constants
-- Tests E2E Playwright requieren config `webServer` para arrancar server+client en CI → soft-fail
-- 0 tests en el server cuando aún no había código de tests → ahora hay 32, ya no es deuda
+- ~~19 errores ESLint del client~~ → **0 errores, 0 warnings, hard-fail activo** (PRs #4 + #6)
+- Tests E2E Playwright requieren config `webServer` para arrancar server+client en CI → soft-fail (única deuda viva)
+- 73 tests unitarios en el server (de 0 iniciales)
 
 ## Bloqueos técnicos
 
@@ -57,6 +59,8 @@ Ninguno.
 
 ## Próximo objetivo
 
-- Cerrar los 6 errores ESLint restantes (`ContractsTab.tsx`)
-- Una vez verde el lint, quitar `continue-on-error` del job de lint en CI
-- Atacar siguiente ítem de Fase 0: autosave / validación inline / cálculos 303-130
+- ~~Cerrar los 6 errores ESLint restantes~~ ✅ PR #6
+- ~~Quitar `continue-on-error` del job lint~~ ✅ PR #6
+- Auditoría completa de cálculos 303 / 130 — requiere extraer a servicio y testear con casos AEAT (sesión dedicada larga, no cabía en esta tarde)
+- Frontend: confirmaciones en acciones destructivas, autosave, validación inline
+- Configurar `webServer` en Playwright para quitar el último soft-fail de CI
