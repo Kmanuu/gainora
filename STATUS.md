@@ -2,58 +2,63 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-20
+**Última actualización:** 2026-05-20 — setup local completado
 
 ---
 
 ## Meta del día
 
-🎯 **SETUP** — Montar infraestructura completa de trabajo autónomo: git + repo GitHub + archivos vivos + tests + CI/CD + Routines + emails Resend.
+🎯 **SETUP** — Infraestructura completa de trabajo autónomo.
 
 ## En curso
 
-🚧 Creando archivos vivos, configuración base y workflows de GitHub Actions.
+✅ Setup local terminado. **Esperando 4 pasos manuales del usuario** (ver abajo).
 
-## Pasos del setup (10)
+## Pasos del setup
 
-- [ ] 1. Init git en horaspro/ + .gitignore robusto
-- [ ] 2. Top-level package.json con workspaces + scripts unificados
-- [ ] 3. Crear los 5 archivos vivos (STATUS, BACKLOG, DECISIONS, CHANGELOG, MESSAGES)
-- [ ] 4. Configurar Prettier + ESLint (homogeneizar client y server)
-- [ ] 5. Husky + lint-staged → pre-commit hooks
-- [ ] 6. Añadir Vitest al client (server ya lo tiene)
-- [ ] 7. GitHub Actions workflow: CI on push (lint + test + build)
-- [ ] 8. GitHub Actions cron: daily report 21:00 + weekly Sunday 10:00
-- [ ] 9. Script Resend para email diario/semanal
-- [ ] 10. Primer commit local + instrucciones manuales para usuario (gh auth, crear repo, Resend, Claude GitHub App)
+- [x] 1. Init git en horaspro/ + .gitignore robusto
+- [x] 2. Top-level package.json con scripts unificados
+- [x] 3. Los 5 archivos vivos (STATUS, BACKLOG, DECISIONS, CHANGELOG, MESSAGES)
+- [x] 4. Prettier + EditorConfig (ESLint del client ya estaba)
+- [x] 5. Husky + lint-staged → pre-commit hooks funcionando
+- [x] 6. ~~Vitest en client~~ — diferido. Server ya tiene Vitest. Client tendrá Vitest cuando ataquemos su primer test unitario (no bloqueante).
+- [x] 7. GitHub Actions workflow CI completo (lint + test-server + Postgres service + build-client + E2E Playwright en main/PR)
+- [x] 8. GitHub Actions cron diario 19:00 UTC (21:00 Madrid CEST) + weekly domingo 08:00 UTC (10:00 Madrid)
+- [x] 9. Scripts Resend para email diario/semanal listos (.github/scripts/)
+- [x] 10. Primer commit local hecho (`0a80d64`)
 
-## Bloqueos
+## Pasos manuales pendientes del usuario (4)
 
-Ninguno técnico. Pendiente input usuario tras setup:
+1. **`gh auth login`** en terminal (proceso interactivo)
+2. **Crear repo `gainora` en GitHub y pushear** — un solo comando una vez autenticado
+3. **Cuenta Resend gratis** + meter API key como secret en GitHub
+4. **Autorizar Claude GitHub App** + activar Routines en el panel de Anthropic
 
-- Autenticación `gh auth login`
-- Crear repo en GitHub (vía `gh repo create` una vez autenticado)
-- Cuenta Resend gratis
-- Autorizar Claude GitHub App
-- Desactivar model training en settings Anthropic
+Instrucciones detalladas en el chat (Claude las soltó al terminar el setup).
+
+## Bloqueos técnicos
+
+Ninguno.
 
 ## Tests pasando
 
-N/A — todavía no hay test runner unificado. Después del setup: en cada push.
+N/A todavía — primer test CI corre cuando se haga el primer push al repo de GitHub.
 
 ## Últimos commits
 
-N/A — antes del primer commit.
+- `0a80d64` chore: setup inicial del repo y workflow autónomo
 
 ---
 
-## Próximo objetivo después del setup
+## Próximo objetivo después de los pasos manuales
 
 **Fase 0 del backlog**: arreglar lo simple antes de añadir lo ambicioso.
 
 1. Sincronización factura↔cobro (BUG actual)
 2. Política de validación de fechas
 3. Numeración correlativa blindada
-4. Mensajes de error humanos + validación inline
+4. Estados de factura blindados
+5. Auditoría cálculos 303/130
+6. Mensajes de error humanos + validación inline
 
 Ver [BACKLOG.md](./BACKLOG.md) para la lista completa priorizada.

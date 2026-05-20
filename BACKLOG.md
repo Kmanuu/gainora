@@ -8,17 +8,19 @@
 
 ---
 
-## 🔧 FASE -1 — Setup (en curso)
+## 🔧 FASE -1 — Setup (casi cerrado)
 
-- [ ] Init git, GitHub repo `gainora`, .gitignore
-- [ ] Top-level package.json + workspaces
-- [ ] Prettier + ESLint homogéneo client/server
-- [ ] Husky + lint-staged pre-commit
-- [ ] Vitest en client (server ya lo tiene)
-- [ ] GitHub Actions CI (lint+test+build on push)
-- [ ] GitHub Actions cron diario 21:00 + semanal domingo 10:00
-- [ ] Script Resend email reports
-- [ ] Routines Anthropic configuradas (cuando se autorice GitHub App)
+- [x] Init git, .gitignore robusto, primer commit local (`0a80d64`)
+- [x] Top-level package.json con scripts unificados
+- [x] Prettier + EditorConfig + lint-staged
+- [x] Husky pre-commit funcionando
+- [x] GitHub Actions CI (lint + test-server + Postgres + build-client + E2E)
+- [x] GitHub Actions cron diario 19:00 UTC + weekly domingo 08:00 UTC
+- [x] Scripts Resend para email diario/semanal
+- [ ] **Pendiente usuario**: `gh auth login` + crear repo GitHub + push inicial
+- [ ] **Pendiente usuario**: cuenta Resend + secret en GitHub
+- [ ] **Pendiente usuario**: autorizar Claude GitHub App + activar Routines
+- [ ] Vitest en client (diferido, no bloqueante)
 
 ---
 
