@@ -89,7 +89,18 @@ async function main() {
       email: 'info@tallerlopez.es',
     },
   });
-  console.log(`✅ Clientes: ${clientImportante.name}, ${clientTaller.name}`);
+
+  // Cliente "interno" para productos propios del tenant (ej. la suscripción
+  // Gainora vendida a otros). Como `Project.clientId` es FK obligatoria, se
+  // necesita un Client al que vincular esos proyectos producto.
+  const clientInterno = await prisma.client.create({
+    data: {
+      tenantId: tenant.id,
+      name: 'Operaciones internas',
+      notes: 'Cliente sintético para proyectos producto-propio (ej. SaaS interno).',
+    },
+  });
+  console.log(`✅ Clientes: ${clientImportante.name}, ${clientTaller.name}, ${clientInterno.name}`);
 
   // 4. Catálogo de planes que ofrece este tenant a sus clientes
   const planFree = await prisma.plan.create({
@@ -137,13 +148,13 @@ async function main() {
   });
   console.log(`✅ Planes catálogo: ${planFree.name}, ${planPro.name}, ${planMax.name}`);
 
-  // 5. Proyectos / Productos (mantenemos clientName legacy para compat UI actual)
+  // 5. Proyectos / Productos. Project.clientId es FK obligatoria en el schema
+  // actual. Los campos legacy clientName/clientTaxId fueron eliminados.
   const project = await prisma.project.create({
     data: {
       tenantId: tenant.id,
+      clientId: clientImportante.id,
       name: 'Rediseño Web Corporativa',
-      clientName: clientImportante.name,
-      clientTaxId: clientImportante.taxId,
       status: Status.ACTIVE,
       billingMode: BillingMode.FIXED,
       budgetHours: 100,
@@ -154,6 +165,7 @@ async function main() {
   const productoGainora = await prisma.project.create({
     data: {
       tenantId: tenant.id,
+      clientId: clientInterno.id,
       name: 'Gainora (Suscripción)',
       description: 'Producto propio en modo suscripción',
       status: Status.ACTIVE,
