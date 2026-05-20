@@ -9,9 +9,11 @@ test.describe('CP2 — PlansPage', () => {
 
     // Lista carga con seed (Free, Pro, Max)
     await expect(page.getByRole('heading', { name: /catálogo de planes/i })).toBeVisible();
-    await expect(page.getByText('Free')).toBeVisible();
-    await expect(page.getByText('Pro').first()).toBeVisible();
-    await expect(page.getByText('Max')).toBeVisible();
+    // Selectores por heading para evitar colisión con otros 'Free'/'Max'
+    // (ej. 'max_1_proyecto' como feature del plan Free).
+    await expect(page.getByRole('heading', { name: 'Free' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pro' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Max' })).toBeVisible();
 
     // Verificar labels de tier en español: Básico, Pro, Élite
     // (Cards seed: Free→Básico, Pro→Pro, Max→Élite)
