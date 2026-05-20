@@ -38,8 +38,8 @@
 
 ## 2026-05-20 — Repo
 
-**Decidido:** repo nuevo en GitHub privado bajo cuenta `manuL`, separado del de Proyecto 2GS. Git inicializado en `/Users/kmanu/Desktop/Gainora/horaspro/`.
-**Razón:** desacoplar completamente del proyecto que están corrigiendo los profesores. GitHub Pro Student lo cubre gratis.
+**Decidido:** repo nuevo `Kmanuu/gainora-app` privado en GitHub, separado del de Proyecto 2GS (que conserva el nombre `gainora`). Git inicializado en `/Users/kmanu/Desktop/Gainora/horaspro/`.
+**Razón:** desacoplar completamente del proyecto que están corrigiendo los profesores. GitHub Pro Student lo cubre gratis. Se descartó renombrar el repo del insti por riesgo no nulo en las integraciones Vercel/Railway.
 
 ## 2026-05-20 — Modelo a usar en Routines
 

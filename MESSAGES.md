@@ -4,7 +4,7 @@
 >
 > **Cómo añadir un mensaje (3 vías):**
 >
-> 1. **GitHub web (rápido)**: edita este archivo en github.com/manuL/gainora → añade el mensaje al final → commit.
+> 1. **GitHub web (rápido)**: edita este archivo en github.com/Kmanuu/gainora-app → añade el mensaje al final → commit.
 > 2. **GitHub mobile app**: lo mismo desde el móvil.
 > 3. **En sesión interactiva**: simplemente dímelo en el chat (lo proceso en directo, no hace falta este archivo).
 >
