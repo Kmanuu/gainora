@@ -2,7 +2,7 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-20 13:42 — **13 PRs mergeadas, 126 tests verde, CI 100% verde y hard-fail**
+**Última actualización:** 2026-05-20 20:14 — **PR #16 abierta, 143 tests server (43 nuevos), CI 100% verde**
 
 ---
 
@@ -32,7 +32,7 @@
 
 ## PRs abiertas
 
-Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
+- 🔄 **[#16](https://github.com/Kmanuu/gainora-app/pull/16)** test(profitability): 43 tests unitarios para el motor de rentabilidad
 
 ## Métricas finales del día
 
@@ -53,7 +53,15 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
 - 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
 
-## Última Routine: 2026-05-20 (Nightly Auto-Coder)
+## Última Routine: 2026-05-20 ~20:14 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Tests unitarios para `profitability.ts` — motor puro de rentabilidad sin cobertura
+- ✅ Creado `server/src/services/profitability.test.ts`: **43 tests nuevos**, todos verdes
+- 📊 Cubre: `round2`, `normalizeToMonthly`, `calculatePartBreakdown`, `calculateSharedMaintenance`, `calculateContractProfitability` (4 modos), `calculateBusinessMetrics`
+- 📈 Server: **100 → 143 tests** | Total: **126 → 169 tests**
+- 🔗 PR: **[#16](https://github.com/Kmanuu/gainora-app/pull/16)**
+
+## Routine anterior: 2026-05-20 (Nightly Auto-Coder, anterior)
 
 - 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client
 - ✅ Errores reducidos: **18 → 6** (12 resueltos en 11 archivos)
@@ -66,7 +74,7 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 
 - ~~19 errores ESLint del client~~ → **0 errores, 0 warnings, hard-fail activo** (PRs #4 + #6)
 - ~~Tests E2E Playwright requieren config `webServer`~~ → **E2E corre con Postgres+seed y hard-fail** (PRs #9 + #11 + #12 + #13)
-- 99 tests unitarios entre server y client
+- 169 tests unitarios entre server y client (143 server + 26 client)
 - **Único `test.fixme` vivo**: `cp02-plans › lista, crear, archivar, reactivar, eliminar` (timeout selectOption en headless, no bloquea, anotado para investigar)
 
 ## Bloqueos técnicos
