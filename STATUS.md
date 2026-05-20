@@ -2,7 +2,7 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-20 — Fase 0 al 78%, 6 PRs mergeadas + lint hard-fail activo + 73 tests verde
+**Última actualización:** 2026-05-20 13:08 — Fase 0 al 78%, **7 PRs mergeadas**, **99 tests verde**, lint hard-fail, deuda técnica del setup casi cerrada
 
 ---
 
@@ -22,10 +22,19 @@
 - ✅ **#4** fix(lint): reducir errores ESLint del client de 18 a 6 (de la Routine)
 - ✅ **#6** fix(lint): cerrar últimos 6 errores + activar lint hard-fail en CI
 - ✅ **#7** test(payment-math): 41 tests unitarios para las 8 funciones puras críticas
+- ✅ **#8** feat(client): Vitest + 26 tests para utilidades de formato
 
 ## PRs abiertas
 
 Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
+
+## Métricas finales del día
+
+- **8 PRs procesadas** (7 mergeadas, 1 cerrada como redundante por trabajo en paralelo de la Routine)
+- **99 tests verde** (73 server + 26 client), de 0 al inicio del día
+- **0 errores lint, 0 warnings** en client (de 19 iniciales)
+- **Lint y test client en hard-fail** — CI ya enforce verde
+- **5 ítems de Fase 0** cerrados con código + 2 con audit (de 9 totales)
 
 ## Sesión 2026-05-20 12:13-12:38 (interactiva con Claude)
 
