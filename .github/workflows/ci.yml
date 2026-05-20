@@ -120,32 +120,71 @@ jobs:
     runs-on: ubuntu-latest
     needs: [build-client, test-server]
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
-    # Soft-fail por ahora: tests E2E pre-existentes necesitan que el server+client
-    # estén levantados durante el run (webServer config en playwright). Se arregla
-    # en Fase 0 cuando configuremos playwright.config.ts con webServer + DB de prueba.
-    continue-on-error: true
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: gainora
+          POSTGRES_PASSWORD: gainora_dev
+          POSTGRES_DB: gainora_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://gainora:gainora_dev@localhost:5432/gainora_e2e
+      NODE_ENV: test
+      PORT: 3001
+      CLIENT_URL: http://localhost:5173
+      JWT_SECRET: ci-e2e-secret-min-32-chars-for-jwt-tests
+      JWT_EXPIRES_IN: 15m
+      REFRESH_TOKEN_EXPIRES_IN: 7d
+      VIES_URL: https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number
+      VIES_STRICT: 'false'
+      RESEND_API_KEY: ci-placeholder
+      EMAIL_FROM: noreply@gainora.app
+      CI: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-          cache-dependency-path: client/package-lock.json
+      - name: Install server deps
+        working-directory: server
+        run: npm install --no-audit --no-fund
       - name: Install client deps
         working-directory: client
         run: npm install --no-audit --no-fund
+      - name: Prisma generate
+        working-directory: server
+        run: npx prisma generate
+      - name: Prisma push (schema → BD E2E)
+        working-directory: server
+        run: npx prisma db push --accept-data-loss
+      - name: Seed BD con datos demo (owner@agencia-demo.com / password123)
+        working-directory: server
+        run: npm run db:seed
       - name: Install Playwright browsers
         working-directory: client
         run: npx playwright install --with-deps chromium
       - name: Run Playwright tests
         working-directory: client
         run: npx playwright test
-        env:
-          CI: 'true'
       - name: Upload report on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
           path: client/playwright-report/
+          retention-days: 7
+      - name: Upload traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: client/test-results/
           retention-days: 7
