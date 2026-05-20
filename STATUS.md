@@ -2,7 +2,7 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-20 13:38 — **12 PRs mergeadas, 112 tests verde, CI 100% verde y hard-fail**
+**Última actualización:** 2026-05-20 13:42 — **13 PRs mergeadas, 126 tests verde, CI 100% verde y hard-fail**
 
 ---
 
@@ -28,6 +28,7 @@
 - ✅ **#12** fix(e2e): selectores inequívocos en cp02-plans
 - ✅ **#13** test.fixme cp02-plans CRUD + **E2E en VERDE por primera vez** (hard-fail activo)
 - ✅ **#14** test(vies): 13 tests para validación intracomunitaria de NIFs
+- ✅ **#15** test(invoice-hash): 15 tests para la cadena VeriFactu (RD 1007/2023)
 
 ## PRs abiertas
 
