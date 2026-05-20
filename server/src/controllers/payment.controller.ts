@@ -10,6 +10,7 @@ import {
   prorationFactor,
   type BillingFrequency,
 } from '../services/paymentMath.js';
+import { syncInvoicesForPayment } from '../services/invoicePaymentSync.js';
 
 // ---------------------------------------------------------------------------
 // GET /api/v1/payments
@@ -192,9 +193,13 @@ export async function updatePayment(req: Request, res: Response) {
     data.paidAt = new Date();
   }
 
-  const updated = await prisma.payment.update({
-    where: { id: id as string },
-    data,
+  const updated = await prisma.$transaction(async (tx) => {
+    const payment = await tx.payment.update({
+      where: { id: id as string },
+      data,
+    });
+    await syncInvoicesForPayment(tx, payment.id, payment.status);
+    return payment;
   });
 
   res.json(updated);
@@ -422,6 +427,7 @@ export async function addPaymentTransaction(req: Request, res: Response) {
         paidAt: status === 'PAID' ? (lastTrx?.paidAt ?? new Date()) : null,
       },
     });
+    await syncInvoicesForPayment(tx, updated.id, updated.status);
     return { transaction: trx, payment: updated };
   });
 
@@ -456,7 +462,7 @@ export async function deletePaymentTransaction(req: Request, res: Response) {
       orderBy: { paidAt: 'desc' },
       select: { paidAt: true },
     });
-    await tx.payment.update({
+    const updated = await tx.payment.update({
       where: { id: trx.paymentId },
       data: {
         amountPaid: totalPaid,
@@ -464,6 +470,7 @@ export async function deletePaymentTransaction(req: Request, res: Response) {
         paidAt: status === 'PAID' ? (lastTrx?.paidAt ?? new Date()) : null,
       },
     });
+    await syncInvoicesForPayment(tx, updated.id, updated.status);
   });
 
   res.status(204).send();
