@@ -34,10 +34,11 @@
 2. ~~Crear repo y push~~ ✅ `Kmanuu/gainora-app` privado
 3. ~~Resend + secrets~~ ✅ RESEND_API_KEY + REPORT_TO_EMAIL configurados, email de prueba recibido
 
-## Pasos manuales pendientes (2)
+## Pasos manuales completados (cont.) ✅
 
-4. **Autorizar Claude GitHub App** en el repo `gainora-app`
-5. **Desactivar model training** en settings Anthropic
+4. ~~Claude GitHub App~~ ✅ Instalada en `gainora-app`
+5. ~~Desactivar model training~~ ✅
+6. ~~Primera Routine nocturna~~ ✅ `Gainora — Nightly Auto-Coder` (trig_01Tgs5eLYdo1gXf47jBdepse), próximo run hoy 22:05 Madrid
 
 ## Deuda técnica conocida (post-setup, se arregla en Fase 0/1)
 
