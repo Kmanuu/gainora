@@ -24,7 +24,7 @@ import Textarea from '@/components/ui/Textarea';
 import DatePicker from '@/components/ui/DatePicker';
 import HelpTooltip from '@/components/ui/HelpTooltip';
 import { useToast } from '@/components/ui/Toast';
-import { TIER_LABEL, BILLING_LABEL, STATUS_LABEL } from './ContractsTab';
+import { TIER_LABEL, BILLING_LABEL, STATUS_LABEL } from './contractConstants';
 
 type BillingFrequency = 'MONTHLY' | 'QUARTERLY' | 'YEARLY';
 

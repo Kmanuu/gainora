@@ -108,7 +108,6 @@ export default function VarCostsPage() {
       sessionStorage.removeItem('hp_cmd_action');
       openCreate();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const total = costs.reduce((sum, c) => sum + toNum(c.amount), 0);

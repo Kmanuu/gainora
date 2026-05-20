@@ -7,14 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { Plus, FileText, ChevronRight, Users, Sparkles } from 'lucide-react';
 import { api } from '@/lib/api';
 import { fmtCurrency, toNum, fmtDate } from '@/lib/format';
-import type {
-  Contract,
-  Client,
-  Plan,
-  ContractTier,
-  ContractStatus,
-  ExtendedBillingMode,
-} from '@/types';
+import type { Contract, Client, Plan, ContractTier, ExtendedBillingMode } from '@/types';
 import Card from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
@@ -26,43 +19,18 @@ import EmptyState from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/Toast';
 
 // ---------------------------------------------------------------------------
-// Constantes visuales (compartidas con ContractDetailPage)
+// Constantes visuales: ahora en `./contractConstants` para no romper Fast
+// Refresh (react-refresh/only-export-components). Aquí solo se re-usan.
 // ---------------------------------------------------------------------------
 
-export const TIER_LABEL: Record<ContractTier, string> = {
-  FREE: 'Básico',
-  PRO: 'Pro',
-  MAX: 'Élite',
-};
-export const TIER_BADGE: Record<ContractTier, 'gray' | 'blue' | 'purple'> = {
-  FREE: 'gray',
-  PRO: 'blue',
-  MAX: 'purple',
-};
-
-export const BILLING_LABEL: Record<ExtendedBillingMode, string> = {
-  FIXED: 'Cerrado',
-  HOURLY: 'Por horas',
-  HYBRID: 'Mixto',
-  SUBSCRIPTION: 'Suscripción',
-};
-export const BILLING_BADGE: Record<ExtendedBillingMode, 'blue' | 'orange' | 'green' | 'purple'> = {
-  FIXED: 'blue',
-  HOURLY: 'orange',
-  HYBRID: 'green',
-  SUBSCRIPTION: 'purple',
-};
-
-export const STATUS_LABEL: Record<ContractStatus, string> = {
-  ACTIVE: 'Activo',
-  PAUSED: 'Pausado',
-  CANCELLED: 'Cancelado',
-};
-export const STATUS_BADGE: Record<ContractStatus, 'green' | 'orange' | 'red'> = {
-  ACTIVE: 'green',
-  PAUSED: 'orange',
-  CANCELLED: 'red',
-};
+import {
+  TIER_LABEL,
+  TIER_BADGE,
+  BILLING_LABEL,
+  BILLING_BADGE,
+  STATUS_LABEL,
+  STATUS_BADGE,
+} from './contractConstants';
 
 const TIER_OPTIONS = [
   { value: 'FREE', label: 'Básico' },

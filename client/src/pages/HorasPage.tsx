@@ -186,7 +186,6 @@ export default function HorasPage() {
       sessionStorage.removeItem('hp_cmd_action');
       openCreate();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

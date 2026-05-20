@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { login, loginThenOpenTutorial, trackConsole } from './_helpers';
+import { loginThenOpenTutorial, trackConsole } from './_helpers';
 
 /**
  * CP1 — Tutorial de bienvenida
