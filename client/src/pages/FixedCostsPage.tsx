@@ -115,7 +115,6 @@ export default function FixedCostsPage() {
       sessionStorage.removeItem('hp_cmd_action');
       openCreate();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const activeCount = costs.filter((c) => c.isActive).length;

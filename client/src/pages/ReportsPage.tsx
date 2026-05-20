@@ -105,8 +105,10 @@ export default function ReportsPage() {
         const q = Math.floor(d.getMonth() / 3);
         const nowQ = Math.floor(now.getMonth() / 3);
         return q === nowQ && d.getFullYear() === now.getFullYear();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
       }),
+    // `now` se recalcula en cada render por diseño (debe reflejar el momento
+    // actual al filtrar). No es una dependencia significativa para useMemo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [entries, period],
   );
 

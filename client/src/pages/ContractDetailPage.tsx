@@ -40,7 +40,7 @@ import {
   BILLING_BADGE,
   STATUS_LABEL,
   STATUS_BADGE,
-} from '@/components/contracts/ContractsTab';
+} from '@/components/contracts/contractConstants';
 import IssuesPanel from '@/components/contracts/IssuesPanel';
 import PaymentMarkModal from '@/components/payments/PaymentMarkModal';
 import ContractEditModal from '@/components/contracts/ContractEditModal';
