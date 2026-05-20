@@ -16,6 +16,7 @@ import {
 } from '../controllers/invoice.controller.js';
 import { requireAuth, requireCan } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
+import { validateIssueDate, validateDueDate } from '../services/invoiceDateValidation.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -29,25 +30,65 @@ const lineSchema = z.object({
   discount: z.number().min(0).max(100).optional(),
 });
 
-const createSchema = z.object({
-  seriesId: z.string().uuid().optional(),
-  clientId: z.string().uuid(),
-  contractId: z.string().uuid().nullish(),
-  paymentId: z.string().uuid().nullish(),
-  issueDate: z.string().optional(),
-  dueDate: z.string().nullish(),
-  notes: z.string().nullish(),
-  lines: z.array(lineSchema).min(1),
-});
+// Política de fechas (Verifactu / RD 1007/2023): ver services/invoiceDateValidation.ts
+function refineDates(data: { issueDate?: string; dueDate?: string | null }, ctx: z.RefinementCtx) {
+  if (data.issueDate !== undefined) {
+    const issue = new Date(data.issueDate);
+    const issueCheck = validateIssueDate(issue);
+    if (!issueCheck.ok) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['issueDate'],
+        message: issueCheck.error!,
+      });
+      return;
+    }
+    if (data.dueDate !== undefined && data.dueDate !== null) {
+      const dueCheck = validateDueDate(new Date(data.dueDate), issue);
+      if (!dueCheck.ok) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['dueDate'],
+          message: dueCheck.error!,
+        });
+      }
+    }
+  } else if (data.dueDate !== undefined && data.dueDate !== null) {
+    // Sin issueDate explícita, comparamos contra hoy
+    const dueCheck = validateDueDate(new Date(data.dueDate), new Date());
+    if (!dueCheck.ok) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['dueDate'],
+        message: dueCheck.error!,
+      });
+    }
+  }
+}
 
-const updateSchema = z.object({
-  seriesId: z.string().uuid().optional(),
-  clientId: z.string().uuid().optional(),
-  issueDate: z.string().optional(),
-  dueDate: z.string().nullish(),
-  notes: z.string().nullish(),
-  lines: z.array(lineSchema).optional(),
-});
+const createSchema = z
+  .object({
+    seriesId: z.string().uuid().optional(),
+    clientId: z.string().uuid(),
+    contractId: z.string().uuid().nullish(),
+    paymentId: z.string().uuid().nullish(),
+    issueDate: z.string().optional(),
+    dueDate: z.string().nullish(),
+    notes: z.string().nullish(),
+    lines: z.array(lineSchema).min(1),
+  })
+  .superRefine(refineDates);
+
+const updateSchema = z
+  .object({
+    seriesId: z.string().uuid().optional(),
+    clientId: z.string().uuid().optional(),
+    issueDate: z.string().optional(),
+    dueDate: z.string().nullish(),
+    notes: z.string().nullish(),
+    lines: z.array(lineSchema).optional(),
+  })
+  .superRefine(refineDates);
 
 const seriesCreateSchema = z.object({
   code: z.string().min(1).max(8),
