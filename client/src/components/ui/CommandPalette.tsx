@@ -46,6 +46,7 @@ interface CommandItem {
 
 let externalSetOpen: ((v: boolean) => void) | null = null;
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function openCommandPalette() {
   externalSetOpen?.(true);
 }

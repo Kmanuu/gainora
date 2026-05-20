@@ -87,6 +87,7 @@ export default function TaxSummarySection() {
 
   useEffect(() => {
     let alive = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     api
       .get<{ success: boolean; data: TaxData }>(

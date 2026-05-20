@@ -27,7 +27,7 @@ export default function Toggle({ checked, onChange, label, disabled }: TogglePro
         onKeyDown={(e) => {
           if (e.key === ' ' || e.key === 'Enter') {
             e.preventDefault();
-            !disabled && onChange(!checked);
+            if (!disabled) onChange(!checked);
           }
         }}
         className={clsx(

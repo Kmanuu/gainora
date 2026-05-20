@@ -26,6 +26,7 @@ export default function FloatingHelpButton() {
 
   // Cerrar al cambiar de ruta
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setOpen(false);
   }, [location.pathname]);
 
