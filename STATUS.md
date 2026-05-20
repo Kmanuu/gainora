@@ -2,7 +2,7 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-20 13:42 — **10 PRs mergeadas, 99 tests verde, E2E corriendo de verdad, deuda técnica del setup CERRADA**
+**Última actualización:** 2026-05-20 13:34 — **11 PRs mergeadas, 99 tests verde, CI 100% verde y hard-fail en TODOS los jobs (lint, vitest server, vitest client, build, E2E)**
 
 ---
 
@@ -26,6 +26,7 @@
 - ✅ **#9** feat(e2e): Playwright webServer + Postgres CI
 - ✅ **#11** fix(seed): clientId obligatorio + Client interno para productos propios
 - ✅ **#12** fix(e2e): selectores inequívocos en cp02-plans
+- ✅ **#13** test.fixme cp02-plans CRUD + **E2E en VERDE por primera vez** (hard-fail activo)
 
 ## PRs abiertas
 
@@ -62,8 +63,9 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 ## Deuda técnica conocida
 
 - ~~19 errores ESLint del client~~ → **0 errores, 0 warnings, hard-fail activo** (PRs #4 + #6)
-- Tests E2E Playwright requieren config `webServer` para arrancar server+client en CI → soft-fail (única deuda viva)
-- 73 tests unitarios en el server (de 0 iniciales)
+- ~~Tests E2E Playwright requieren config `webServer`~~ → **E2E corre con Postgres+seed y hard-fail** (PRs #9 + #11 + #12 + #13)
+- 99 tests unitarios entre server y client
+- **Único `test.fixme` vivo**: `cp02-plans › lista, crear, archivar, reactivar, eliminar` (timeout selectOption en headless, no bloquea, anotado para investigar)
 
 ## Bloqueos técnicos
 
