@@ -2,7 +2,7 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-20 13:08 — Fase 0 al 78%, **7 PRs mergeadas**, **99 tests verde**, lint hard-fail, deuda técnica del setup casi cerrada
+**Última actualización:** 2026-05-20 13:42 — **10 PRs mergeadas, 99 tests verde, E2E corriendo de verdad, deuda técnica del setup CERRADA**
 
 ---
 
@@ -23,6 +23,9 @@
 - ✅ **#6** fix(lint): cerrar últimos 6 errores + activar lint hard-fail en CI
 - ✅ **#7** test(payment-math): 41 tests unitarios para las 8 funciones puras críticas
 - ✅ **#8** feat(client): Vitest + 26 tests para utilidades de formato
+- ✅ **#9** feat(e2e): Playwright webServer + Postgres CI
+- ✅ **#11** fix(seed): clientId obligatorio + Client interno para productos propios
+- ✅ **#12** fix(e2e): selectores inequívocos en cp02-plans
 
 ## PRs abiertas
 
