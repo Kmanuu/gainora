@@ -2,7 +2,7 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-20 — setup + GitHub + CI verde + email funcionando
+**Última actualización:** 2026-05-20 — Routine nocturna #1
 
 ---
 
@@ -42,7 +42,7 @@
 
 ## Deuda técnica conocida (post-setup, se arregla en Fase 0/1)
 
-- 19 errores de ESLint en código del client (pre-existentes) → soft-fail en CI
+- **12** errores ESLint en client (eran 19; PR#4 los baja a 6 cuando se mergee; PR#5 elimina los 6 de ContractsTab)
 - Tests E2E Playwright requieren config `webServer` para arrancar server+client en CI → soft-fail
 - 0 tests en el server por ahora (Vitest pasa con `--passWithNoTests`)
 
@@ -55,6 +55,18 @@ Ninguno.
 - 🟢 **[#1 — fix(payments): sincronizar Invoice↔Payment al cambiar status](https://github.com/Kmanuu/gainora-app/pull/1)** — 5 tests
 - 🟢 **[#2 — feat(invoices): validar fechas de emisión y vencimiento (Verifactu)](https://github.com/Kmanuu/gainora-app/pull/2)** — 16 tests
 - 🟢 **[#3 — feat(errors): errorHandler con mensajes humanos y Prisma errors traducidos](https://github.com/Kmanuu/gainora-app/pull/3)** — 11 tests
+- 🟢 **[#4 — fix(lint): reducir errores ESLint del client de 18 a 6](https://github.com/Kmanuu/gainora-app/pull/4)** — Toggle + false positivos silenciados (Routine anterior)
+- 🟡 **[#5 — refactor(contracts): extraer constantes visuales a contractConstants.ts](https://github.com/Kmanuu/gainora-app/pull/5)** *(abierta Routine 2026-05-20, continuación PR #4)*
+
+## Routine 2026-05-20 (nocturna — Claude autónomo)
+
+**Última Routine:** 2026-05-20
+- 🎯 **Tarea**: deuda técnica ESLint — ContractsTab constantes exportadas (Fase 0)
+- ✅ Descubierto y respetado PR #4 existente (18→6 errores, abierto en sesión anterior)
+- ✅ Creado `contractConstants.ts` con 6 constantes visuales (TIER/BILLING/STATUS)
+- ✅ Refactorizado: ContractsTab.tsx + ContractDetailPage.tsx + ContractEditModal.tsx
+- 📉 ESLint tras PR#4 + PR#5: 19 → 0 errores en ContractsTab
+- 🔗 **PR #5**: https://github.com/Kmanuu/gainora-app/pull/5
 
 ## Sesión 2026-05-20 12:13-12:35 (interactiva con Claude)
 
