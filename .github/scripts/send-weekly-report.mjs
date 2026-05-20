@@ -7,7 +7,7 @@ import { execSync } from 'node:child_process';
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const TO_EMAIL = process.env.REPORT_TO_EMAIL;
-const FROM_EMAIL = process.env.REPORT_FROM_EMAIL || 'onboarding@resend.dev';
+const FROM_EMAIL = process.env.REPORT_FROM_EMAIL || 'Gainora <onboarding@resend.dev>';
 const REPO = process.env.GITHUB_REPOSITORY || 'Kmanuu/gainora-app';
 const SERVER = process.env.GITHUB_SERVER_URL || 'https://github.com';
 
