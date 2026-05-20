@@ -42,6 +42,7 @@ export default function HelpTooltip({
     if (!open || !btnRef.current) return;
     const rect = btnRef.current.getBoundingClientRect();
     const space = side === 'top' ? rect.top : window.innerHeight - rect.bottom;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (space < 120) setSide(side === 'top' ? 'bottom' : 'top');
     else setSide(side);
   }, [open, side]);

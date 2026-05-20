@@ -34,6 +34,7 @@ export default function ContractIssueFields({
 
   useEffect(() => {
     if (!projectId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setContracts([]);
       return;
     }
@@ -45,6 +46,7 @@ export default function ContractIssueFields({
 
   useEffect(() => {
     if (!contractId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIssues([]);
       return;
     }

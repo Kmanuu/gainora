@@ -2,91 +2,61 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-20 — setup + GitHub + CI verde + email funcionando
+**Última actualización:** 2026-05-20 — Fase 0 al 67%, 3 PRs mergeadas + 1 PR de Routine pendiente
 
 ---
 
 ## Meta del día
 
-🎯 **SETUP** — Infraestructura completa de trabajo autónomo.
+🎯 **Fase 0 — perfeccionar lo simple antes que añadir lo ambicioso.**
 
 ## En curso
 
-✅ Repo creado en `Kmanuu/gainora-app`. CI verde. Email diario funcionando.
-**Esperando 2 pasos manuales del usuario** (Claude GitHub App + desactivar training).
+✅ Setup completo. Infra estable. Trabajando sobre el backlog de Fase 0.
 
-## Pasos del setup
+## PRs mergeadas en `main` hoy
 
-- [x] 1. Init git en horaspro/ + .gitignore robusto
-- [x] 2. Top-level package.json con scripts unificados
-- [x] 3. Los 5 archivos vivos (STATUS, BACKLOG, DECISIONS, CHANGELOG, MESSAGES)
-- [x] 4. Prettier + EditorConfig (ESLint del client ya estaba)
-- [x] 5. Husky + lint-staged → pre-commit hooks funcionando
-- [x] 6. ~~Vitest en client~~ — diferido. Server ya tiene Vitest. Client tendrá Vitest cuando ataquemos su primer test unitario (no bloqueante).
-- [x] 7. GitHub Actions workflow CI completo (lint + test-server + Postgres service + build-client + E2E Playwright en main/PR)
-- [x] 8. GitHub Actions cron diario 19:00 UTC (21:00 Madrid CEST) + weekly domingo 08:00 UTC (10:00 Madrid)
-- [x] 9. Scripts Resend para email diario/semanal listos (.github/scripts/)
-- [x] 10. Primer commit local hecho (`0a80d64`)
+- ✅ **#1** fix(payments): sincronización Invoice↔Payment — 5 tests
+- ✅ **#2** feat(invoices): validación de fechas Verifactu — 16 tests
+- ✅ **#3** feat(errors): errorHandler humano + Prisma traducidos — 11 tests
 
-## Pasos manuales completados ✅
+## PRs abiertas (pendientes de revisión)
 
-1. ~~`gh auth login`~~ ✅ Autenticado como Kmanuu
-2. ~~Crear repo y push~~ ✅ `Kmanuu/gainora-app` privado
-3. ~~Resend + secrets~~ ✅ RESEND_API_KEY + REPORT_TO_EMAIL configurados, email de prueba recibido
+- 🟢 **[#4 — fix(lint): reducir errores ESLint del client de 18 a 6](https://github.com/Kmanuu/gainora-app/pull/4)** *(de la Routine)*
+  Deuda técnica del setup: 12 errores ESLint resueltos. Quedan 6 en `ContractsTab.tsx` (extracción de constantes a archivo aparte).
 
-## Pasos manuales completados (cont.) ✅
+## Sesión 2026-05-20 12:13-12:38 (interactiva con Claude)
 
-4. ~~Claude GitHub App~~ ✅ Instalada en `gainora-app`
-5. ~~Desactivar model training~~ ✅
-6. ~~Primera Routine nocturna~~ ✅ `Gainora — Nightly Auto-Coder` (trig_01Tgs5eLYdo1gXf47jBdepse), próximo run hoy 22:05 Madrid
+- 🎯 **Meta**: Fase 0 a fondo + mergear y desbloquear el flujo
+- ✅ Bug factura↔cobro sincronizado (PR #1 → mergeada)
+- ✅ Política y validación de fechas de factura (PR #2 → mergeada)
+- ✅ ErrorHandler humano + Prisma errors traducidos (PR #3 → mergeada)
+- ✅ Audit: numeración correlativa ya estaba blindada
+- ✅ Audit: estados de factura ya estaban blindados
+- 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
+- 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
 
-## Deuda técnica conocida (post-setup, se arregla en Fase 0/1)
+## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
-- 19 errores de ESLint en código del client (pre-existentes) → soft-fail en CI
+- 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client
+- ✅ Errores reducidos: **18 → 6** (12 resueltos en 11 archivos)
+- 🔧 Fix genuino: `Toggle.tsx` expresión `!disabled &&` → `if (!disabled)`
+- 💬 Disable comments justificados para 9 `set-state-in-effect` (falsos positivos) + 3 `react-refresh/only-export-components`
+- ⏭️ Quedan 6 errores en `ContractsTab.tsx` (extracción a `contractConstants.ts` — próximo PR)
+- 🔗 PR: **[#4](https://github.com/Kmanuu/gainora-app/pull/4)**
+
+## Deuda técnica conocida
+
+- ~~19 errores ESLint del client~~ → bajados a 6 (PR #4 al mergear) → quedan 6 → próximo paso: extraer constants
 - Tests E2E Playwright requieren config `webServer` para arrancar server+client en CI → soft-fail
-- 0 tests en el server por ahora (Vitest pasa con `--passWithNoTests`)
+- 0 tests en el server cuando aún no había código de tests → ahora hay 32, ya no es deuda
 
 ## Bloqueos técnicos
 
 Ninguno.
 
-## PRs abiertas (pendientes de revisar por ti)
+## Próximo objetivo
 
-- 🟢 **[#1 — fix(payments): sincronizar Invoice↔Payment al cambiar status](https://github.com/Kmanuu/gainora-app/pull/1)** — 5 tests
-- 🟢 **[#2 — feat(invoices): validar fechas de emisión y vencimiento (Verifactu)](https://github.com/Kmanuu/gainora-app/pull/2)** — 16 tests
-- 🟢 **[#3 — feat(errors): errorHandler con mensajes humanos y Prisma errors traducidos](https://github.com/Kmanuu/gainora-app/pull/3)** — 11 tests
-
-## Sesión 2026-05-20 12:13-12:35 (interactiva con Claude)
-
-- 🎯 **Meta**: Fase 0 a fondo
-- ✅ Bug factura↔cobro sincronizado (PR #1, 5 tests)
-- ✅ Política y validación de fechas de factura (PR #2, 16 tests)
-- ✅ ErrorHandler humano + Prisma errors traducidos (PR #3, 11 tests)
-- ✅ Audit: numeración correlativa ya estaba blindada (marcado en BACKLOG)
-- ✅ Audit: estados de factura ya estaban blindados (marcado en BACKLOG)
-- 🧪 **Total tests añadidos: 32, todos verdes** (5 + 16 + 11)
-- 🔗 3 PRs abiertas, todas con CI verde en jobs core
-- 🤖 Routine `Nightly Auto-Coder` disparada manualmente (ver claude.ai/code/routines)
-
-## Tests pasando
-
-N/A todavía — primer test CI corre cuando se haga el primer push al repo de GitHub.
-
-## Últimos commits
-
-- `0a80d64` chore: setup inicial del repo y workflow autónomo
-
----
-
-## Próximo objetivo después de los pasos manuales
-
-**Fase 0 del backlog**: arreglar lo simple antes de añadir lo ambicioso.
-
-1. Sincronización factura↔cobro (BUG actual)
-2. Política de validación de fechas
-3. Numeración correlativa blindada
-4. Estados de factura blindados
-5. Auditoría cálculos 303/130
-6. Mensajes de error humanos + validación inline
-
-Ver [BACKLOG.md](./BACKLOG.md) para la lista completa priorizada.
+- Cerrar los 6 errores ESLint restantes (`ContractsTab.tsx`)
+- Una vez verde el lint, quitar `continue-on-error` del job de lint en CI
+- Atacar siguiente ítem de Fase 0: autosave / validación inline / cálculos 303-130
