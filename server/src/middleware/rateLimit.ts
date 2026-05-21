@@ -16,7 +16,7 @@
 //     para uso intenso normal; ataque de scraping queda capado).
 // ============================================================================
 
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 
 /** Login y otros endpoints de auth — clave por IP. */
 export const loginLimiter = rateLimit({
@@ -75,9 +75,12 @@ export const apiLimiter = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
-  // Clave por usuario autenticado si existe; si no, por IP.
+  // Clave por usuario autenticado si existe; si no, por IP (con el helper
+  // ipKeyGenerator que normaliza IPv6 a /64 — evita que un atacante use
+  // subnets IPv6 para saltarse el límite).
   keyGenerator: (req) => {
     const userId = (req as { user?: { userId?: string } }).user?.userId;
-    return userId ?? req.ip ?? 'anon';
+    if (userId) return userId;
+    return ipKeyGenerator(req.ip ?? 'anon');
   },
 });
