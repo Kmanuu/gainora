@@ -163,6 +163,65 @@ describe('computeIncome (ACCRUAL)', () => {
     const invoices = [makeInvoice({ lines: [{ vatRate: 21, lineNet: 1000 }], irpf: 150 })];
     expect(computeIncome(invoices, 'ACCRUAL', Q2_FROM, Q2_TO).irpf).toBe(150);
   });
+
+  // --- Hallazgo #5: rectificativas con appliedAt ---
+
+  it('appliedAt redirige la factura al Q indicado (rectificativa MATERIAL_ERROR)', () => {
+    // issueDate = mayo (Q2) pero appliedAt = enero (Q1). Debe contar en Q1, no Q2.
+    const inv = makeInvoice({
+      issueDate: new Date(Date.UTC(2026, 4, 15)),
+      lines: [{ vatRate: 21, lineNet: -1000 }], // rectificativa = negativos
+    });
+    inv.appliedAt = new Date(Date.UTC(2026, 0, 15)); // Q1
+    const Q1_FROM = new Date(Date.UTC(2026, 0, 1));
+    const Q1_TO = new Date(Date.UTC(2026, 3, 1));
+    expect(computeIncome([inv], 'ACCRUAL', Q1_FROM, Q1_TO).net).toBe(-1000);
+    expect(computeIncome([inv], 'ACCRUAL', Q2_FROM, Q2_TO).net).toBe(0);
+  });
+
+  it('sin appliedAt explícito, usa issueDate (comportamiento preservado)', () => {
+    const inv = makeInvoice({
+      issueDate: new Date(Date.UTC(2026, 4, 15)), // Q2
+      lines: [{ vatRate: 21, lineNet: 1000 }],
+    });
+    expect(computeIncome([inv], 'ACCRUAL', Q2_FROM, Q2_TO).net).toBe(1000);
+  });
+
+  it('rectificativa POST_DISCOUNT (sin appliedAt) cuenta en su Q de emisión', () => {
+    // El controller para POST_DISCOUNT NO setea appliedAt → cae al issueDate
+    const original = makeInvoice({
+      issueDate: new Date(Date.UTC(2026, 0, 15)), // Q1
+      lines: [{ vatRate: 21, lineNet: 1000 }],
+    });
+    const rectifying = makeInvoice({
+      issueDate: new Date(Date.UTC(2026, 4, 15)), // Q2: rectificativa por descuento
+      lines: [{ vatRate: 21, lineNet: -200 }],
+    });
+    const Q1_FROM = new Date(Date.UTC(2026, 0, 1));
+    const Q1_TO = new Date(Date.UTC(2026, 3, 1));
+    // Q1: solo la original
+    expect(computeIncome([original, rectifying], 'ACCRUAL', Q1_FROM, Q1_TO).net).toBe(1000);
+    // Q2: solo el descuento
+    expect(computeIncome([original, rectifying], 'ACCRUAL', Q2_FROM, Q2_TO).net).toBe(-200);
+  });
+
+  it('rectificativa MATERIAL_ERROR con appliedAt cuenta en el Q de la original', () => {
+    const original = makeInvoice({
+      issueDate: new Date(Date.UTC(2026, 0, 15)), // Q1
+      lines: [{ vatRate: 21, lineNet: 1000 }],
+    });
+    const rectifying = makeInvoice({
+      issueDate: new Date(Date.UTC(2026, 4, 15)), // emitida en Q2
+      lines: [{ vatRate: 21, lineNet: -100 }], // descuento de 100€ por error
+    });
+    rectifying.appliedAt = original.issueDate; // motivo MATERIAL_ERROR → Q1
+    const Q1_FROM = new Date(Date.UTC(2026, 0, 1));
+    const Q1_TO = new Date(Date.UTC(2026, 3, 1));
+    // Q1: original + rectificativa (ambas)
+    expect(computeIncome([original, rectifying], 'ACCRUAL', Q1_FROM, Q1_TO).net).toBe(900);
+    // Q2: nada (la rectificativa se redirigió a Q1)
+    expect(computeIncome([original, rectifying], 'ACCRUAL', Q2_FROM, Q2_TO).net).toBe(0);
+  });
 });
 
 // ---------------------------------------------------------------------------

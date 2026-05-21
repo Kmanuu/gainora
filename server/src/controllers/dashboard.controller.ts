@@ -612,6 +612,9 @@ export async function computeTaxSummary(
         lines: true,
         payment: { include: { transactions: true } },
         client: { select: { taxRegime: true } },
+        // Para rectificativas con motivo MATERIAL_ERROR necesitamos la
+        // issueDate de la original para aplicar al Q correcto del 303.
+        rectifies: { select: { issueDate: true } },
       },
     }),
     prisma.fixedCost.findMany({ where: { tenantId, isActive: true } }),
@@ -622,25 +625,36 @@ export async function computeTaxSummary(
 
   const criterion: TaxCriterion = tenant?.taxCriterion ?? 'ACCRUAL';
 
-  const invoices: InvoiceInput[] = invoicesRaw.map((inv) => ({
-    status: inv.status,
-    issueDate: inv.issueDate,
-    subtotalNet: Number(inv.subtotalNet),
-    totalVat: Number(inv.totalVat),
-    totalIrpf: Number(inv.totalIrpf),
-    totalGross: Number(inv.totalGross),
-    taxRegime: (inv.client?.taxRegime ?? 'NATIONAL') as TaxRegime,
-    lines: inv.lines.map((l) => ({
-      vatRate: Number(l.vatRate),
-      lineNet: Number(l.lineNet),
-      surchargeRate: Number(l.surchargeRate),
-      lineSurcharge: Number(l.lineSurcharge),
-    })),
-    transactions: (inv.payment?.transactions ?? []).map((t) => ({
-      paidAt: t.paidAt,
-      amount: Number(t.amount),
-    })),
-  }));
+  const invoices: InvoiceInput[] = invoicesRaw.map((inv) => {
+    // Hallazgo #5 (RD 1619/2012 Art. 15): rectificativas por MATERIAL_ERROR
+    // se aplican al Q de la factura ORIGINAL, no al Q de su emisión.
+    // Para los demás motivos (POST_DISCOUNT, RETURN, etc.) el applyAt
+    // permanece undefined y el servicio cae a issueDate.
+    const appliedAt =
+      inv.rectificationReason === 'MATERIAL_ERROR' && inv.rectifies
+        ? inv.rectifies.issueDate
+        : undefined;
+    return {
+      status: inv.status,
+      issueDate: inv.issueDate,
+      appliedAt,
+      subtotalNet: Number(inv.subtotalNet),
+      totalVat: Number(inv.totalVat),
+      totalIrpf: Number(inv.totalIrpf),
+      totalGross: Number(inv.totalGross),
+      taxRegime: (inv.client?.taxRegime ?? 'NATIONAL') as TaxRegime,
+      lines: inv.lines.map((l) => ({
+        vatRate: Number(l.vatRate),
+        lineNet: Number(l.lineNet),
+        surchargeRate: Number(l.surchargeRate),
+        lineSurcharge: Number(l.lineSurcharge),
+      })),
+      transactions: (inv.payment?.transactions ?? []).map((t) => ({
+        paidAt: t.paidAt,
+        amount: Number(t.amount),
+      })),
+    };
+  });
 
   const fixedCosts: FixedCostInput[] = fixedCostsRaw.map((fc) => ({
     amount: Number(fc.amount),
