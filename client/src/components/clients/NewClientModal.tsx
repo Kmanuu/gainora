@@ -5,6 +5,7 @@ import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { useToast } from '@/components/ui/Toast';
+import { validateSpanishTaxId } from '@/lib/validators';
 
 /**
  * Modal de creación rápida de Cliente desde otros formularios (Project, Contract).
@@ -25,18 +26,25 @@ export default function NewClientModal({
   const [taxId, setTaxId] = useState('');
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
+  const [taxIdErr, setTaxIdErr] = useState('');
 
   useEffect(() => {
     if (open) {
       setName('');
       setTaxId('');
       setErr('');
+      setTaxIdErr('');
     }
   }, [open]);
 
   async function submit() {
     if (!name.trim()) {
       setErr('El nombre es obligatorio');
+      return;
+    }
+    const taxIdError = validateSpanishTaxId(taxId);
+    if (taxIdError) {
+      setTaxIdErr(taxIdError);
       return;
     }
     setSaving(true);
@@ -87,8 +95,13 @@ export default function NewClientModal({
           label="NIF / CIF"
           type="text"
           value={taxId}
-          onChange={(e) => setTaxId(e.target.value)}
-          hint="Opcional. Necesario para facturación legal."
+          onChange={(e) => {
+            setTaxId(e.target.value);
+            setTaxIdErr('');
+          }}
+          onBlur={() => setTaxIdErr(validateSpanishTaxId(taxId) ?? '')}
+          error={taxIdErr || undefined}
+          hint={!taxIdErr ? 'Opcional. Necesario para facturación legal.' : undefined}
         />
         {err && (
           <div className="flex items-center gap-2 px-3 py-2.5 rounded-[10px] bg-[var(--color-red-subtle)] border border-[rgba(255,69,58,0.20)]">

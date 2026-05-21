@@ -32,6 +32,7 @@ import DemoBadge from '@/components/ui/DemoBadge';
 import { useToast } from '@/components/ui/Toast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { useCan } from '@/hooks/useCan';
+import { validateSpanishTaxId, validateEmail } from '@/lib/validators';
 
 // ---------------------------------------------------------------------------
 // Formulario
@@ -86,6 +87,7 @@ export default function ClientsPage() {
   const [form, setForm] = useState<ClientFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ taxId?: string; email?: string }>({});
 
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const canWrite = useCan('client:write');
@@ -115,6 +117,7 @@ export default function ClientsPage() {
     setEditTarget(null);
     setForm(EMPTY_FORM);
     setFormError('');
+    setFieldErrors({});
     setModalOpen(true);
   }
 
@@ -122,6 +125,7 @@ export default function ClientsPage() {
     setEditTarget(c);
     setForm(clientToForm(c));
     setFormError('');
+    setFieldErrors({});
     setModalOpen(true);
     setMenuOpen(null);
   }
@@ -130,12 +134,33 @@ export default function ClientsPage() {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       setForm((prev) => ({ ...prev, [field]: e.target.value }));
       setFormError('');
+      if (field === 'taxId' || field === 'email') {
+        setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
+      }
     };
+  }
+
+  function handleBlurTaxId() {
+    const err = validateSpanishTaxId(form.taxId);
+    setFieldErrors((prev) => ({ ...prev, taxId: err ?? undefined }));
+  }
+
+  function handleBlurEmail() {
+    const err = validateEmail(form.email);
+    setFieldErrors((prev) => ({ ...prev, email: err ?? undefined }));
   }
 
   async function handleSave() {
     if (!form.name.trim()) {
       setFormError('El nombre del cliente es obligatorio');
+      return;
+    }
+    // Validar campos inline antes de enviar
+    const taxIdErr = validateSpanishTaxId(form.taxId);
+    const emailErr = validateEmail(form.email);
+    if (taxIdErr || emailErr) {
+      setFieldErrors({ taxId: taxIdErr ?? undefined, email: emailErr ?? undefined });
+      setFormError('Corrige los errores antes de guardar');
       return;
     }
     setSaving(true);
@@ -333,9 +358,23 @@ export default function ClientsPage() {
       >
         <div className="space-y-3">
           <Input label="Nombre *" type="text" value={form.name} onChange={handleField('name')} />
-          <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
+          <Input
+            label="NIF / CIF"
+            type="text"
+            value={form.taxId}
+            onChange={handleField('taxId')}
+            onBlur={handleBlurTaxId}
+            error={fieldErrors.taxId}
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Input label="Email" type="email" value={form.email} onChange={handleField('email')} />
+            <Input
+              label="Email"
+              type="email"
+              value={form.email}
+              onChange={handleField('email')}
+              onBlur={handleBlurEmail}
+              error={fieldErrors.email}
+            />
             <Input label="Teléfono" type="tel" value={form.phone} onChange={handleField('phone')} />
           </div>
           <Textarea
