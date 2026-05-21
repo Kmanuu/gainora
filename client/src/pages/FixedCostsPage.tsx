@@ -60,15 +60,21 @@ type Filter = 'ALL' | 'ACTIVE' | 'INACTIVE';
 interface FormState {
   name: string;
   amount: string;
+  vatRate: string;
   frequency: CostFrequency;
   category: string;
   isActive: boolean;
   isInvestment: boolean;
 }
 
+// V0.3 — defaults inteligentes:
+// - frequency = MONTHLY (la gran mayoría son recurrentes mensuales).
+// - vatRate = '21' (general; el usuario lo cambia si es 10/4/0).
+// - isActive = true (si lo crea es para usarlo).
 const EMPTY_FORM: FormState = {
   name: '',
   amount: '',
+  vatRate: '21',
   frequency: 'MONTHLY',
   category: '',
   isActive: true,
@@ -148,6 +154,7 @@ export default function FixedCostsPage() {
     setForm({
       name: c.name,
       amount: c.amount,
+      vatRate: c.vatRate != null ? String(c.vatRate) : '21',
       frequency: c.frequency,
       category: c.category ?? '',
       isActive: c.isActive,
@@ -175,6 +182,7 @@ export default function FixedCostsPage() {
       const payload = {
         name: form.name.trim(),
         amount: parseFloat(form.amount),
+        vatRate: parseFloat(form.vatRate) || 21,
         frequency: form.frequency,
         category: form.category.trim() || null,
         isActive: form.isActive,
@@ -446,7 +454,7 @@ export default function FixedCostsPage() {
           />
           <div className="grid grid-cols-2 gap-3">
             <Input
-              label="Importe *"
+              label="Importe (con IVA) *"
               type="number"
               value={form.amount}
               onChange={handleField('amount')}
@@ -459,6 +467,19 @@ export default function FixedCostsPage() {
               value={form.frequency}
               onChange={handleField('frequency')}
               options={FREQ_OPTIONS}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Select
+              label="Tipo de IVA"
+              value={form.vatRate}
+              onChange={handleField('vatRate')}
+              options={[
+                { value: '21', label: '21% — General' },
+                { value: '10', label: '10% — Reducido' },
+                { value: '4', label: '4% — Superreducido' },
+                { value: '0', label: '0% — Exento (alquileres, seguros)' },
+              ]}
             />
           </div>
           {form.amount && form.frequency !== 'MONTHLY' && (

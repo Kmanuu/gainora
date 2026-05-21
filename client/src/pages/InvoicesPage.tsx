@@ -2,7 +2,7 @@
 // InvoicesPage.tsx — CRUD de facturas con descarga de PDF
 // ============================================================================
 
-import { useEffect, useState, useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Plus,
   FileText,
@@ -35,6 +35,12 @@ import { useConfirm } from '@/components/ui/ConfirmDialog';
 import VoidInvoiceDialog, {
   type RectificationReason,
 } from '@/components/invoices/VoidInvoiceDialog';
+import { useDraftPersistence } from '@/hooks/useDraftPersistence';
+import DraftStatusIndicator from '@/components/ui/DraftStatusIndicator';
+
+const LAST_CLIENT_KEY = 'gainora.last-used-client-id';
+const DRAFT_KEY_NEW_INVOICE = 'gainora.draft.new-invoice';
+const DEFAULT_DUE_DAYS = 30;
 import { useCan } from '@/hooks/useCan';
 
 // ---------------------------------------------------------------------------
@@ -527,34 +533,74 @@ function NewInvoiceModal({
 }) {
   const { toast } = useToast();
   const today = new Date().toISOString().slice(0, 10);
-  const [clientId, setClientId] = useState('');
+  // V0.3 — default dueDate inteligente: hoy + 30 días.
+  const defaultDueDate = useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + DEFAULT_DUE_DAYS);
+    return d.toISOString().slice(0, 10);
+  }, []);
+  // V0.3 — último cliente usado, fallback al primero de la lista.
+  const initialClientId = useMemo(() => {
+    try {
+      const lastUsed = window.localStorage.getItem(LAST_CLIENT_KEY);
+      if (lastUsed && clients.some((c) => c.id === lastUsed)) return lastUsed;
+    } catch {
+      /* localStorage no disponible — fallback */
+    }
+    return clients[0]?.id ?? '';
+  }, [clients]);
+
+  const [clientId, setClientId] = useState(initialClientId);
   const [projectId, setProjectId] = useState('');
   const [contractId, setContractId] = useState('');
   const [projects, setProjects] = useState<Project[]>([]);
   const [contracts, setContracts] = useState<Contract[]>([]);
   const [issueDate, setIssueDate] = useState(today);
-  const [dueDate, setDueDate] = useState('');
+  const [dueDate, setDueDate] = useState(defaultDueDate);
   const [notes, setNotes] = useState('');
   const [lines, setLines] = useState<LineDraft[]>([{ ...EMPTY_LINE }]);
   const [issueAfter, setIssueAfter] = useState(true);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
 
+  // V0.2 — autosave del borrador en localStorage. La factura se crea de verdad
+  // solo al pulsar "Crear y emitir / Guardar borrador". Si el usuario cierra el
+  // modal a mitad, el contenido sobrevive en localStorage hasta la próxima vez.
+  const draftState = useMemo(
+    () => ({ clientId, projectId, contractId, issueDate, dueDate, notes, lines, issueAfter }),
+    [clientId, projectId, contractId, issueDate, dueDate, notes, lines, issueAfter],
+  );
+  const restoreDraft = useCallback((d: typeof draftState) => {
+    if (d.clientId) setClientId(d.clientId);
+    if (d.projectId) setProjectId(d.projectId);
+    if (d.contractId) setContractId(d.contractId);
+    if (d.issueDate) setIssueDate(d.issueDate);
+    if (d.dueDate) setDueDate(d.dueDate);
+    if (typeof d.notes === 'string') setNotes(d.notes);
+    if (Array.isArray(d.lines) && d.lines.length > 0) setLines(d.lines);
+    if (typeof d.issueAfter === 'boolean') setIssueAfter(d.issueAfter);
+  }, []);
+  const isMeaningful = useCallback((d: typeof draftState) => {
+    // Consideramos meaningful si hay al menos UNA línea con descripción o precio
+    // o si el usuario escribió notas. Esto evita guardar el modal recién abierto.
+    if (d.notes && d.notes.trim() !== '') return true;
+    return d.lines.some((l) => l.description.trim() !== '' || parseFloat(l.unitPrice) > 0);
+  }, []);
+  const draft = useDraftPersistence(
+    DRAFT_KEY_NEW_INVOICE,
+    open,
+    draftState,
+    restoreDraft,
+    isMeaningful,
+  );
+
   useEffect(() => {
     if (open) {
-      setClientId(clients[0]?.id ?? '');
-      setProjectId('');
-      setContractId('');
-      setProjects([]);
-      setContracts([]);
-      setIssueDate(today);
-      setDueDate('');
-      setNotes('');
-      setLines([{ ...EMPTY_LINE }]);
-      setIssueAfter(true);
+      // Solo limpiamos errores al abrir. El estado de formulario NO se resetea
+      // aquí — useDraftPersistence se encarga de restaurar si hay borrador
+      // previo o dejar los defaults inteligentes ya inicializados.
       setErr('');
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   // Cargar proyectos del cliente seleccionado.
@@ -706,6 +752,24 @@ function NewInvoiceModal({
       } else {
         toast('success', 'Borrador guardado');
       }
+      // V0.3 — recordar el último cliente usado para futuros borradores.
+      try {
+        if (clientId) window.localStorage.setItem(LAST_CLIENT_KEY, clientId);
+      } catch {
+        /* localStorage no disponible — sin consecuencia */
+      }
+      // V0.2 — limpiar el borrador local: la factura ya está creada en BD.
+      draft.clear();
+      // Resetear el formulario para el próximo "Nueva factura".
+      setProjectId('');
+      setContractId('');
+      setProjects([]);
+      setContracts([]);
+      setIssueDate(today);
+      setDueDate(defaultDueDate);
+      setNotes('');
+      setLines([{ ...EMPTY_LINE }]);
+      setIssueAfter(true);
       onCreated();
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Error al guardar';
@@ -736,6 +800,29 @@ function NewInvoiceModal({
       }
     >
       <div className="space-y-4">
+        <div className="flex items-center justify-between -mt-1">
+          <DraftStatusIndicator status={draft.status} lastSavedAt={draft.lastSavedAt} />
+          {draft.restoredFromDraft && (
+            <button
+              type="button"
+              onClick={() => {
+                draft.clear();
+                setClientId(initialClientId);
+                setProjectId('');
+                setContractId('');
+                setIssueDate(today);
+                setDueDate(defaultDueDate);
+                setNotes('');
+                setLines([{ ...EMPTY_LINE }]);
+                setIssueAfter(true);
+              }}
+              className="text-[11px] text-[var(--color-blue)] hover:underline"
+            >
+              Descartar borrador y empezar de cero
+            </button>
+          )}
+        </div>
+
         <div className="grid grid-cols-2 gap-3">
           <Select
             label="Cliente *"
