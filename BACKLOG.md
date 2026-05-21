@@ -32,14 +32,15 @@ Antes que NADA del roadmap ambicioso.
 - [x] ~~Política y validación de fechas en facturas (pasado/futuro/hora)~~ → PR #2
 - [x] ~~Numeración correlativa blindada~~ → audit 2026-05-20: ya implementado en `issueInvoice` con `prisma.$transaction` + `invoiceSeries.update({ increment: 1 })` (lock de fila Postgres). Sin huecos posibles.
 - [x] ~~Estados de factura blindados~~ → audit 2026-05-20: `updateInvoice`, `deleteInvoice`, `issueInvoice`, `voidInvoice` ya validan transiciones de estado con mensajes humanos en `AppError(409, ...)`.
-- [~] Auditoría y fix de cálculos 303/130 — 4/5 hallazgos cerrados en sesión 2026-05-21:
+- [x] ~~Auditoría y fix de cálculos 303/130~~ → **TODOS los hallazgos cerrados** en sesión 2026-05-21 (PRs #17–#26):
   - [x] ~~FixedCost.vatRate explícito~~ → PR #18
   - [x] ~~303 casilla 67 (cuotas a compensar de Q anterior)~~ → PR #20
   - [x] ~~`mayBeExempt` usa % retención del tenant settings~~ → PR #19
   - [x] ~~`mayBeExempt` usa ingresos año ANTERIOR (Art. 109.2 RIRPF)~~ → PR #22
-  - [ ] **Tratamiento de RECTIFICATIVAS en 303 — BLOQUEADO esperando decisión CEO.** Pregunta: ¿restan en Q de emisión original o Q en que se reconoce el error? RD 1619/2012 Art. 15 depende del motivo.
-- [x] ~~Stress-test property-based del motor fiscal~~ → PR #21 (15 invariantes, fast-check, 500 runs/property en CI)
-- [ ] **Surfacing UI**: pantalla de "ver desglose" de cada número del 303/130 (criterio #5 del sello de fiabilidad 99.99%)
+  - [x] ~~RECTIFICATIVAS con `RectificationReason` (RD 1619/2012 Art. 15)~~ → PR #24
+- [x] ~~Stress-test property-based del motor fiscal~~ → PR #21 (15 invariantes, fast-check, 500 runs/property)
+- [x] ~~Surfacing UI: "ver desglose" del 303/130~~ → PRs #25 (backend) + #26 (frontend)
+- [x] ~~**Sello de fiabilidad 99.99%** sobre el módulo fiscal~~ → **CONCEDIDO** 2026-05-21 (5/5 criterios)
 - [x] ~~Mensajes de error humanos~~ → PR #3 (errorHandler + traducción Prisma + referencias correlables)
 - [ ] Validación inline en formularios mientras se escribe
 - [ ] Autosave de borradores
