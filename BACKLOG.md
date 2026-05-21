@@ -32,12 +32,14 @@ Antes que NADA del roadmap ambicioso.
 - [x] ~~Política y validación de fechas en facturas (pasado/futuro/hora)~~ → PR #2
 - [x] ~~Numeración correlativa blindada~~ → audit 2026-05-20: ya implementado en `issueInvoice` con `prisma.$transaction` + `invoiceSeries.update({ increment: 1 })` (lock de fila Postgres). Sin huecos posibles.
 - [x] ~~Estados de factura blindados~~ → audit 2026-05-20: `updateInvoice`, `deleteInvoice`, `issueInvoice`, `voidInvoice` ya validan transiciones de estado con mensajes humanos en `AppError(409, ...)`.
-- [~] Auditoría y fix de cálculos 303/130 — PR `feat/tax-summary-service` 2026-05-21 hace la extracción a servicio puro + 38 tests + documenta 5 hallazgos. Fix de cada hallazgo en PRs siguientes:
-  - [ ] FixedCost: añadir `vatRate` explícito (default 21) en lugar del asumido global
-  - [ ] 303: contemplar casilla 67 (cuotas a compensar de Q anterior) vía `taxOverrides.model303`
-  - [ ] 130: `mayBeExempt` debe usar % retención del settings del tenant, no 15% hardcoded
-  - [ ] 130: cambiar `mayBeExempt` para usar ingresos del año ANTERIOR (Art. 109.2 RIRPF)
-  - [ ] Decisión: tratamiento de facturas RECTIFICATIVAS en 303 (con `tributacion` del backlog)
+- [~] Auditoría y fix de cálculos 303/130 — 4/5 hallazgos cerrados en sesión 2026-05-21:
+  - [x] ~~FixedCost.vatRate explícito~~ → PR #18
+  - [x] ~~303 casilla 67 (cuotas a compensar de Q anterior)~~ → PR #20
+  - [x] ~~`mayBeExempt` usa % retención del tenant settings~~ → PR #19
+  - [x] ~~`mayBeExempt` usa ingresos año ANTERIOR (Art. 109.2 RIRPF)~~ → PR #22
+  - [ ] **Tratamiento de RECTIFICATIVAS en 303 — BLOQUEADO esperando decisión CEO.** Pregunta: ¿restan en Q de emisión original o Q en que se reconoce el error? RD 1619/2012 Art. 15 depende del motivo.
+- [x] ~~Stress-test property-based del motor fiscal~~ → PR #21 (15 invariantes, fast-check, 500 runs/property en CI)
+- [ ] **Surfacing UI**: pantalla de "ver desglose" de cada número del 303/130 (criterio #5 del sello de fiabilidad 99.99%)
 - [x] ~~Mensajes de error humanos~~ → PR #3 (errorHandler + traducción Prisma + referencias correlables)
 - [ ] Validación inline en formularios mientras se escribe
 - [ ] Autosave de borradores
