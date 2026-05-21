@@ -643,6 +643,7 @@ export async function computeTaxSummary(
 
   const fixedCosts: FixedCostInput[] = fixedCostsRaw.map((fc) => ({
     amount: Number(fc.amount),
+    vatRate: Number(fc.vatRate),
     frequency: fc.frequency,
     isInvestment: fc.isInvestment,
     isActive: fc.isActive,

@@ -59,13 +59,16 @@ export interface InvoiceInput {
   transactions?: TransactionInput[];
 }
 
-/** VAT asumido sobre los FixedCost cuyo importe se considera bruto (con IVA).
- *  Histórico: el modelo solo guarda `amount` sin tipo, así que asumimos 21%.
- *  Esto es una imprecisión conocida — ver DECISIONS para el roadmap. */
-export const FIXED_VAT_ASSUMED = 21;
+/** VAT por defecto cuando un FixedCost se creó antes de la migración
+ *  `add_vat_rate_to_fixed_cost` (2026-05-21) y no tenía `vatRate`.
+ *  Los gastos nuevos llevan su `vatRate` explícito. */
+export const FIXED_VAT_DEFAULT = 21;
 
 export interface FixedCostInput {
   amount: number;
+  /** Tipo de IVA del gasto (21/10/4/0). Si se omite, se usa FIXED_VAT_DEFAULT
+   *  por compat retroactiva. */
+  vatRate?: number;
   frequency: CostFrequency;
   isInvestment: boolean;
   isActive: boolean;
@@ -300,8 +303,9 @@ export function computeIncome(
 // ---------------------------------------------------------------------------
 //
 // FixedCost se prorratea por nº de meses cubiertos en [from, to). El IVA se
-// asume al 21% (FIXED_VAT_ASSUMED). VariableCost respeta el vatRate de cada
-// gasto y la flag priceIncludesVat.
+// toma del `vatRate` del propio gasto (21/10/4/0) — si no lo tiene se asume
+// FIXED_VAT_DEFAULT (21) por compat con gastos pre-migración. VariableCost
+// respeta el vatRate y la flag priceIncludesVat.
 
 export function computeDeductibles(
   fixedCosts: FixedCostInput[],
@@ -324,7 +328,8 @@ export function computeDeductibles(
   for (const fc of fixedCosts) {
     if (!fc.isActive) continue;
     const amountWithVat = fc.amount;
-    const factor = 1 + FIXED_VAT_ASSUMED / 100;
+    const vatRate = fc.vatRate ?? FIXED_VAT_DEFAULT;
+    const factor = 1 + vatRate / 100;
     const netOcc = amountWithVat / factor;
     const vatOcc = amountWithVat - netOcc;
     let mult = 0;

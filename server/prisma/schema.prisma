@@ -397,6 +397,12 @@ model FixedCost {
   tenantId     String   @map("tenant_id") @db.Uuid
   name         String
   amount       Decimal  @db.Decimal(12, 2)
+  /// Tipo de IVA del gasto (21, 10, 4, 0). Default 21% por compat con
+  /// gastos creados antes del 2026-05-21. La columna se introdujo para
+  /// arreglar el Hallazgo #1 del audit 303/130: antes el cálculo asumía
+  /// 21% para TODOS los FixedCost, inflando el IVA soportado cuando el
+  /// gasto era exento (alquileres Art. 20 LIVA) o al 10% (suministros).
+  vatRate      Decimal  @default(21) @map("vat_rate") @db.Decimal(5, 2)
   frequency    Freq     @default(MONTHLY)
   category     String?
   /// Si es bien de inversión (ordenador, mobiliario…), su IVA va a las
