@@ -99,6 +99,8 @@ export interface FixedCost {
   tenantId: string;
   name: string;
   amount: string;
+  /** Tipo de IVA del gasto (0/4/10/21). Default 21 si no está. */
+  vatRate?: string | number;
   frequency: CostFrequency;
   category: string | null;
   isActive: boolean;
