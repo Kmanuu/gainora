@@ -28,13 +28,13 @@ import {
 const Q2_FROM = new Date(Date.UTC(2026, 3, 1)); // 1 abr
 const Q2_TO = new Date(Date.UTC(2026, 6, 1)); // 1 jul
 
-function makeInvoice(
-  overrides: Partial<InvoiceInput> & {
-    lines: Array<{ vatRate: number; lineNet: number; surchargeRate?: number }>;
-    taxRegime?: TaxRegime;
-    irpf?: number;
-  },
-): InvoiceInput {
+type MakeInvoiceOverrides = Omit<Partial<InvoiceInput>, 'lines'> & {
+  lines: Array<{ vatRate: number; lineNet: number; surchargeRate?: number }>;
+  taxRegime?: TaxRegime;
+  irpf?: number;
+};
+
+function makeInvoice(overrides: MakeInvoiceOverrides): InvoiceInput {
   const subtotalNet = overrides.lines.reduce((s, l) => s + l.lineNet, 0);
   const totalVat = overrides.lines.reduce((s, l) => s + l.lineNet * (l.vatRate / 100), 0);
   const totalSurcharge = overrides.lines.reduce(
@@ -215,7 +215,7 @@ describe('computeIncome (CASH)', () => {
 // ---------------------------------------------------------------------------
 
 describe('computeDeductibles', () => {
-  it('prorratea FixedCost MONTHLY por meses del periodo y aplica IVA 21% asumido', () => {
+  it('prorratea FixedCost MONTHLY por meses del periodo y asume 21% si no hay vatRate explícito', () => {
     // 121€/mes incluyendo IVA 21% → 100 neto + 21 IVA por mes × 3 meses
     const fixed: FixedCostInput[] = [
       { amount: 121, frequency: 'MONTHLY', isActive: true, isInvestment: false },
@@ -223,6 +223,52 @@ describe('computeDeductibles', () => {
     const ded = computeDeductibles(fixed, [], Q2_FROM, Q2_TO);
     expect(ded.fixedCurrNet).toBeCloseTo(300, 4);
     expect(ded.fixedCurrVat).toBeCloseTo(63, 4);
+  });
+
+  it('respeta el vatRate del FixedCost si está especificado — 10% (algunos suministros)', () => {
+    // 110€/mes incluyendo IVA 10% → 100 neto + 10 IVA por mes × 3 meses
+    const fixed: FixedCostInput[] = [
+      { amount: 110, vatRate: 10, frequency: 'MONTHLY', isActive: true, isInvestment: false },
+    ];
+    const ded = computeDeductibles(fixed, [], Q2_FROM, Q2_TO);
+    expect(ded.fixedCurrNet).toBeCloseTo(300, 4);
+    expect(ded.fixedCurrVat).toBeCloseTo(30, 4);
+  });
+
+  it('respeta vatRate = 0 (alquileres Art. 20 LIVA, seguros) — IVA soportado 0', () => {
+    // 500€/mes alquiler EXENTO → 500 neto + 0 IVA × 3 meses
+    const fixed: FixedCostInput[] = [
+      { amount: 500, vatRate: 0, frequency: 'MONTHLY', isActive: true, isInvestment: false },
+    ];
+    const ded = computeDeductibles(fixed, [], Q2_FROM, Q2_TO);
+    expect(ded.fixedCurrNet).toBeCloseTo(1500, 4);
+    expect(ded.fixedCurrVat).toBe(0);
+  });
+
+  it('respeta vatRate = 4 (libros, prensa) en FixedCost', () => {
+    // 104€/mes con IVA 4% → 100 neto + 4 IVA por mes × 3 meses
+    const fixed: FixedCostInput[] = [
+      { amount: 104, vatRate: 4, frequency: 'MONTHLY', isActive: true, isInvestment: false },
+    ];
+    const ded = computeDeductibles(fixed, [], Q2_FROM, Q2_TO);
+    expect(ded.fixedCurrNet).toBeCloseTo(300, 4);
+    expect(ded.fixedCurrVat).toBeCloseTo(12, 4);
+  });
+
+  it('mezcla FixedCost con vatRate distintos en el mismo trimestre', () => {
+    const fixed: FixedCostInput[] = [
+      // Alquiler exento (Art. 20 LIVA)
+      { amount: 500, vatRate: 0, frequency: 'MONTHLY', isActive: true, isInvestment: false },
+      // Internet al 21% estándar
+      { amount: 60.5, vatRate: 21, frequency: 'MONTHLY', isActive: true, isInvestment: false },
+      // Suministro al 10%
+      { amount: 22, vatRate: 10, frequency: 'MONTHLY', isActive: true, isInvestment: false },
+    ];
+    const ded = computeDeductibles(fixed, [], Q2_FROM, Q2_TO);
+    // Neto: (500 + 50 + 20) × 3 = 1710
+    expect(ded.fixedCurrNet).toBeCloseTo(1710, 2);
+    // IVA: (0 + 10.5 + 2) × 3 = 37.5
+    expect(ded.fixedCurrVat).toBeCloseTo(37.5, 2);
   });
 
   it('separa inversión de corriente', () => {
