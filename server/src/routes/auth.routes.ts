@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { register, login, refreshToken } from '../controllers/auth.controller.js';
 import { validate } from '../middleware/validate.js';
+import { loginLimiter, signupLimiter } from '../middleware/rateLimit.js';
 
 const router = Router();
 
@@ -21,8 +22,8 @@ const loginSchema = z.object({
   password: z.string(),
 });
 
-router.post('/register', validate(registerSchema), register);
-router.post('/login', validate(loginSchema), login);
+router.post('/register', signupLimiter, validate(registerSchema), register);
+router.post('/login', loginLimiter, validate(loginSchema), login);
 router.post('/refresh', refreshToken);
 
 export default router;
