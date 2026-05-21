@@ -175,6 +175,10 @@ export interface TaxSummaryData {
     previousPaymentsOverridden: boolean;
     estimate: number;
     mayBeExempt: boolean;
+    /** Sobre qué base se calculó mayBeExempt: PREV_YEAR es el cálculo correcto
+     *  (Art. 109.2 RIRPF); CURRENT_QUARTER_APPROX es fallback cuando no hay
+     *  datos del año anterior (autónomo nuevo o primer año en Gainora). */
+    mayBeExemptBasis: 'PREV_YEAR' | 'CURRENT_QUARTER_APPROX';
   };
   monthsBreakdown: { month: number; label: string; net: number; vat: number }[];
 }
@@ -477,10 +481,14 @@ export const IRPF_FRACTIONAL_RATE = 0.2;
  *  en `mayBeExempt`, fallando para todo autónomo que no retuviera al 15%. */
 export const DEFAULT_IRPF_RATE = 0.15;
 
-/** Ratio que dispara mayBeExempt: si la retención cubre >70% del IRPF estándar
- *  del autónomo, podría estar exento del 130 (Art. 109.2 RIRPF). Es heurística:
- *  el cálculo oficial usa ingresos del año ANTERIOR, no del Q en curso
- *  (Hallazgo #4 del audit — pendiente en PR siguiente). */
+/** Ratio que dispara mayBeExempt: si las retenciones cubren >70% de la base
+ *  IRPF del periodo, el autónomo podría estar exento del 130 (Art. 109.2 RIRPF).
+ *
+ *  La norma OFICIAL usa los ingresos del AÑO ANTERIOR. Si no tenemos datos
+ *  del año anterior (autónomo nuevo, primera vez en Gainora) caemos al
+ *  cálculo del Q en curso como aproximación.
+ *
+ *  Cierra Hallazgo #4 del audit del 2026-05-21. */
 export const HEURISTIC_EXEMPT_RATIO = 0.7;
 
 export interface PrevQuarterYtd {
@@ -508,6 +516,10 @@ export interface Compute130Input {
    *  0.19 algunos casos profesionales). Si no se pasa, se usa DEFAULT_IRPF_RATE
    *  (0.15). Se lee de `tenant.settings.irpfRate` en el controller. */
   irpfBaseRate?: number;
+  /** Ingresos AGREGADOS del año natural ANTERIOR. Si está disponible, mayBeExempt
+   *  se calcula sobre estos datos (Art. 109.2 RIRPF). Si está ausente (autónomo
+   *  primer año en Gainora), se cae al cálculo aproximado sobre el Q en curso. */
+  previousYearIncome?: { net: number; irpf: number };
 }
 
 export function compute130(input: Compute130Input): {
@@ -521,6 +533,9 @@ export function compute130(input: Compute130Input): {
   previousPaymentsOverridden: boolean;
   estimate: number;
   mayBeExempt: boolean;
+  /** Indica si el cálculo de mayBeExempt usó la base correcta (año anterior,
+   *  Art. 109.2 RIRPF) o el fallback aproximado (Q en curso). */
+  mayBeExemptBasis: 'PREV_YEAR' | 'CURRENT_QUARTER_APPROX';
 } {
   const {
     quarter,
@@ -531,6 +546,7 @@ export function compute130(input: Compute130Input): {
     prevQuartersYtd,
     overrides,
     irpfBaseRate,
+    previousYearIncome,
   } = input;
   const effectiveIrpfRate = irpfBaseRate ?? DEFAULT_IRPF_RATE;
 
@@ -586,9 +602,24 @@ export function compute130(input: Compute130Input): {
     ytdProfit * IRPF_FRACTIONAL_RATE - ytdIrpfRetenido - previousPayments,
   );
 
-  const mayBeExempt =
-    quarterIncome.net > 0 &&
-    quarterIncome.irpf / (quarterIncome.net * effectiveIrpfRate) > HEURISTIC_EXEMPT_RATIO;
+  // mayBeExempt — Art. 109.2 RIRPF
+  // ──────────────────────────────────────────────────────────────────────
+  // Norma: el contribuyente está exento del 130 si >70% de los ingresos
+  // del AÑO ANTERIOR llevaron retención. Si tenemos `previousYearIncome`,
+  // usamos esa base (cálculo correcto). Si no, fallback al Q actual.
+  let mayBeExempt: boolean;
+  let mayBeExemptBasis: 'PREV_YEAR' | 'CURRENT_QUARTER_APPROX';
+  if (previousYearIncome && previousYearIncome.net > 0) {
+    mayBeExempt =
+      previousYearIncome.irpf / (previousYearIncome.net * effectiveIrpfRate) >
+      HEURISTIC_EXEMPT_RATIO;
+    mayBeExemptBasis = 'PREV_YEAR';
+  } else {
+    mayBeExempt =
+      quarterIncome.net > 0 &&
+      quarterIncome.irpf / (quarterIncome.net * effectiveIrpfRate) > HEURISTIC_EXEMPT_RATIO;
+    mayBeExemptBasis = 'CURRENT_QUARTER_APPROX';
+  }
 
   return {
     grossProfit,
@@ -601,6 +632,7 @@ export function compute130(input: Compute130Input): {
     previousPaymentsOverridden,
     estimate,
     mayBeExempt,
+    mayBeExemptBasis,
   };
 }
 
@@ -651,6 +683,11 @@ export interface BuildTaxSummaryInput {
   /** % retención IRPF del autónomo. Si no se pasa, se usa DEFAULT_IRPF_RATE (15%).
    *  Se lee de `tenant.settings.irpfRate` en el controller. */
   irpfBaseRate?: number;
+  /** Ingresos del año natural anterior agregados (net+irpf). Cuando se pasa,
+   *  `mayBeExempt` se calcula sobre estos datos (Art. 109.2 RIRPF). Si se
+   *  omite, fallback al Q en curso. El controller lo carga consultando las
+   *  facturas del año-1. */
+  previousYearIncome?: { net: number; irpf: number };
 }
 
 export function buildTaxSummary(input: BuildTaxSummaryInput): TaxSummaryData {
@@ -759,6 +796,7 @@ export function buildTaxSummary(input: BuildTaxSummaryInput): TaxSummaryData {
     prevQuartersYtd,
     overrides: overridesNumeric,
     irpfBaseRate: input.irpfBaseRate,
+    previousYearIncome: input.previousYearIncome,
   });
 
   return {
@@ -827,6 +865,7 @@ export function buildTaxSummary(input: BuildTaxSummaryInput): TaxSummaryData {
       previousPaymentsOverridden: r130.previousPaymentsOverridden,
       estimate: round2(r130.estimate),
       mayBeExempt: r130.mayBeExempt,
+      mayBeExemptBasis: r130.mayBeExemptBasis,
     },
     monthsBreakdown,
   };

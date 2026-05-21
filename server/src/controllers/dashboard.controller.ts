@@ -23,6 +23,7 @@ import {
 import { generateModel303Pdf, generateModel130Pdf } from '../services/taxModelPdf.js';
 import {
   buildTaxSummary,
+  computeIncome,
   type TaxSummaryData,
   type TaxCriterion,
   type TaxRegime,
@@ -658,6 +659,14 @@ export async function computeTaxSummary(
     date: vc.date,
   }));
 
+  // Año anterior: agregamos ingresos para que mayBeExempt use la base
+  // correcta (Art. 109.2 RIRPF). Si el tenant no tiene facturas del año
+  // pasado, previousYearIncome.net=0 y el servicio cae al fallback.
+  const prevYearStart = new Date(Date.UTC(year - 1, 0, 1));
+  const prevYearEnd = new Date(Date.UTC(year, 0, 1));
+  const prevYearAgg = computeIncome(invoices, criterion, prevYearStart, prevYearEnd);
+  const previousYearIncome = { net: prevYearAgg.net, irpf: prevYearAgg.irpf };
+
   const settingsObj = (tenant?.settings ?? {}) as Record<string, unknown>;
   const taxOverrides = (settingsObj.taxOverrides ?? {}) as {
     model130?: Record<string, Record<string, number>>;
@@ -680,6 +689,7 @@ export async function computeTaxSummary(
     taxOverridesModel130: taxOverrides.model130,
     taxOverridesModel303: taxOverrides.model303,
     irpfBaseRate,
+    previousYearIncome,
   });
 }
 

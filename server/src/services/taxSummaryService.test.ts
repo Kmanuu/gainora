@@ -700,6 +700,95 @@ describe('compute130', () => {
     expect(compute130({ ...base, irpfBaseRate: 0.15 }).mayBeExempt).toBe(false);
   });
 
+  // --- Hallazgo #4: mayBeExempt según Art. 109.2 RIRPF (año anterior) ---
+
+  it('mayBeExempt con previousYearIncome usa esa base (Art. 109.2 RIRPF)', () => {
+    // Año anterior: 50.000€ facturados, 8.000€ retenidos (16%).
+    // 8000 / (50000 × 0.15) = 1.067 > 0.7 → exento (basis = PREV_YEAR)
+    const incQ = computeIncome(
+      [makeInvoice({ lines: [{ vatRate: 21, lineNet: 100 }], irpf: 0 })],
+      'ACCRUAL',
+      Q2_FROM,
+      Q2_TO,
+    );
+    const empty = computeDeductibles([], [], Q2_FROM, Q2_TO);
+    const r = compute130({
+      year: 2026,
+      quarter: 2,
+      quarterIncome: incQ,
+      quarterDeductibles: empty,
+      ytdIncome: incQ,
+      ytdDeductibles: empty,
+      prevQuartersYtd: [],
+      previousYearIncome: { net: 50000, irpf: 8000 },
+    });
+    expect(r.mayBeExempt).toBe(true);
+    expect(r.mayBeExemptBasis).toBe('PREV_YEAR');
+  });
+
+  it('mayBeExempt fallback a Q en curso si previousYearIncome ausente', () => {
+    const incQ = computeIncome(
+      [makeInvoice({ lines: [{ vatRate: 21, lineNet: 1000 }], irpf: 120 })],
+      'ACCRUAL',
+      Q2_FROM,
+      Q2_TO,
+    );
+    const empty = computeDeductibles([], [], Q2_FROM, Q2_TO);
+    const r = compute130({
+      year: 2026,
+      quarter: 2,
+      quarterIncome: incQ,
+      quarterDeductibles: empty,
+      ytdIncome: incQ,
+      ytdDeductibles: empty,
+      prevQuartersYtd: [],
+      // sin previousYearIncome
+    });
+    // 120 / (1000×0.15) = 0.8 > 0.7 → exempt true, basis APROX
+    expect(r.mayBeExempt).toBe(true);
+    expect(r.mayBeExemptBasis).toBe('CURRENT_QUARTER_APPROX');
+  });
+
+  it('previousYearIncome con net=0 cae al fallback (autónomo nuevo)', () => {
+    const incQ = computeIncome(
+      [makeInvoice({ lines: [{ vatRate: 21, lineNet: 1000 }], irpf: 120 })],
+      'ACCRUAL',
+      Q2_FROM,
+      Q2_TO,
+    );
+    const empty = computeDeductibles([], [], Q2_FROM, Q2_TO);
+    const r = compute130({
+      year: 2026,
+      quarter: 2,
+      quarterIncome: incQ,
+      quarterDeductibles: empty,
+      ytdIncome: incQ,
+      ytdDeductibles: empty,
+      prevQuartersYtd: [],
+      previousYearIncome: { net: 0, irpf: 0 }, // sin facturación previa
+    });
+    expect(r.mayBeExemptBasis).toBe('CURRENT_QUARTER_APPROX');
+  });
+
+  it('previousYearIncome con poca retención → no exento, basis PREV_YEAR', () => {
+    // Año anterior: 50.000€ facturados, 3.000€ retenidos (6%).
+    // 3000 / (50000 × 0.15) = 0.4 ≤ 0.7 → NO exento
+    const incQ = computeIncome([], 'ACCRUAL', Q2_FROM, Q2_TO);
+    const empty = computeDeductibles([], [], Q2_FROM, Q2_TO);
+    const r = compute130({
+      year: 2026,
+      quarter: 2,
+      quarterIncome: incQ,
+      quarterDeductibles: empty,
+      ytdIncome: incQ,
+      ytdDeductibles: empty,
+      prevQuartersYtd: [],
+      previousYearIncome: { net: 50000, irpf: 3000 },
+    });
+    expect(r.mayBeExempt).toBe(false);
+    expect(r.mayBeExemptBasis).toBe('PREV_YEAR');
+  });
+
   it('sin irpfBaseRate explícito, usa DEFAULT_IRPF_RATE (15%) — preserva comportamiento previo', () => {
     const inc = computeIncome(
       [makeInvoice({ lines: [{ vatRate: 21, lineNet: 1000 }], irpf: 120 })],
