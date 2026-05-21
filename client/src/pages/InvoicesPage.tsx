@@ -32,6 +32,9 @@ import SegmentedControl from '@/components/ui/SegmentedControl';
 import DemoBadge from '@/components/ui/DemoBadge';
 import { useToast } from '@/components/ui/Toast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
+import VoidInvoiceDialog, {
+  type RectificationReason,
+} from '@/components/invoices/VoidInvoiceDialog';
 import { useCan } from '@/hooks/useCan';
 
 // ---------------------------------------------------------------------------
@@ -75,6 +78,7 @@ export default function InvoicesPage() {
   const [error, setError] = useState('');
   const [filter, setFilter] = useState<Filter>('ALL');
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
+  const [voidTarget, setVoidTarget] = useState<Invoice | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
   const load = useCallback((silent = false) => {
@@ -142,18 +146,15 @@ export default function InvoicesPage() {
     }
   }
 
-  async function voidInvoice(inv: Invoice) {
+  function voidInvoice(inv: Invoice) {
     setMenuOpen(null);
-    const ok = await confirm({
-      title: `Anular factura ${inv.series?.code}-${inv.number}`,
-      message:
-        'Se marcará como ANULADA y se generará automáticamente una factura rectificativa con líneas negativas y nuevo número correlativo. Esta acción no se puede deshacer.',
-      confirmText: 'Anular y generar rectificativa',
-      variant: 'danger',
-    });
-    if (!ok) return;
+    setVoidTarget(inv);
+  }
+
+  async function handleVoidConfirmed(reason: RectificationReason) {
+    if (!voidTarget) return;
     try {
-      await api.post(`/v1/invoices/${inv.id}/void`, {});
+      await api.post(`/v1/invoices/${voidTarget.id}/void`, { reason });
       toast('success', 'Factura anulada y rectificativa creada');
       load(true);
     } catch (e: unknown) {
@@ -294,6 +295,15 @@ export default function InvoicesPage() {
           setModalOpen(false);
           load(true);
         }}
+      />
+
+      <VoidInvoiceDialog
+        open={voidTarget != null}
+        onClose={() => setVoidTarget(null)}
+        invoiceLabel={
+          voidTarget ? `${voidTarget.series?.code ?? ''}-${voidTarget.number ?? ''}` : ''
+        }
+        onConfirm={handleVoidConfirmed}
       />
     </div>
   );
