@@ -16,13 +16,14 @@ import {
   type FiscalModelKey,
 } from '../services/fiscalCalendar.js';
 
-const DEFAULT_APPLICABLE_MODELS: FiscalModelKey[] = [
-  'MOD_303',
-  'MOD_130',
-  'MOD_390',
-  'MOD_347',
-  'MOD_100',
-];
+// Defaults mínimos: solo modelos que TODO autónomo en estimación directa
+// presenta seguro (303 trimestral IVA + 130 trimestral IRPF). Resto (390
+// anual, 347 operaciones con terceros, 349 intracom, 111/115 retenciones,
+// 100 renta) se activan cuando el usuario los configura en sus ajustes o
+// cuando detectamos operaciones que los justifican (ej. factura EU → 349).
+// Decisión Elena+Adriana 2026-05-21: evita confundir a autónomos nuevos
+// con avisos de modelos que no aplican a ellos.
+const DEFAULT_APPLICABLE_MODELS: FiscalModelKey[] = ['MOD_303', 'MOD_130'];
 
 const ALL_VALID_MODELS: FiscalModelKey[] = [
   'MOD_303',
