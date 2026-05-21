@@ -9,7 +9,7 @@
 // ============================================================================
 
 import PDFDocument from 'pdfkit';
-import type { TaxSummaryData } from '../controllers/dashboard.controller.js';
+import type { TaxSummaryData } from './taxSummaryService.js';
 
 interface BillingProfile {
   fullName?: string | null;
