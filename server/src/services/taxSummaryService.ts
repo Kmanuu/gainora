@@ -1094,3 +1094,254 @@ function buildInvoiceItem(inv: InvoiceBreakdownInput, fraction: number): Invoice
     status: inv.status,
   };
 }
+
+// ============================================================================
+// Modelo 390 — Resumen Anual de IVA
+// ============================================================================
+// Cierra A0.6 del roadmap maestro. Sin este modelo la app no vale para cerrar
+// un ejercicio fiscal completo. Es el "cuadre" de los 4 trimestres del 303
+// más algunas casillas anuales informativas.
+//
+// La AEAT verifica que: suma de las casillas trimestrales del 303 == 390.
+// Si discrepa, posible regularización o inspección. Nuestro 390 garantiza
+// que cuadra POR CONSTRUCCIÓN — sumamos los mismos cálculos del 303.
+
+export interface AnnualVatSummaryByRate {
+  rate: number;
+  base: number;
+  vat: number;
+}
+
+export interface Model390 {
+  year: number;
+  /** Acumulado anual de operaciones interiores corrientes (casillas 01-09 anuales). */
+  domesticByVatRate: AnnualVatSummaryByRate[];
+  /** Recargo de equivalencia anual (casillas 16-21 anuales). */
+  surchargeByRate: { rate: number; base: number; surcharge: number }[];
+  /** Entregas intracomunitarias anuales (casilla 59 anual). */
+  intraCommunity: { base: number; vat: number };
+  /** Exportaciones a tercer país (casilla 60 anual). */
+  exportNet: number;
+  /** IVA repercutido anual total. */
+  vatRepercutidoAnnual: number;
+  /** IVA soportado anual total (todos los Qs). */
+  vatSoportadoAnnual: number;
+  /** Saldo neto del año (puede ser a ingresar o a compensar). */
+  netResult: number;
+  /** Desglose trimestral con los resultados que se presentaron en cada 303. */
+  quarterlyBreakdown: {
+    quarter: 1 | 2 | 3 | 4;
+    vatRepercutido: number;
+    vatSoportado: number;
+    result: number;
+  }[];
+  /** Estado de cuadre: 'ok' si Σ trimestres ≈ anual; 'mismatch' si hay desvío
+   *  mayor que TOLERANCE (raro — apunta a bug o redondeo extremo). */
+  reconciliation: 'ok' | 'mismatch';
+  reconciliationDelta: number;
+}
+
+const MOD390_TOLERANCE_EUR = 1; // 1 euro de tolerancia por redondeos
+
+export interface BuildAnnual390Input {
+  year: number;
+  criterion: TaxCriterion;
+  invoices: InvoiceInput[];
+  fixedCosts: FixedCostInput[];
+  variableCosts: VariableCostInput[];
+  /** Mismos overrides que buildTaxSummary para mantener coherencia. */
+  taxOverridesModel303?: Record<string, Record<string, number>>;
+}
+
+export function buildAnnualSummary390(input: BuildAnnual390Input): Model390 {
+  const { year, criterion, invoices, fixedCosts, variableCosts } = input;
+
+  const yearStart = new Date(Date.UTC(year, 0, 1));
+  const yearEnd = new Date(Date.UTC(year + 1, 0, 1));
+
+  // Agregados anuales directos sobre el rango completo.
+  const annualInc = computeIncome(invoices, criterion, yearStart, yearEnd);
+  const annualDed = computeDeductibles(fixedCosts, variableCosts, yearStart, yearEnd);
+  const vatSoportadoAnnual = round2(
+    annualDed.fixedCurrVat + annualDed.fixedInvVat + annualDed.varCurrVat + annualDed.varInvVat,
+  );
+  const vatRepercutidoAnnual = round2(annualInc.vat);
+
+  // Cuadre trimestre por trimestre, replicando exactamente lo que se presenta
+  // en cada 303 (incluyendo carryForwardCompensation).
+  const quarterlyBreakdown: Model390['quarterlyBreakdown'] = [];
+  let qSum = 0;
+  let carryFromPrev = 0;
+  const overridesYear = input.taxOverridesModel303?.[String(year)];
+  for (const q of [1, 2, 3, 4] as const) {
+    const from = new Date(Date.UTC(year, (q - 1) * 3, 1));
+    const to = new Date(Date.UTC(year, q * 3, 1));
+    const incQ = computeIncome(invoices, criterion, from, to);
+    const dedQ = computeDeductibles(fixedCosts, variableCosts, from, to);
+    const override = overridesYear?.[String(q)];
+    if (typeof override === 'number') {
+      // Resultado presentado real: el override es lo que el usuario ingresó/compensó.
+      quarterlyBreakdown.push({
+        quarter: q,
+        vatRepercutido: round2(incQ.vat),
+        vatSoportado: round2(
+          dedQ.fixedCurrVat + dedQ.fixedInvVat + dedQ.varCurrVat + dedQ.varInvVat,
+        ),
+        result: round2(override),
+      });
+      qSum += override;
+      // Si override <0, pasa a carry.
+      carryFromPrev = override < 0 ? Math.abs(override) : 0;
+      continue;
+    }
+    const r = compute303({
+      income: incQ,
+      deductibles: dedQ,
+      compensationFromPrevious: carryFromPrev,
+    });
+    quarterlyBreakdown.push({
+      quarter: q,
+      vatRepercutido: round2(r.vatRepercutido),
+      vatSoportado: round2(r.vatSoportado),
+      result: round2(r.result),
+    });
+    qSum += r.result;
+    carryFromPrev = r.carryForwardCompensation;
+  }
+
+  // Para el cuadre comparamos: suma de results trimestrales vs neto anual.
+  // El neto anual es vatRepercutido - vatSoportado SIN compensaciones porque
+  // las compensaciones son arrastres internos entre trimestres — no afectan
+  // el saldo neto del año.
+  const netResult = round2(vatRepercutidoAnnual - vatSoportadoAnnual);
+  const reconciliationDelta = round2(Math.abs(qSum - netResult));
+  const reconciliation: 'ok' | 'mismatch' =
+    reconciliationDelta <= MOD390_TOLERANCE_EUR ? 'ok' : 'mismatch';
+
+  return {
+    year,
+    domesticByVatRate: Array.from(annualInc.domesticByVatRate.entries())
+      .map(([rate, v]) => ({ rate: parseFloat(rate), base: round2(v.base), vat: round2(v.vat) }))
+      .sort((a, b) => b.rate - a.rate),
+    surchargeByRate: Array.from(annualInc.surchargeByRate.entries())
+      .map(([rate, v]) => ({
+        rate: parseFloat(rate),
+        base: round2(v.base),
+        surcharge: round2(v.surcharge),
+      }))
+      .sort((a, b) => b.rate - a.rate),
+    intraCommunity: {
+      base: round2(annualInc.intraCommunityNet),
+      vat: round2(annualInc.intraCommunityVat),
+    },
+    exportNet: round2(annualInc.exportNet),
+    vatRepercutidoAnnual,
+    vatSoportadoAnnual,
+    netResult,
+    quarterlyBreakdown,
+    reconciliation,
+    reconciliationDelta,
+  };
+}
+
+// ============================================================================
+// Modelo 349 — Declaración recapitulativa de operaciones intracomunitarias
+// ============================================================================
+// Cierra A0.7 del roadmap maestro. Lista TODAS las operaciones EU_INTRA del
+// periodo (trimestral o mensual) agrupadas por cliente, con su NIF-IVA y
+// el tipo de operación. Sin este modelo, los freelances digitales con
+// clientes UE NO pueden cumplir.
+
+export interface Model349Operation {
+  /** NIF-IVA del cliente UE (ES + dígitos, o letra país + dígitos). */
+  clientTaxId: string;
+  clientName: string;
+  /** 'E' entrega de bienes/servicios (lo normal en autónomos digitales).
+   *  'A' adquisición. 'T' triangular. Para autónomo medio = 'E'. */
+  operationType: 'E' | 'A' | 'T';
+  base: number;
+}
+
+export interface Model349 {
+  year: number;
+  quarter: 1 | 2 | 3 | 4;
+  from: string;
+  to: string;
+  operations: Model349Operation[];
+  totalBase: number;
+  totalOperations: number;
+}
+
+export interface InvoiceForModel349 extends InvoiceInput {
+  clientTaxId: string | null;
+  clientName: string;
+}
+
+export interface BuildModel349Input {
+  year: number;
+  quarter: 1 | 2 | 3 | 4;
+  criterion: TaxCriterion;
+  invoices: InvoiceForModel349[];
+}
+
+export function buildModel349(input: BuildModel349Input): Model349 {
+  const { year, quarter, criterion, invoices } = input;
+  const from = new Date(Date.UTC(year, (quarter - 1) * 3, 1));
+  const to = new Date(Date.UTC(year, quarter * 3, 1));
+
+  // Agrupamos por clientTaxId + operationType.
+  // Para autónomos digitales, operación tipo 'E' (entrega).
+  const groups = new Map<string, Model349Operation>();
+  let totalBase = 0;
+
+  for (const inv of invoices) {
+    if (inv.taxRegime !== 'EU_INTRA') continue;
+    if (inv.status === 'VOIDED') continue;
+    if (!inv.clientTaxId) continue; // sin NIF-IVA no se puede declarar
+    const effectiveDate = inv.appliedAt ?? inv.issueDate;
+    let baseFraction = 0;
+    if (criterion === 'ACCRUAL') {
+      if (inv.status !== 'ISSUED' && inv.status !== 'PAID') continue;
+      if (effectiveDate < from || effectiveDate >= to) continue;
+      baseFraction = 1;
+    } else {
+      // CASH: prorrateo por cobros
+      const txs = inv.transactions ?? [];
+      const paidInPeriod = txs
+        .filter((t) => {
+          const d = new Date(t.paidAt);
+          return d >= from && d < to;
+        })
+        .reduce((s, t) => s + t.amount, 0);
+      if (paidInPeriod === 0 || inv.totalGross === 0) continue;
+      baseFraction = paidInPeriod / inv.totalGross;
+    }
+    const baseContrib = round2(inv.subtotalNet * baseFraction);
+    const opType: 'E' = 'E'; // autónomo digital típico: entregas
+    const key = `${inv.clientTaxId}|${opType}`;
+    const existing = groups.get(key);
+    if (existing) {
+      existing.base = round2(existing.base + baseContrib);
+    } else {
+      groups.set(key, {
+        clientTaxId: inv.clientTaxId,
+        clientName: inv.clientName,
+        operationType: opType,
+        base: baseContrib,
+      });
+    }
+    totalBase += baseContrib;
+  }
+
+  const operations = Array.from(groups.values()).sort((a, b) => b.base - a.base);
+
+  return {
+    year,
+    quarter,
+    from: from.toISOString(),
+    to: to.toISOString(),
+    operations,
+    totalBase: round2(totalBase),
+    totalOperations: operations.length,
+  };
+}

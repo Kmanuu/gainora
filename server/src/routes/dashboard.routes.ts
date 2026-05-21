@@ -6,6 +6,8 @@ import {
   getTaxSummary,
   getTaxBreakdown,
   getTaxModelPdf,
+  getModel390,
+  getModel349,
 } from '../controllers/dashboard.controller.js';
 import { requireAuth, requireCan } from '../middleware/auth.js';
 
@@ -23,6 +25,8 @@ router.get('/projection', financials, getProjection);
 router.get('/collections-health', financials, getCollectionsHealth);
 router.get('/tax-summary', financials, getTaxSummary);
 router.get('/tax-summary/breakdown', financials, getTaxBreakdown);
+router.get('/tax-summary/390', financials, getModel390);
+router.get('/tax-summary/349', financials, getModel349);
 router.get('/tax-summary/:model/pdf', financials, getTaxModelPdf);
 
 export default router;
