@@ -3,6 +3,9 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { healthHandler, livenessHandler } from './lib/health.js';
+import { initSentry } from './lib/sentry.js';
+import { apiLimiter } from './middleware/rateLimit.js';
 import authRoutes from './routes/auth.routes.js';
 import fixedCostRoutes from './routes/fixedCost.routes.js';
 import projectRoutes from './routes/project.routes.js';
@@ -23,12 +26,23 @@ import viesRoutes from './routes/vies.routes.js';
 import fiscalCalendarRoutes from './routes/fiscalCalendar.routes.js';
 import { startRollPaymentsCron } from './jobs/rollPaymentsCron.js';
 
+// V1.7 — Sentry observability. No hace nada si SENTRY_DSN no está en env.
+initSentry();
+
 const app = express();
+
+// `trust proxy` necesario para que rateLimit lea la IP real detrás de proxies
+// (Vercel/Railway/Nginx). Confiamos en 1 proxy por defecto — el load balancer.
+app.set('trust proxy', 1);
 
 app.use(helmet());
 const allowedOrigins = [env.CLIENT_URL, env.CLIENT_URL_PROD].filter(Boolean) as string[];
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
+
+// V0.6 — Rate limit por usuario autenticado en TODA la API. Endpoints
+// específicos (login/signup/recovery) usan limiters más estrictos.
+app.use('/api/v1', apiLimiter);
 
 // --- Rutas ---
 app.use('/api/auth', authRoutes);
@@ -50,9 +64,10 @@ app.use('/api/v1/team', teamRoutes);
 app.use('/api/v1/vies', viesRoutes);
 app.use('/api/v1/fiscal-calendar', fiscalCalendarRoutes);
 
-app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
-});
+// V0.5 — Healthcheck: /api/health revisa DB + migrations (503 si algo falla).
+// /api/health/live es liveness simple (siempre 200 si el proceso responde).
+app.get('/api/health', healthHandler);
+app.get('/api/health/live', livenessHandler);
 
 app.use(errorHandler);
 

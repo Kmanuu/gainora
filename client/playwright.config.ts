@@ -35,10 +35,13 @@ export default defineConfig({
 
   webServer: [
     {
-      // Backend Express + Prisma. Endpoint /api/health responde 200 cuando está listo.
+      // Backend Express + Prisma. /api/health/live es liveness simple (200 si
+      // el proceso responde, sin tocar DB). Usamos /live aquí porque /api/health
+      // hace ping a Postgres y puede devolver 503 mientras se aplican migraciones
+      // en el CI — bloqueaba el arranque de Playwright.
       command: 'npm run dev',
       cwd: '../server',
-      url: 'http://localhost:3001/api/health',
+      url: 'http://localhost:3001/api/health/live',
       timeout: 120_000,
       reuseExistingServer: !process.env.CI,
       stdout: process.env.CI ? 'pipe' : 'ignore',

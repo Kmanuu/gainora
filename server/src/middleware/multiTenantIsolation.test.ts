@@ -25,9 +25,12 @@
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'fs';
-import { join } from 'path';
+import { join, resolve } from 'path';
 
-const CONTROLLERS_DIR = join(import.meta.dirname, '..', 'controllers');
+// Localizamos la carpeta de controllers desde el cwd (vitest corre desde
+// la raíz del paquete server). Evitamos import.meta porque TS está
+// compilando a CommonJS y no lo permite.
+const CONTROLLERS_DIR = resolve(process.cwd(), 'src', 'controllers');
 
 /** Tablas Prisma que tienen columna tenantId — todas deben filtrar por ella. */
 const MULTI_TENANT_TABLES = [
