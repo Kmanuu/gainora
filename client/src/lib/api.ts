@@ -185,17 +185,51 @@ export async function apiFetch<T = unknown>(
 // Shortcuts
 // ---------------------------------------------------------------------------
 
+// Genera una Idempotency-Key UUID v4. Si crypto.randomUUID no existe (Safari
+// antiguo), cae a un fallback aceptable (Math.random — no es cripto-seguro,
+// pero suficiente como ID único por petición desde el navegador del usuario).
+function genIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'k-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
+interface MutationOpts {
+  /** UUID por petición que el backend usa para evitar duplicados si el cliente
+   *  hace doble-click o reintenta. `null` desactiva el header (caso raro:
+   *  endpoints donde el reintento debe ejecutar de nuevo). Por defecto: auto. */
+  idempotencyKey?: string | null;
+}
+
+function mutationHeaders(opts?: MutationOpts): Record<string, string> {
+  if (opts?.idempotencyKey === null) return {};
+  return { 'Idempotency-Key': opts?.idempotencyKey ?? genIdempotencyKey() };
+}
+
 export const api = {
   get: <T = unknown>(path: string) => apiFetch<T>(path),
 
-  post: <T = unknown>(path: string, body: unknown) =>
-    apiFetch<T>(path, { method: 'POST', body: JSON.stringify(body) }),
+  post: <T = unknown>(path: string, body: unknown, opts?: MutationOpts) =>
+    apiFetch<T>(path, {
+      method: 'POST',
+      body: JSON.stringify(body),
+      headers: mutationHeaders(opts),
+    }),
 
-  patch: <T = unknown>(path: string, body: unknown) =>
-    apiFetch<T>(path, { method: 'PATCH', body: JSON.stringify(body) }),
+  patch: <T = unknown>(path: string, body: unknown, opts?: MutationOpts) =>
+    apiFetch<T>(path, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+      headers: mutationHeaders(opts),
+    }),
 
-  put: <T = unknown>(path: string, body: unknown) =>
-    apiFetch<T>(path, { method: 'PUT', body: JSON.stringify(body) }),
+  put: <T = unknown>(path: string, body: unknown, opts?: MutationOpts) =>
+    apiFetch<T>(path, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+      headers: mutationHeaders(opts),
+    }),
 
   delete: <T = unknown>(path: string) => apiFetch<T>(path, { method: 'DELETE' }),
 

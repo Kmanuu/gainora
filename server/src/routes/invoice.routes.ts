@@ -16,6 +16,7 @@ import {
 } from '../controllers/invoice.controller.js';
 import { requireAuth, requireCan } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
+import { idempotency } from '../middleware/idempotency.js';
 import { validateIssueDate, validateDueDate } from '../services/invoiceDateValidation.js';
 
 const router = Router();
@@ -117,11 +118,22 @@ router.patch(
 router.get('/', listInvoices);
 router.get('/:id', getInvoice);
 router.get('/:id/pdf', getInvoicePdf);
-router.post('/', requireCan('invoice:write'), validate(createSchema), createInvoice);
-router.post('/from-payment/:paymentId', requireCan('invoice:write'), createInvoiceFromPayment);
+router.post(
+  '/',
+  requireCan('invoice:write'),
+  idempotency('invoice.create'),
+  validate(createSchema),
+  createInvoice,
+);
+router.post(
+  '/from-payment/:paymentId',
+  requireCan('invoice:write'),
+  idempotency('invoice.create-from-payment'),
+  createInvoiceFromPayment,
+);
 router.patch('/:id', requireCan('invoice:write'), validate(updateSchema), updateInvoice);
-router.post('/:id/issue', requireCan('invoice:write'), issueInvoice);
-router.post('/:id/void', requireCan('invoice:void'), voidInvoice);
+router.post('/:id/issue', requireCan('invoice:write'), idempotency('invoice.issue'), issueInvoice);
+router.post('/:id/void', requireCan('invoice:void'), idempotency('invoice.void'), voidInvoice);
 router.delete('/:id', requireCan('invoice:write'), deleteInvoice);
 
 export default router;
