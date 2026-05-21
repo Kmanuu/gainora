@@ -155,7 +155,13 @@ export interface TaxSummaryData {
   model303: {
     vatRepercutido: number;
     vatSoportado: number;
+    /** Casilla 67 — saldo a compensar arrastrado del Q anterior que se ha
+     *  aplicado en este Q. */
+    compensationApplied: number;
+    /** Casilla 71 — resultado de la liquidación. */
     result: number;
+    /** Saldo a compensar que pasa al siguiente Q. */
+    carryForwardCompensation: number;
     status: 'TO_PAY' | 'TO_COMPENSATE';
   };
   model130: {
@@ -369,30 +375,79 @@ export function computeDeductibles(
 // compute303 — resultado del modelo 303 a partir de income + deductibles
 // ---------------------------------------------------------------------------
 //
-// Implementación actual: resta directa (IVA repercutido − IVA soportado).
-// NO contempla casilla 67/110 (cuotas a compensar de periodos anteriores).
-// Está anotado como limitación conocida (ver DECISIONS).
+// Fórmula AEAT (casilla 71 del 303, "Resultado de la liquidación"):
+//   resultado = IVA repercutido − IVA soportado − cuotas a compensar
+//                                                  ^^^^^^^^^^^^^^^^^
+//                                                  (casilla 67/110)
+//
+// La casilla 67 arrastra el SALDO A COMPENSAR del periodo anterior cuando ese
+// salió negativo y el autónomo no solicitó devolución. Se acumula trimestre
+// a trimestre hasta que se compensa todo o el contribuyente solicita la
+// devolución en la última declaración del año.
+//
+// Cierra Hallazgo #3 del audit del 2026-05-21. Antes de esta PR el resultado
+// no contemplaba la casilla 67, infravalorando el resultado a ingresar cuando
+// el contribuyente tenía remanente a compensar.
 
-export function compute303(
-  income: PeriodIncome,
-  deductibles: PeriodDeductibles,
-): {
+export interface Compute303Input {
+  income: PeriodIncome;
+  deductibles: PeriodDeductibles;
+  /** Saldo a compensar arrastrado del periodo anterior. Positivo siempre
+   *  (representa una cantidad a deducir del resultado). Default 0. */
+  compensationFromPrevious?: number;
+}
+
+export interface Compute303Result {
   vatRepercutido: number;
   vatSoportado: number;
+  /** Casilla 67 — cuotas a compensar arrastradas que se han aplicado. */
+  compensationApplied: number;
+  /** Casilla 71 — resultado de la liquidación. >0 = ingresar; <0 = pasa a
+   *  compensar siguiente trimestre. */
   result: number;
+  /** Saldo a compensar que queda para el siguiente trimestre. ≥0. Si el
+   *  resultado es >0 (a ingresar), este saldo es 0. Si <0, se acumula. */
+  carryForwardCompensation: number;
   status: 'TO_PAY' | 'TO_COMPENSATE';
-} {
-  const vatRepercutido = income.vat;
+}
+
+export function compute303(
+  incomeOrInput: PeriodIncome | Compute303Input,
+  deductibles?: PeriodDeductibles,
+): Compute303Result {
+  // Compat retroactiva: la signatura antigua era compute303(income, deductibles).
+  // La nueva es compute303({ income, deductibles, compensationFromPrevious }).
+  const input: Compute303Input =
+    'income' in incomeOrInput && 'deductibles' in incomeOrInput
+      ? (incomeOrInput as Compute303Input)
+      : { income: incomeOrInput as PeriodIncome, deductibles: deductibles! };
+
+  const vatRepercutido = input.income.vat;
   const vatSoportado =
-    deductibles.fixedCurrVat +
-    deductibles.fixedInvVat +
-    deductibles.varCurrVat +
-    deductibles.varInvVat;
-  const result = vatRepercutido - vatSoportado;
+    input.deductibles.fixedCurrVat +
+    input.deductibles.fixedInvVat +
+    input.deductibles.varCurrVat +
+    input.deductibles.varInvVat;
+  const prevCompensation = Math.max(0, input.compensationFromPrevious ?? 0);
+  const beforeCompensation = vatRepercutido - vatSoportado;
+
+  // Si el resultado pre-compensación es positivo, aplicamos hasta esa cantidad
+  // de la compensación arrastrada — no más (no puede generar saldo negativo).
+  // Si es negativo o cero, no aplicamos compensación: simplemente arrastramos.
+  const compensationApplied =
+    beforeCompensation > 0 ? Math.min(beforeCompensation, prevCompensation) : 0;
+  const result = beforeCompensation - compensationApplied;
+  const carryForwardCompensation =
+    result >= 0
+      ? prevCompensation - compensationApplied // remanente sin usar (≥0)
+      : prevCompensation + Math.abs(result); // nuevo saldo a compensar + arrastre
+
   return {
     vatRepercutido,
     vatSoportado,
+    compensationApplied,
     result,
+    carryForwardCompensation,
     status: result >= 0 ? 'TO_PAY' : 'TO_COMPENSATE',
   };
 }
@@ -587,6 +642,12 @@ export interface BuildTaxSummaryInput {
   variableCosts: VariableCostInput[];
   /** taxOverrides.model130[year][quarter] del tenant.settings */
   taxOverridesModel130?: Record<string, Record<string, number>>;
+  /** taxOverrides.model303[year][quarter] del tenant.settings.
+   *  Para cada Q, registra el RESULTADO REAL presentado a AEAT (>0 a ingresar,
+   *  <0 a compensar). Cuando existe, sustituye al cálculo recursivo del
+   *  arrastre de la casilla 67. Necesario porque AEAT permite correcciones
+   *  que no podemos reproducir. */
+  taxOverridesModel303?: Record<string, Record<string, number>>;
   /** % retención IRPF del autónomo. Si no se pasa, se usa DEFAULT_IRPF_RATE (15%).
    *  Se lee de `tenant.settings.irpfRate` en el controller. */
   irpfBaseRate?: number;
@@ -618,7 +679,52 @@ export function buildTaxSummary(input: BuildTaxSummaryInput): TaxSummaryData {
   const varNetInQuarter = dedQ.varCurrNet + dedQ.varInvNet;
   const varVatDeductible = dedQ.varCurrVat + dedQ.varInvVat;
 
-  const r303 = compute303(incQ, dedQ);
+  // Modelo 303 casilla 67 — saldo a compensar arrastrado de Qs anteriores.
+  // Reproducimos recursivamente los Qs anteriores de este año para conocer su
+  // resultado y arrastrar la compensación pendiente al Q actual. Si hay
+  // override manual en taxOverrides.model303[year][q], ese valor (que es el
+  // resultado real presentado a AEAT) reemplaza al cálculo recursivo.
+  const overridesModel303Numeric: Record<number, number> = {};
+  const ov303Year = input.taxOverridesModel303?.[String(year)];
+  if (ov303Year) {
+    for (const [qStr, val] of Object.entries(ov303Year)) {
+      const qn = Number(qStr);
+      if (Number.isInteger(qn) && typeof val === 'number') overridesModel303Numeric[qn] = val;
+    }
+  }
+  let compensationFromPrevious = 0;
+  for (let q = 1; q < quarter; q++) {
+    const override = overridesModel303Numeric[q];
+    let qResult: number;
+    if (typeof override === 'number') {
+      qResult = override;
+    } else {
+      const qFrom = new Date(Date.UTC(year, (q - 1) * 3, 1));
+      const qTo = new Date(Date.UTC(year, q * 3, 1));
+      const incPrev = computeIncome(invoices, criterion, qFrom, qTo);
+      const dedPrev = computeDeductibles(fixedCosts, variableCosts, qFrom, qTo);
+      const prevR = compute303({
+        income: incPrev,
+        deductibles: dedPrev,
+        compensationFromPrevious,
+      });
+      qResult = prevR.result;
+      compensationFromPrevious = prevR.carryForwardCompensation;
+      continue;
+    }
+    // Aplicar el resultado override: si <0, se suma al saldo a compensar; si
+    // >0, se considera que el contribuyente lo ingresó y no aporta arrastre.
+    if (qResult < 0) compensationFromPrevious += Math.abs(qResult);
+    // Si qResult > 0 y había compensación previa, asumimos que el usuario ya
+    // la usó dentro del importe que pagó — no la mantenemos.
+    else if (qResult > 0) compensationFromPrevious = 0;
+  }
+
+  const r303 = compute303({
+    income: incQ,
+    deductibles: dedQ,
+    compensationFromPrevious,
+  });
 
   // Modelo 130: necesitamos YTD + YTD acumulados hasta fin de cada Q anterior
   const incYtd = computeIncome(invoices, criterion, yearStart, to);
@@ -705,7 +811,9 @@ export function buildTaxSummary(input: BuildTaxSummaryInput): TaxSummaryData {
     model303: {
       vatRepercutido: round2(r303.vatRepercutido),
       vatSoportado: round2(r303.vatSoportado),
+      compensationApplied: round2(r303.compensationApplied),
       result: round2(r303.result),
+      carryForwardCompensation: round2(r303.carryForwardCompensation),
       status: r303.status,
     },
     model130: {
