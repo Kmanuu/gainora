@@ -880,3 +880,217 @@ export function buildTaxSummary(input: BuildTaxSummaryInput): TaxSummaryData {
     monthsBreakdown,
   };
 }
+
+// ---------------------------------------------------------------------------
+// buildTaxBreakdown — desglose factura a factura (trazabilidad)
+// ---------------------------------------------------------------------------
+//
+// Criterio #5 del sello de fiabilidad 99.99%: el usuario debe poder pulsar
+// "ver desglose" sobre cualquier número del 303/130 y ver QUÉ facturas /
+// gastos componen ese número. Esta función entrega los datos para esa vista.
+//
+// Distingue facturas normales de rectificativas (cuando rectifies != null).
+// Si la rectificativa tiene appliedAt, se reporta como aplicada a su Q
+// indicado (puede no coincidir con issueDate).
+
+export interface InvoiceBreakdownItem {
+  id: string;
+  number: string | null;
+  series: string;
+  issueDate: string;
+  appliedAt: string;
+  clientName: string;
+  taxRegime: TaxRegime;
+  isRectification: boolean;
+  rectificationReason: string | null;
+  rectifies: { number: string | null; series: string } | null;
+  subtotalNet: number;
+  totalVat: number;
+  totalIrpf: number;
+  totalGross: number;
+  status: InvoiceStatus;
+}
+
+export interface CostBreakdownItem {
+  id: string;
+  name: string;
+  netInPeriod: number;
+  vatInPeriod: number;
+  vatRate: number;
+  isInvestment: boolean;
+  origin: 'FIXED' | 'VARIABLE';
+}
+
+export interface TaxBreakdown {
+  period: { year: number; quarter: number; from: string; to: string; label: string };
+  invoices: InvoiceBreakdownItem[];
+  costs: CostBreakdownItem[];
+  totals: {
+    invoicesNet: number;
+    invoicesVat: number;
+    invoicesIrpf: number;
+    costsNet: number;
+    costsVat: number;
+  };
+}
+
+export interface InvoiceBreakdownInput extends InvoiceInput {
+  id: string;
+  number: string | null;
+  series: string;
+  clientName: string;
+  rectificationReason: string | null;
+  rectifies: { number: string | null; series: string } | null;
+}
+
+export interface FixedCostBreakdownInput extends FixedCostInput {
+  id: string;
+  name: string;
+}
+
+export interface VariableCostBreakdownInput extends VariableCostInput {
+  id: string;
+  name: string;
+}
+
+export interface BuildBreakdownInput {
+  year: number;
+  quarter: number;
+  criterion: TaxCriterion;
+  invoices: InvoiceBreakdownInput[];
+  fixedCosts: FixedCostBreakdownInput[];
+  variableCosts: VariableCostBreakdownInput[];
+}
+
+export function buildTaxBreakdown(input: BuildBreakdownInput): TaxBreakdown {
+  const { year, quarter, criterion, invoices, fixedCosts, variableCosts } = input;
+  const from = new Date(Date.UTC(year, (quarter - 1) * 3, 1));
+  const to = new Date(Date.UTC(year, quarter * 3, 1));
+
+  const items: InvoiceBreakdownItem[] = [];
+  let invNet = 0;
+  let invVat = 0;
+  let invIrpf = 0;
+
+  for (const inv of invoices) {
+    const effectiveDate = inv.appliedAt ?? inv.issueDate;
+    if (criterion === 'ACCRUAL') {
+      if (inv.status !== 'ISSUED' && inv.status !== 'PAID') continue;
+      if (effectiveDate < from || effectiveDate >= to) continue;
+      items.push(buildInvoiceItem(inv, 1));
+      invNet += inv.subtotalNet;
+      invVat += inv.totalVat;
+      invIrpf += inv.totalIrpf;
+    } else {
+      // CASH: prorrateo por cobros en el periodo
+      if (inv.status === 'VOIDED' || inv.totalGross === 0) continue;
+      const txs = inv.transactions ?? [];
+      const paidInPeriod = txs
+        .filter((t) => {
+          const d = new Date(t.paidAt);
+          return d >= from && d < to;
+        })
+        .reduce((s, t) => s + t.amount, 0);
+      if (paidInPeriod === 0) continue;
+      const fraction = paidInPeriod / inv.totalGross;
+      items.push(buildInvoiceItem(inv, fraction));
+      invNet += inv.subtotalNet * fraction;
+      invVat += inv.totalVat * fraction;
+      invIrpf += inv.totalIrpf * fraction;
+    }
+  }
+
+  // Costes: usamos computeDeductibles para obtener los totales por entry no es
+  // posible directamente — aquí calculamos cada coste de manera independiente.
+  const costItems: CostBreakdownItem[] = [];
+  let cNet = 0;
+  let cVat = 0;
+  const months = Math.max(0, monthsInRangeUtc(from, to));
+  for (const fc of fixedCosts) {
+    if (!fc.isActive) continue;
+    const vatRate = fc.vatRate ?? FIXED_VAT_DEFAULT;
+    const factor = 1 + vatRate / 100;
+    const netOcc = fc.amount / factor;
+    const vatOcc = fc.amount - netOcc;
+    let mult = 0;
+    if (fc.frequency === 'MONTHLY') mult = months;
+    else if (fc.frequency === 'QUARTERLY') mult = months / 3;
+    else if (fc.frequency === 'YEARLY') mult = months / 12;
+    const n = round2(netOcc * mult);
+    const v = round2(vatOcc * mult);
+    if (n === 0 && v === 0) continue;
+    costItems.push({
+      id: fc.id,
+      name: fc.name,
+      netInPeriod: n,
+      vatInPeriod: v,
+      vatRate,
+      isInvestment: fc.isInvestment,
+      origin: 'FIXED',
+    });
+    cNet += n;
+    cVat += v;
+  }
+  for (const vc of variableCosts) {
+    if (vc.date < from || vc.date >= to) continue;
+    const total = vc.amount * (vc.quantity ?? 1);
+    const vatRate = vc.vatRate ?? 0;
+    const factor = 1 + vatRate / 100;
+    const n = round2(vc.priceIncludesVat ? total / factor : total);
+    const v = round2(
+      vc.priceIncludesVat
+        ? total - (vc.amount * (vc.quantity ?? 1)) / factor
+        : (total * vatRate) / 100,
+    );
+    costItems.push({
+      id: vc.id,
+      name: vc.name,
+      netInPeriod: n,
+      vatInPeriod: v,
+      vatRate,
+      isInvestment: vc.isInvestment,
+      origin: 'VARIABLE',
+    });
+    cNet += n;
+    cVat += v;
+  }
+
+  return {
+    period: {
+      year,
+      quarter,
+      from: from.toISOString(),
+      to: to.toISOString(),
+      label: `Q${quarter} ${year}`,
+    },
+    invoices: items,
+    costs: costItems,
+    totals: {
+      invoicesNet: round2(invNet),
+      invoicesVat: round2(invVat),
+      invoicesIrpf: round2(invIrpf),
+      costsNet: round2(cNet),
+      costsVat: round2(cVat),
+    },
+  };
+}
+
+function buildInvoiceItem(inv: InvoiceBreakdownInput, fraction: number): InvoiceBreakdownItem {
+  return {
+    id: inv.id,
+    number: inv.number,
+    series: inv.series,
+    issueDate: inv.issueDate.toISOString(),
+    appliedAt: (inv.appliedAt ?? inv.issueDate).toISOString(),
+    clientName: inv.clientName,
+    taxRegime: inv.taxRegime,
+    isRectification: inv.rectifies != null,
+    rectificationReason: inv.rectificationReason,
+    rectifies: inv.rectifies,
+    subtotalNet: round2(inv.subtotalNet * fraction),
+    totalVat: round2(inv.totalVat * fraction),
+    totalIrpf: round2(inv.totalIrpf * fraction),
+    totalGross: round2(inv.totalGross * fraction),
+    status: inv.status,
+  };
+}

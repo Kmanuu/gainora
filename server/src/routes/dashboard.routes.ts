@@ -4,6 +4,7 @@ import {
   getProjection,
   getCollectionsHealth,
   getTaxSummary,
+  getTaxBreakdown,
   getTaxModelPdf,
 } from '../controllers/dashboard.controller.js';
 import { requireAuth, requireCan } from '../middleware/auth.js';
@@ -21,6 +22,7 @@ router.get('/', financials, getMetrics);
 router.get('/projection', financials, getProjection);
 router.get('/collections-health', financials, getCollectionsHealth);
 router.get('/tax-summary', financials, getTaxSummary);
+router.get('/tax-summary/breakdown', financials, getTaxBreakdown);
 router.get('/tax-summary/:model/pdf', financials, getTaxModelPdf);
 
 export default router;
