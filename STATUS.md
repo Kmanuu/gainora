@@ -2,7 +2,19 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-05-21 20:11 — **283 tests verde · Fase 0 completa — validación inline NIF/NIE/CIF y email**
+
+---
+
+## Última Routine: 2026-05-21 20:11 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Fase 0 — Validación inline en formularios mientras se escribe
+- ✅ `validators.ts`: `validateSpanishTaxId` (NIF mod-23, NIE X/Y/Z, CIF formato) + `validateEmail`
+- ✅ `validators.test.ts`: 25 tests unitarios (todos verdes)
+- ✅ `ClientsPage.tsx`: `fieldErrors` por campo, `onBlur` en taxId/email, bloqueo en `handleSave`
+- ✅ `NewClientModal.tsx`: mismo patrón en modal de creación rápida
+- 🧪 **283 tests verde** (235 server + 48 client). Build limpio.
+- 🔗 PR: abierta (ver abajo)
 
 ---
 
