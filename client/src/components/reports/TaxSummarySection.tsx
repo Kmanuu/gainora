@@ -17,6 +17,7 @@ import {
   ExternalLink,
   FileText,
   Info,
+  ListChecks,
   Sparkles,
   TrendingUp,
   Download,
@@ -27,6 +28,7 @@ import { fmtCurrency } from '@/lib/format';
 import Card from '@/components/ui/Card';
 import HelpTooltip from '@/components/ui/HelpTooltip';
 import { useToast } from '@/components/ui/Toast';
+import TaxBreakdownDialog from './TaxBreakdownDialog';
 
 interface TaxData {
   period: { year: number; quarter: number; from: string; to: string; label: string };
@@ -81,6 +83,7 @@ export default function TaxSummarySection() {
   const [quarter, setQuarter] = useState<1 | 2 | 3 | 4>(CURRENT_QUARTER as 1 | 2 | 3 | 4);
   const [data, setData] = useState<TaxData | null>(null);
   const [loading, setLoading] = useState(false);
+  const [breakdownOpen, setBreakdownOpen] = useState(false);
   // Bumeamos refreshKey desde Previous130Override.onSaved para refetch sin
   // hacer window.location.reload(): así el toast queda visible 3s.
   const [refreshKey, setRefreshKey] = useState(0);
@@ -290,13 +293,22 @@ export default function TaxSummarySection() {
                 </div>
               </div>
             )}
-            <button
-              onClick={() => downloadModelPdf('303')}
-              className="mt-4 w-full flex items-center justify-center gap-1.5 text-[12.5px] font-semibold text-[var(--color-purple)] hover:bg-[var(--color-purple-subtle)] py-2 rounded-[10px] border border-[rgba(175,82,222,0.25)] transition-colors"
-            >
-              <Download className="w-3.5 h-3.5" strokeWidth={2.2} />
-              Descargar preformulario 303
-            </button>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button
+                onClick={() => setBreakdownOpen(true)}
+                className="flex items-center justify-center gap-1.5 text-[12.5px] font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface)] py-2 rounded-[10px] border border-[var(--color-border)] transition-colors"
+              >
+                <ListChecks className="w-3.5 h-3.5" strokeWidth={2.2} />
+                Ver desglose
+              </button>
+              <button
+                onClick={() => downloadModelPdf('303')}
+                className="flex items-center justify-center gap-1.5 text-[12.5px] font-semibold text-[var(--color-purple)] hover:bg-[var(--color-purple-subtle)] py-2 rounded-[10px] border border-[rgba(175,82,222,0.25)] transition-colors"
+              >
+                <Download className="w-3.5 h-3.5" strokeWidth={2.2} />
+                Descargar 303
+              </button>
+            </div>
           </Card>
 
           {/* MODELO 130 — IRPF */}
@@ -371,13 +383,22 @@ export default function TaxSummarySection() {
                 )}
               </div>
             </div>
-            <button
-              onClick={() => downloadModelPdf('130')}
-              className="mt-4 w-full flex items-center justify-center gap-1.5 text-[12.5px] font-semibold text-[var(--color-blue)] hover:bg-[var(--color-blue-subtle)] py-2 rounded-[10px] border border-[rgba(10,132,255,0.25)] transition-colors"
-            >
-              <Download className="w-3.5 h-3.5" strokeWidth={2.2} />
-              Descargar preformulario 130
-            </button>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button
+                onClick={() => setBreakdownOpen(true)}
+                className="flex items-center justify-center gap-1.5 text-[12.5px] font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface)] py-2 rounded-[10px] border border-[var(--color-border)] transition-colors"
+              >
+                <ListChecks className="w-3.5 h-3.5" strokeWidth={2.2} />
+                Ver desglose
+              </button>
+              <button
+                onClick={() => downloadModelPdf('130')}
+                className="flex items-center justify-center gap-1.5 text-[12.5px] font-semibold text-[var(--color-blue)] hover:bg-[var(--color-blue-subtle)] py-2 rounded-[10px] border border-[rgba(10,132,255,0.25)] transition-colors"
+              >
+                <Download className="w-3.5 h-3.5" strokeWidth={2.2} />
+                Descargar 130
+              </button>
+            </div>
           </Card>
 
           {/* DETALLE FACTURAS */}
@@ -511,6 +532,13 @@ export default function TaxSummarySection() {
           Gainora entrega los números, no presenta la declaración.
         </p>
       </div>
+
+      <TaxBreakdownDialog
+        open={breakdownOpen}
+        onClose={() => setBreakdownOpen(false)}
+        year={year}
+        quarter={quarter}
+      />
     </section>
   );
 }
