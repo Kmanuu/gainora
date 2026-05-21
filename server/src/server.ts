@@ -20,6 +20,7 @@ import demoRoutes from './routes/demo.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import teamRoutes from './routes/team.routes.js';
 import viesRoutes from './routes/vies.routes.js';
+import fiscalCalendarRoutes from './routes/fiscalCalendar.routes.js';
 import { startRollPaymentsCron } from './jobs/rollPaymentsCron.js';
 
 const app = express();
@@ -47,6 +48,7 @@ app.use('/api/v1/demo', demoRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/team', teamRoutes);
 app.use('/api/v1/vies', viesRoutes);
+app.use('/api/v1/fiscal-calendar', fiscalCalendarRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });

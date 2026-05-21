@@ -30,6 +30,7 @@ import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import KpiCard from '@/components/ui/KpiCard';
 import SegmentedControl from '@/components/ui/SegmentedControl';
+import FiscalDeadlineBanner from '@/components/dashboard/FiscalDeadlineBanner';
 import { useAuth } from '@/context/AuthContext';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { usePermissions } from '@/hooks/useCan';
@@ -213,6 +214,8 @@ function FinancialsDashboard({ user }: { user: ReturnType<typeof useAuth>['user'
           </button>
         </div>
       </header>
+
+      <FiscalDeadlineBanner />
 
       {/* ═══ Hero: Tarifa Mínima (protagonista) ═══ */}
       {business.isReliable ? (

@@ -29,6 +29,7 @@ import Select from '@/components/ui/Select';
 import DatePicker from '@/components/ui/DatePicker';
 import Toggle from '@/components/ui/Toggle';
 import { useToast } from '@/components/ui/Toast';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
 
 interface Props {
   payment: Payment | null;
@@ -50,6 +51,7 @@ const METHOD_OPTIONS = (Object.keys(METHOD_LABEL) as PaymentMethod[]).map((k) =>
 
 export default function PaymentMarkModal({ payment, onClose, onSuccess }: Props) {
   const { toast } = useToast();
+  const { confirm } = useConfirm();
   const [transactions, setTransactions] = useState<PaymentTransaction[]>([]);
   const [amount, setAmount] = useState('');
   const [paidAt, setPaidAt] = useState('');
@@ -134,8 +136,15 @@ export default function PaymentMarkModal({ payment, onClose, onSuccess }: Props)
   }
 
   async function handleDeleteTransaction(trxId: string) {
-    if (!confirm('¿Eliminar este abono? El total cobrado y el estado del pago se recalcularán.'))
-      return;
+    const ok = await confirm({
+      title: 'Eliminar abono',
+      message:
+        'El total cobrado y el estado de pago se recalcularán. Si este pago estaba vinculado a una factura, también se desincronizará.',
+      confirmText: 'Eliminar abono',
+      cancelText: 'Cancelar',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       await api.delete(`/v1/payments/transactions/${trxId}`);
       const refreshed = await api.get<Payment>(`/v1/payments/${payment!.id}`);
