@@ -558,6 +558,97 @@ describe('compute130', () => {
     });
     expect(r.mayBeExempt).toBe(false);
   });
+
+  it('mayBeExempt usa irpfBaseRate del tenant — nuevo autónomo al 7% (Art. 95.1 RIRPF)', () => {
+    // Antes de la PR del 2026-05-21 esto era imposible: 15% hardcoded
+    // Ahora: con 100€ neto e IRPF 7€ → 7 / (100 × 0.07) = 1.0 > 0.7 → exempt
+    const inc = computeIncome(
+      [makeInvoice({ lines: [{ vatRate: 21, lineNet: 1000 }], irpf: 70 })],
+      'ACCRUAL',
+      Q2_FROM,
+      Q2_TO,
+    );
+    const empty = computeDeductibles([], [], Q2_FROM, Q2_TO);
+    const r = compute130({
+      year: 2026,
+      quarter: 1,
+      quarterIncome: inc,
+      quarterDeductibles: empty,
+      ytdIncome: inc,
+      ytdDeductibles: empty,
+      prevQuartersYtd: [],
+      irpfBaseRate: 0.07,
+    });
+    expect(r.mayBeExempt).toBe(true);
+  });
+
+  it('mayBeExempt con irpfBaseRate 19% (algunos profesionales)', () => {
+    // 1000 neto, IRPF 150 → 150 / (1000 × 0.19) = 0.789 > 0.7 → exempt
+    const inc = computeIncome(
+      [makeInvoice({ lines: [{ vatRate: 21, lineNet: 1000 }], irpf: 150 })],
+      'ACCRUAL',
+      Q2_FROM,
+      Q2_TO,
+    );
+    const empty = computeDeductibles([], [], Q2_FROM, Q2_TO);
+    const r = compute130({
+      year: 2026,
+      quarter: 1,
+      quarterIncome: inc,
+      quarterDeductibles: empty,
+      ytdIncome: inc,
+      ytdDeductibles: empty,
+      prevQuartersYtd: [],
+      irpfBaseRate: 0.19,
+    });
+    expect(r.mayBeExempt).toBe(true);
+  });
+
+  it('mismo dato cambia mayBeExempt según irpfBaseRate del tenant', () => {
+    // 1000 neto, IRPF 70 retenido.
+    // - Al 7%: 70 / (1000×0.07) = 1.0 → exempt true
+    // - Al 15%: 70 / (1000×0.15) = 0.467 → exempt false
+    const inc = computeIncome(
+      [makeInvoice({ lines: [{ vatRate: 21, lineNet: 1000 }], irpf: 70 })],
+      'ACCRUAL',
+      Q2_FROM,
+      Q2_TO,
+    );
+    const empty = computeDeductibles([], [], Q2_FROM, Q2_TO);
+    const base: Omit<Parameters<typeof compute130>[0], 'irpfBaseRate'> = {
+      year: 2026,
+      quarter: 1,
+      quarterIncome: inc,
+      quarterDeductibles: empty,
+      ytdIncome: inc,
+      ytdDeductibles: empty,
+      prevQuartersYtd: [],
+    };
+    expect(compute130({ ...base, irpfBaseRate: 0.07 }).mayBeExempt).toBe(true);
+    expect(compute130({ ...base, irpfBaseRate: 0.15 }).mayBeExempt).toBe(false);
+  });
+
+  it('sin irpfBaseRate explícito, usa DEFAULT_IRPF_RATE (15%) — preserva comportamiento previo', () => {
+    const inc = computeIncome(
+      [makeInvoice({ lines: [{ vatRate: 21, lineNet: 1000 }], irpf: 120 })],
+      'ACCRUAL',
+      Q2_FROM,
+      Q2_TO,
+    );
+    const empty = computeDeductibles([], [], Q2_FROM, Q2_TO);
+    // 120 / (1000×0.15) = 0.8 > 0.7 → exempt true (mismo resultado que pre-PR)
+    expect(
+      compute130({
+        year: 2026,
+        quarter: 1,
+        quarterIncome: inc,
+        quarterDeductibles: empty,
+        ytdIncome: inc,
+        ytdDeductibles: empty,
+        prevQuartersYtd: [],
+      }).mayBeExempt,
+    ).toBe(true);
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -593,6 +684,37 @@ describe('buildTaxSummary', () => {
     expect(data.model130.ytdProfit).toBe(1000);
     expect(data.monthsBreakdown).toHaveLength(3);
     expect(data.monthsBreakdown[1]).toEqual({ month: 5, label: 'May', net: 1000, vat: 210 });
+  });
+
+  it('propaga irpfBaseRate del input a compute130', () => {
+    // Misma factura Q2 (abril 15), dos rates distintos del tenant → mayBeExempt distinto
+    const invoices = [
+      makeInvoice({
+        issueDate: new Date(Date.UTC(2026, 4, 15)),
+        lines: [{ vatRate: 21, lineNet: 1000 }],
+        irpf: 70,
+      }),
+    ];
+    const at7 = buildTaxSummary({
+      year: 2026,
+      quarter: 2,
+      criterion: 'ACCRUAL',
+      invoices,
+      fixedCosts: [],
+      variableCosts: [],
+      irpfBaseRate: 0.07,
+    });
+    const at15 = buildTaxSummary({
+      year: 2026,
+      quarter: 2,
+      criterion: 'ACCRUAL',
+      invoices,
+      fixedCosts: [],
+      variableCosts: [],
+      irpfBaseRate: 0.15,
+    });
+    expect(at7.model130.mayBeExempt).toBe(true);
+    expect(at15.model130.mayBeExempt).toBe(false);
   });
 
   it('procesa overrides numericos del taxOverridesModel130 con clave string', () => {

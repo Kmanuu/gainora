@@ -662,6 +662,12 @@ export async function computeTaxSummary(
   const taxOverrides = (settingsObj.taxOverrides ?? {}) as {
     model130?: Record<string, Record<string, number>>;
   };
+  // `irpfRate` puede venir como porcentaje (15 = 15%) o como fracción (0.15).
+  // Aceptamos ambos formatos: >1 lo dividimos por 100. Si no existe, undefined
+  // y el servicio aplica DEFAULT_IRPF_RATE (0.15).
+  const rawIrpf = settingsObj.irpfRate;
+  const irpfBaseRate =
+    typeof rawIrpf === 'number' ? (rawIrpf > 1 ? rawIrpf / 100 : rawIrpf) : undefined;
 
   return buildTaxSummary({
     year,
@@ -671,6 +677,7 @@ export async function computeTaxSummary(
     fixedCosts,
     variableCosts,
     taxOverridesModel130: taxOverrides.model130,
+    irpfBaseRate,
   });
 }
 
