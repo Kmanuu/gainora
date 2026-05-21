@@ -24,6 +24,8 @@ import { generateModel303Pdf, generateModel130Pdf } from '../services/taxModelPd
 import {
   buildTaxSummary,
   buildTaxBreakdown,
+  buildAnnualSummary390,
+  buildModel349,
   computeIncome,
   type TaxSummaryData,
   type TaxCriterion,
@@ -34,6 +36,7 @@ import {
   type InvoiceBreakdownInput,
   type FixedCostBreakdownInput,
   type VariableCostBreakdownInput,
+  type InvoiceForModel349,
 } from '../services/taxSummaryService.js';
 
 // ---------------------------------------------------------------------------
@@ -916,6 +919,153 @@ export async function getTaxBreakdown(
       fixedCosts,
       variableCosts,
     });
+    res.json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// ===========================================================================
+// GET /api/v1/dashboard/tax-summary/390?year=YYYY  (Modelo 390 anual)
+// ===========================================================================
+export async function getModel390(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const tenantId = req.user!.tenantId;
+    const yearStr = String(req.query.year ?? new Date().getFullYear() - 1);
+    const year = parseInt(yearStr, 10);
+    if (!Number.isFinite(year)) {
+      res.status(400).json({ error: { message: 'Año inválido' } });
+      return;
+    }
+    const yearStart = new Date(Date.UTC(year, 0, 1));
+    const yearEnd = new Date(Date.UTC(year + 1, 0, 1));
+    const [tenant, invoicesRaw, fixedCostsRaw, varCostsRaw] = await Promise.all([
+      prisma.tenant.findUnique({
+        where: { id: tenantId },
+        select: { taxCriterion: true, settings: true },
+      }),
+      prisma.invoice.findMany({
+        where: { tenantId, status: { not: 'VOIDED' } },
+        include: {
+          lines: true,
+          payment: { include: { transactions: true } },
+          client: { select: { taxRegime: true } },
+          rectifies: { select: { issueDate: true } },
+        },
+      }),
+      prisma.fixedCost.findMany({ where: { tenantId, isActive: true } }),
+      prisma.variableCost.findMany({ where: { tenantId, date: { gte: yearStart, lt: yearEnd } } }),
+    ]);
+    const criterion: TaxCriterion = tenant?.taxCriterion ?? 'ACCRUAL';
+    const invoices: InvoiceInput[] = invoicesRaw.map((inv) => ({
+      status: inv.status,
+      issueDate: inv.issueDate,
+      appliedAt:
+        inv.rectificationReason === 'MATERIAL_ERROR' && inv.rectifies
+          ? inv.rectifies.issueDate
+          : undefined,
+      subtotalNet: Number(inv.subtotalNet),
+      totalVat: Number(inv.totalVat),
+      totalIrpf: Number(inv.totalIrpf),
+      totalGross: Number(inv.totalGross),
+      taxRegime: (inv.client?.taxRegime ?? 'NATIONAL') as TaxRegime,
+      lines: inv.lines.map((l) => ({
+        vatRate: Number(l.vatRate),
+        lineNet: Number(l.lineNet),
+        surchargeRate: Number(l.surchargeRate),
+        lineSurcharge: Number(l.lineSurcharge),
+      })),
+      transactions: (inv.payment?.transactions ?? []).map((t) => ({
+        paidAt: t.paidAt,
+        amount: Number(t.amount),
+      })),
+    }));
+    const fixedCosts: FixedCostInput[] = fixedCostsRaw.map((fc) => ({
+      amount: Number(fc.amount),
+      vatRate: Number(fc.vatRate),
+      frequency: fc.frequency,
+      isInvestment: fc.isInvestment,
+      isActive: fc.isActive,
+    }));
+    const variableCosts: VariableCostInput[] = varCostsRaw.map((vc) => ({
+      amount: Number(vc.amount),
+      quantity: vc.quantity == null ? 1 : Number(vc.quantity),
+      vatRate: vc.vatRate == null ? 0 : Number(vc.vatRate),
+      priceIncludesVat: vc.priceIncludesVat,
+      isInvestment: vc.isInvestment,
+      date: vc.date,
+    }));
+    const settingsObj = (tenant?.settings ?? {}) as Record<string, unknown>;
+    const taxOverrides = (settingsObj.taxOverrides ?? {}) as {
+      model303?: Record<string, Record<string, number>>;
+    };
+    const data = buildAnnualSummary390({
+      year,
+      criterion,
+      invoices,
+      fixedCosts,
+      variableCosts,
+      taxOverridesModel303: taxOverrides.model303,
+    });
+    res.json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// ===========================================================================
+// GET /api/v1/dashboard/tax-summary/349?year=YYYY&quarter=Q  (Modelo 349)
+// ===========================================================================
+export async function getModel349(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const tenantId = req.user!.tenantId;
+    const yearStr = String(req.query.year ?? new Date().getFullYear());
+    const quarterStr = String(req.query.quarter ?? Math.floor(new Date().getMonth() / 3) + 1);
+    const year = parseInt(yearStr, 10);
+    const quarter = Math.min(4, Math.max(1, parseInt(quarterStr, 10))) as 1 | 2 | 3 | 4;
+    if (!Number.isFinite(year)) {
+      res.status(400).json({ error: { message: 'Año inválido' } });
+      return;
+    }
+    const [tenant, invoicesRaw] = await Promise.all([
+      prisma.tenant.findUnique({ where: { id: tenantId }, select: { taxCriterion: true } }),
+      prisma.invoice.findMany({
+        where: { tenantId, status: { not: 'VOIDED' } },
+        include: {
+          lines: true,
+          payment: { include: { transactions: true } },
+          client: { select: { name: true, taxRegime: true, taxId: true } },
+          rectifies: { select: { issueDate: true } },
+        },
+      }),
+    ]);
+    const criterion: TaxCriterion = tenant?.taxCriterion ?? 'ACCRUAL';
+    const invoices: InvoiceForModel349[] = invoicesRaw.map((inv) => ({
+      status: inv.status,
+      issueDate: inv.issueDate,
+      appliedAt:
+        inv.rectificationReason === 'MATERIAL_ERROR' && inv.rectifies
+          ? inv.rectifies.issueDate
+          : undefined,
+      subtotalNet: Number(inv.subtotalNet),
+      totalVat: Number(inv.totalVat),
+      totalIrpf: Number(inv.totalIrpf),
+      totalGross: Number(inv.totalGross),
+      taxRegime: (inv.client?.taxRegime ?? 'NATIONAL') as TaxRegime,
+      clientTaxId: inv.client?.taxId ?? null,
+      clientName: inv.client?.name ?? '—',
+      lines: inv.lines.map((l) => ({
+        vatRate: Number(l.vatRate),
+        lineNet: Number(l.lineNet),
+        surchargeRate: Number(l.surchargeRate),
+        lineSurcharge: Number(l.lineSurcharge),
+      })),
+      transactions: (inv.payment?.transactions ?? []).map((t) => ({
+        paidAt: t.paidAt,
+        amount: Number(t.amount),
+      })),
+    }));
+    const data = buildModel349({ year, quarter, criterion, invoices });
     res.json({ success: true, data });
   } catch (error) {
     next(error);
