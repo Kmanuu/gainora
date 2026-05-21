@@ -13,6 +13,7 @@ import {
 } from '../controllers/payment.controller.js';
 import { requireAuth, requireCan } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
+import { idempotency } from '../middleware/idempotency.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -67,11 +68,18 @@ router.post('/:id/regenerate', requireCan('payment:write'), regeneratePayment);
 router.post(
   '/:id/transactions',
   requireCan('payment:write'),
+  idempotency('payment.transaction.create'),
   validate(transactionSchema),
   addPaymentTransaction,
 );
 router.delete('/transactions/:trxId', requireCan('payment:write'), deletePaymentTransaction);
-router.post('/', requireCan('payment:write'), validate(createPaymentSchema), createPayment);
+router.post(
+  '/',
+  requireCan('payment:write'),
+  idempotency('payment.create'),
+  validate(createPaymentSchema),
+  createPayment,
+);
 router.patch('/:id', requireCan('payment:write'), validate(updatePaymentSchema), updatePayment);
 router.delete('/:id', requireCan('payment:write'), deletePayment);
 

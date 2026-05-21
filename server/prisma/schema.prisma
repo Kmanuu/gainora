@@ -560,3 +560,30 @@ enum TaxRegime {
   EU_INTRA
   NON_EU
 }
+
+/// Idempotencia para endpoints de escritura críticos (A0.2 roadmap maestro).
+/// El cliente envía header `Idempotency-Key` y el middleware comprueba si esa
+/// clave + scope + tenant ya se procesó. Si sí, devuelve la respuesta original;
+/// si no, ejecuta el handler y almacena el resultado. Evita el bug clásico
+/// "doble-click crea dos facturas con dos números correlativos".
+///
+/// Expiración: 24h. Después se considera caducada y un POST con la misma key
+/// vuelve a procesarse (raro pero permitido — al usuario nunca le pasa porque
+/// los UUIDs que generamos en cliente no se reutilizan).
+model IdempotencyKey {
+  id           String   @id @default(uuid()) @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  /// Scope identifica el endpoint: 'invoice.create', 'invoice.issue',
+  /// 'invoice.void', 'payment.create', 'payment.transaction.create'.
+  /// Clave + scope para evitar colisiones entre endpoints.
+  scope        String
+  key          String
+  statusCode   Int      @map("status_code")
+  responseBody Json     @map("response_body")
+  createdAt    DateTime @default(now()) @map("created_at")
+  expiresAt    DateTime @map("expires_at")
+
+  @@unique([tenantId, scope, key])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
