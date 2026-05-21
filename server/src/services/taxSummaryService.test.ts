@@ -420,6 +420,78 @@ describe('compute303', () => {
     );
     expect(compute303(inc, computeDeductibles([], [], Q2_FROM, Q2_TO)).vatRepercutido).toBe(0);
   });
+
+  // --- Casilla 67 (cuotas a compensar de Q anterior) — Hallazgo #3 ---
+
+  it('compensationFromPrevious reduce el resultado a ingresar', () => {
+    const inc = computeIncome(
+      [makeInvoice({ lines: [{ vatRate: 21, lineNet: 1000 }] })],
+      'ACCRUAL',
+      Q2_FROM,
+      Q2_TO,
+    );
+    const ded = computeDeductibles([], [], Q2_FROM, Q2_TO);
+    // Sin compensación: 210 a ingresar. Con 50€ compensación previa: 160.
+    const r = compute303({ income: inc, deductibles: ded, compensationFromPrevious: 50 });
+    expect(r.vatRepercutido).toBeCloseTo(210, 4);
+    expect(r.compensationApplied).toBe(50);
+    expect(r.result).toBeCloseTo(160, 4);
+    expect(r.carryForwardCompensation).toBe(0);
+    expect(r.status).toBe('TO_PAY');
+  });
+
+  it('compensación previa mayor que resultado: aplica solo lo necesario, arrastra el resto', () => {
+    const inc = computeIncome(
+      [makeInvoice({ lines: [{ vatRate: 21, lineNet: 1000 }] })],
+      'ACCRUAL',
+      Q2_FROM,
+      Q2_TO,
+    );
+    const ded = computeDeductibles([], [], Q2_FROM, Q2_TO);
+    // Resultado pre-compensación: 210. Compensación previa: 500. Aplica 210,
+    // result = 0, arrastra 290 al siguiente Q.
+    const r = compute303({ income: inc, deductibles: ded, compensationFromPrevious: 500 });
+    expect(r.compensationApplied).toBe(210);
+    expect(r.result).toBe(0);
+    expect(r.carryForwardCompensation).toBe(290);
+    expect(r.status).toBe('TO_PAY'); // 0 ya entra en >=0
+  });
+
+  it('Q con saldo negativo + compensación previa: ambos se acumulan', () => {
+    const inc = computeIncome(
+      [makeInvoice({ lines: [{ vatRate: 21, lineNet: 100 }] })],
+      'ACCRUAL',
+      Q2_FROM,
+      Q2_TO,
+    );
+    const ded = computeDeductibles(
+      [{ amount: 1210, vatRate: 21, frequency: 'MONTHLY', isActive: true, isInvestment: false }],
+      [],
+      Q2_FROM,
+      Q2_TO,
+    );
+    // beforeCompensation = 21 - (1000*3) IVA soportado = negativo
+    // Más 100€ de Q anterior. carryForward acumula todo.
+    const r = compute303({ income: inc, deductibles: ded, compensationFromPrevious: 100 });
+    expect(r.compensationApplied).toBe(0);
+    expect(r.result).toBeLessThan(0);
+    expect(r.carryForwardCompensation).toBeCloseTo(100 + Math.abs(r.result), 4);
+    expect(r.status).toBe('TO_COMPENSATE');
+  });
+
+  it('signature antigua compute303(income, deductibles) sigue funcionando — compat retroactiva', () => {
+    const inc = computeIncome(
+      [makeInvoice({ lines: [{ vatRate: 21, lineNet: 1000 }] })],
+      'ACCRUAL',
+      Q2_FROM,
+      Q2_TO,
+    );
+    const ded = computeDeductibles([], [], Q2_FROM, Q2_TO);
+    const r = compute303(inc, ded);
+    expect(r.result).toBeCloseTo(210, 4);
+    expect(r.compensationApplied).toBe(0);
+    expect(r.carryForwardCompensation).toBe(0);
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -678,12 +750,77 @@ describe('buildTaxSummary', () => {
     expect(data.model303).toEqual({
       vatRepercutido: 210,
       vatSoportado: 0,
+      compensationApplied: 0,
       result: 210,
+      carryForwardCompensation: 0,
       status: 'TO_PAY',
     });
     expect(data.model130.ytdProfit).toBe(1000);
     expect(data.monthsBreakdown).toHaveLength(3);
     expect(data.monthsBreakdown[1]).toEqual({ month: 5, label: 'May', net: 1000, vat: 210 });
+  });
+
+  it('arrastra casilla 67 de Q1 a Q2 (autónomo con saldo a compensar)', () => {
+    // Q1: 1 factura nacional 100€, 1 gasto fijo grande con mucho IVA → TO_COMPENSATE
+    // Q2: 1 factura nacional 1000€ — la compensación de Q1 reduce lo a ingresar.
+    const data = buildTaxSummary({
+      year: 2026,
+      quarter: 2,
+      criterion: 'ACCRUAL',
+      invoices: [
+        // Q1 factura
+        makeInvoice({
+          issueDate: new Date(Date.UTC(2026, 1, 15)),
+          lines: [{ vatRate: 21, lineNet: 100 }],
+        }),
+        // Q2 factura
+        makeInvoice({
+          issueDate: new Date(Date.UTC(2026, 4, 15)),
+          lines: [{ vatRate: 21, lineNet: 1000 }],
+        }),
+      ],
+      // Gasto fijo MONTHLY → cuenta en TODOS los Qs. Para que solo afecte Q1
+      // tendríamos que usar VariableCost con fecha en Q1.
+      fixedCosts: [],
+      variableCosts: [
+        // 1000€ + IVA 210€ = 1210€ gasto puntual en Q1
+        {
+          amount: 1000,
+          vatRate: 21,
+          priceIncludesVat: false,
+          isInvestment: false,
+          date: new Date(Date.UTC(2026, 1, 20)),
+        },
+      ],
+    });
+    // Q2 standalone: 1000 net * 21% = 210 IVA repercutido, 0 IVA soportado.
+    // Q1 dejó saldo a compensar: 100*0.21 - 210 = -189. Se arrastra 189.
+    // Q2 result = 210 - 189 = 21
+    expect(data.model303.vatRepercutido).toBe(210);
+    expect(data.model303.compensationApplied).toBe(189);
+    expect(data.model303.result).toBe(21);
+    expect(data.model303.status).toBe('TO_PAY');
+  });
+
+  it('override taxOverridesModel303 sustituye al cálculo recursivo del Q anterior', () => {
+    const data = buildTaxSummary({
+      year: 2026,
+      quarter: 2,
+      criterion: 'ACCRUAL',
+      invoices: [
+        makeInvoice({
+          issueDate: new Date(Date.UTC(2026, 4, 15)),
+          lines: [{ vatRate: 21, lineNet: 1000 }],
+        }),
+      ],
+      fixedCosts: [],
+      variableCosts: [],
+      // Usuario declara que en Q1 tenía -50 (a compensar)
+      taxOverridesModel303: { '2026': { '1': -50 } },
+    });
+    // Q2 result = 210 - 50 = 160
+    expect(data.model303.compensationApplied).toBe(50);
+    expect(data.model303.result).toBe(160);
   });
 
   it('propaga irpfBaseRate del input a compute130', () => {

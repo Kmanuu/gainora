@@ -661,6 +661,7 @@ export async function computeTaxSummary(
   const settingsObj = (tenant?.settings ?? {}) as Record<string, unknown>;
   const taxOverrides = (settingsObj.taxOverrides ?? {}) as {
     model130?: Record<string, Record<string, number>>;
+    model303?: Record<string, Record<string, number>>;
   };
   // `irpfRate` puede venir como porcentaje (15 = 15%) o como fracción (0.15).
   // Aceptamos ambos formatos: >1 lo dividimos por 100. Si no existe, undefined
@@ -677,6 +678,7 @@ export async function computeTaxSummary(
     fixedCosts,
     variableCosts,
     taxOverridesModel130: taxOverrides.model130,
+    taxOverridesModel303: taxOverrides.model303,
     irpfBaseRate,
   });
 }
