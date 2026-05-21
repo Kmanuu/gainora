@@ -14,7 +14,7 @@
 - ✅ `ClientsPage.tsx`: `fieldErrors` por campo, `onBlur` en taxId/email, bloqueo en `handleSave`
 - ✅ `NewClientModal.tsx`: mismo patrón en modal de creación rápida
 - 🧪 **283 tests verde** (235 server + 48 client). Build limpio.
-- 🔗 PR: abierta (ver abajo)
+- 🔗 PR: **[#35](https://github.com/Kmanuu/gainora-app/pull/35)**
 
 ---
 
