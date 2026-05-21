@@ -57,6 +57,11 @@ export interface InvoiceInput {
   taxRegime: TaxRegime;
   /** Solo necesario en modo CASH. En ACCRUAL se ignora. */
   transactions?: TransactionInput[];
+  /** Fecha efectiva de aplicación al 303 — si se omite, se usa issueDate.
+   *  Para rectificativas con motivo MATERIAL_ERROR, el controller pone aquí
+   *  el issueDate de la factura ORIGINAL (RD 1619/2012 Art. 15.1). Para los
+   *  demás motivos, se aplica al Q en que se emite la rectificativa. */
+  appliedAt?: Date;
 }
 
 /** VAT por defecto cuando un FixedCost se creó antes de la migración
@@ -295,7 +300,12 @@ export function computeIncome(
   } else {
     for (const inv of invoices) {
       if (inv.status !== 'ISSUED' && inv.status !== 'PAID') continue;
-      if (inv.issueDate < from || inv.issueDate >= to) continue;
+      // Para rectificativas por error material el controller pasa appliedAt =
+      // issueDate de la original (RD 1619/2012 Art. 15.1). Para todas las
+      // demás facturas (incluidas rectificativas por descuento/devolución)
+      // appliedAt es undefined y caemos a issueDate.
+      const effectiveDate = inv.appliedAt ?? inv.issueDate;
+      if (effectiveDate < from || effectiveDate >= to) continue;
       out.count += 1;
       out.net += inv.subtotalNet;
       out.vat += inv.totalVat;

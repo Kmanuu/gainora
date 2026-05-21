@@ -290,6 +290,11 @@ model Invoice {
   clientId            String        @map("client_id") @db.Uuid
   paymentId           String?       @map("payment_id") @db.Uuid
   rectifiesInvoiceId  String?       @map("rectifies_invoice_id") @db.Uuid
+  /// Motivo de la rectificativa (RD 1619/2012 Art. 15). Determina a qué Q
+  /// del 303 se aplica: MATERIAL_ERROR → Q de la original; los demás → Q
+  /// en que se emite la rectificativa. Null cuando la factura no es
+  /// rectificativa.
+  rectificationReason RectificationReason? @map("rectification_reason")
   subtotalNet         Decimal       @default(0) @map("subtotal_net") @db.Decimal(12, 2)
   totalVat            Decimal       @default(0) @map("total_vat") @db.Decimal(12, 2)
   totalIrpf           Decimal       @default(0) @map("total_irpf") @db.Decimal(12, 2)
@@ -513,6 +518,25 @@ enum InvoiceStatus {
   ISSUED
   PAID
   VOIDED
+}
+
+/// Motivos de rectificación según RD 1619/2012 Art. 15. Determina el Q en
+/// que la rectificativa afecta al 303 (ver taxSummaryService.computeIncome).
+enum RectificationReason {
+  /// Art. 15.1 — error de cálculo, transcripción, NIF o cualquier dato
+  /// erróneo en la factura original. La rectificativa se aplica al Q en
+  /// que se emitió la ORIGINAL (puede requerir declaración complementaria
+  /// si ese Q ya está presentado).
+  MATERIAL_ERROR
+  /// Art. 15.3 — descuento o rebaja aplicada después de emitir.
+  /// Se aplica al Q en que se emite la rectificativa.
+  POST_DISCOUNT
+  /// Art. 15.3 — alteración del precio convenido después.
+  POST_PRICE_CHANGE
+  /// Art. 15.3 — devolución total o parcial de mercancía o servicio.
+  RETURN
+  /// Art. 15.4 — insolvencia o concurso del deudor. Plazos específicos.
+  INSOLVENCY
 }
 
 enum InvoiceAuditAction {

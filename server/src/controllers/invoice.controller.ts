@@ -693,6 +693,27 @@ export async function voidInvoice(req: Request, res: Response) {
   const tenantId = req.user!.tenantId;
   const { id } = req.params;
 
+  // Motivo de rectificación (RD 1619/2012 Art. 15). Determina a qué Q del 303
+  // afecta. Default POST_DISCOUNT preserva el comportamiento previo (Q en que
+  // se emite la rectificativa). MATERIAL_ERROR exige declaración complementaria
+  // si la factura original era de un Q ya presentado.
+  const VALID_REASONS = [
+    'MATERIAL_ERROR',
+    'POST_DISCOUNT',
+    'POST_PRICE_CHANGE',
+    'RETURN',
+    'INSOLVENCY',
+  ] as const;
+  type Reason = (typeof VALID_REASONS)[number];
+  const rawReason = (req.body?.reason as string | undefined) ?? 'POST_DISCOUNT';
+  if (!VALID_REASONS.includes(rawReason as Reason)) {
+    throw new AppError(
+      400,
+      `Motivo de rectificación inválido. Valores aceptados: ${VALID_REASONS.join(', ')}.`,
+    );
+  }
+  const reason = rawReason as Reason;
+
   const existing = await prisma.invoice.findUnique({
     where: { id: id as string, tenantId },
     include: { lines: true },
@@ -772,6 +793,7 @@ export async function voidInvoice(req: Request, res: Response) {
         clientId: existing.clientId,
         contractId: existing.contractId,
         rectifiesInvoiceId: existing.id,
+        rectificationReason: reason,
         ...totals,
         lines: { create: negLines },
       },
