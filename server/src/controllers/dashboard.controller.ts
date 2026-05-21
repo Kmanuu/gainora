@@ -21,6 +21,15 @@ import {
   type CostingMode,
 } from '../services/profitability.js';
 import { generateModel303Pdf, generateModel130Pdf } from '../services/taxModelPdf.js';
+import {
+  buildTaxSummary,
+  type TaxSummaryData,
+  type TaxCriterion,
+  type TaxRegime,
+  type InvoiceInput,
+  type FixedCostInput,
+  type VariableCostInput,
+} from '../services/taxSummaryService.js';
 
 // ---------------------------------------------------------------------------
 // Helpers de rango temporal
@@ -573,364 +582,15 @@ export async function getCollectionsHealth(
 // GET /api/v1/dashboard/tax-summary?year=YYYY&quarter=1|2|3|4
 // ===========================================================================
 // Resumen fiscal trimestral pensado para autónomos en España. Calcula los
-// números base de los modelos 303 (IVA) y 130 (IRPF) a partir de:
-//   · Invoices ISSUED del periodo (devengo) → IVA repercutido
-//   · FixedCost + VariableCost del periodo  → IVA soportado deducible
-//   · Payments con IRPF aplicado            → retenciones soportadas
+// números base de los modelos 303 (IVA) y 130 (IRPF). El cálculo vive en
+// src/services/taxSummaryService.ts (puro, sin Prisma, testeable).
+// Este controller solo carga los datos y delega.
 //
 // IMPORTANTE: Gainora entrega los NÚMEROS, no presenta la declaración.
 // El usuario los lleva a la web AEAT o a su gestor.
 // ===========================================================================
-export interface TaxSummaryData {
-  period: { year: number; quarter: number; from: string; to: string; label: string };
-  criterion: 'ACCRUAL' | 'CASH';
-  invoices: {
-    count: number;
-    totalNet: number;
-    totalVat: number;
-    totalIrpf: number;
-    totalGross: number;
-    /** Mezcla todos los regímenes — útil para resumen UI */
-    byVatRate: { rate: number; base: number; vat: number }[];
-    /** Operaciones interiores corrientes (régimen general, sin recargo) — casillas 01-09 del 303 */
-    domesticByVatRate: { rate: number; base: number; vat: number }[];
-    /** Recargo de equivalencia — casillas 16-21 del 303 */
-    surchargeByRate: { rate: number; base: number; surcharge: number }[];
-    /** Entregas intracomunitarias — casillas 59/60 del 303 */
-    intraCommunity: { base: number; vat: number };
-    /** Exportaciones a tercer país (informativo) */
-    exportNet: number;
-    /** Total recargo equivalencia agregado */
-    totalSurcharge: number;
-  };
-  deductibleExpenses: {
-    fixedNet: number;
-    fixedVat: number;
-    varNet: number;
-    varVat: number;
-    totalNet: number;
-    totalVat: number;
-    /** Operaciones interiores corrientes (casillas 28/29 del 303) */
-    currentNet: number;
-    currentVat: number;
-    /** Bienes de inversión (casillas 30/31 del 303) */
-    investmentNet: number;
-    investmentVat: number;
-  };
-  model303: {
-    vatRepercutido: number;
-    vatSoportado: number;
-    result: number;
-    status: 'TO_PAY' | 'TO_COMPENSATE';
-  };
-  model130: {
-    /** Beneficio del trimestre concreto (informativo) */
-    grossProfit: number;
-    /** IRPF retenido en el trimestre concreto (informativo) */
-    irpfRetenido: number;
-    /** Ingresos netos acumulados desde 1 enero hasta fin del trimestre */
-    ytdNet: number;
-    /** Gastos deducibles acumulados YTD */
-    ytdDeductibleNet: number;
-    /** Beneficio acumulado YTD = ytdNet - ytdDeductibleNet */
-    ytdProfit: number;
-    /** IRPF retenido acumulado YTD */
-    ytdIrpfRetenido: number;
-    /** Suma de los pagos fraccionados estimados de los trimestres anteriores */
-    previousPayments: number;
-    /** Si previousPayments incluye al menos un valor introducido manualmente
-     *  por el usuario (no el cálculo automático). */
-    previousPaymentsOverridden: boolean;
-    /** Resultado a ingresar de este trimestre (acumulado YTD - retenciones - pagos previos) */
-    estimate: number;
-    /** Heurística: si >70% del facturado lleva retención, podría no aplicar el 130 */
-    mayBeExempt: boolean;
-  };
-  monthsBreakdown: { month: number; label: string; net: number; vat: number }[];
-}
 
-// ---------------------------------------------------------------------------
-// Helpers internos del cálculo fiscal
-// ---------------------------------------------------------------------------
-
-interface PeriodIncome {
-  count: number;
-  net: number;
-  vat: number;
-  irpf: number;
-  surcharge: number;
-  /** Total de IVA agrupado por tipo (compat). Mezcla operaciones nacionales,
-   *  intracomunitarias y exportación. Para el 303 oficial usar los buckets
-   *  separados de abajo. */
-  byVatRate: Map<string, { base: number; vat: number }>;
-  /** Operaciones interiores corrientes (régimen general, sin recargo).
-   *  Casillas 01-09 del 303. */
-  domesticByVatRate: Map<string, { base: number; vat: number }>;
-  /** Operaciones con recargo de equivalencia. Casillas 16-21. */
-  surchargeByRate: Map<string, { base: number; surcharge: number }>;
-  /** Entregas intracomunitarias (UE). Casillas 59-60 del 303. */
-  intraCommunityNet: number;
-  intraCommunityVat: number;
-  /** Exportaciones a tercer país. Informativo (no van al 303 estándar). */
-  exportNet: number;
-}
-
-interface PeriodDeductibles {
-  fixedCurrNet: number;
-  fixedCurrVat: number;
-  fixedInvNet: number;
-  fixedInvVat: number;
-  varCurrNet: number;
-  varCurrVat: number;
-  varInvNet: number;
-  varInvVat: number;
-}
-
-function monthsInRangeUtc(from: Date, to: Date): number {
-  return (
-    (to.getUTCFullYear() - from.getUTCFullYear()) * 12 + (to.getUTCMonth() - from.getUTCMonth())
-  );
-}
-
-/** Ingresos del periodo según criterio fiscal.
- *  ACCRUAL: filtra por issueDate (devengo).
- *  CASH:    prorratea cada invoice por la fracción cobrada (transactions con
- *           paidAt en el rango). Funciona también para invoices ISSUED con
- *           cobros parciales — se contabilizan a medida que entra el dinero. */
-async function computeIncome(
-  tenantId: string,
-  criterion: 'ACCRUAL' | 'CASH',
-  from: Date,
-  to: Date,
-): Promise<PeriodIncome> {
-  const out: PeriodIncome = {
-    count: 0,
-    net: 0,
-    vat: 0,
-    irpf: 0,
-    surcharge: 0,
-    byVatRate: new Map(),
-    domesticByVatRate: new Map(),
-    surchargeByRate: new Map(),
-    intraCommunityNet: 0,
-    intraCommunityVat: 0,
-    exportNet: 0,
-  };
-
-  /** Suma una línea a los buckets contables. fraction permite prorratear
-   *  para el modo CASH (cobros parciales en el periodo). */
-  function pushLine(
-    line: { vatRate: number; lineNet: number; surchargeRate: number; lineSurcharge: number },
-    fraction: number,
-    regime: 'NATIONAL' | 'EU_INTRA' | 'NON_EU',
-  ) {
-    const lineNet = line.lineNet * fraction;
-    const lineVat = lineNet * (line.vatRate / 100);
-    const lineSurc = line.lineSurcharge * fraction;
-
-    // byVatRate (legacy compat — mezcla todo)
-    const k = String(line.vatRate);
-    const cur = out.byVatRate.get(k) ?? { base: 0, vat: 0 };
-    cur.base += lineNet;
-    cur.vat += lineVat;
-    out.byVatRate.set(k, cur);
-
-    // Buckets contables del 303
-    if (regime === 'NATIONAL') {
-      const dom = out.domesticByVatRate.get(k) ?? { base: 0, vat: 0 };
-      dom.base += lineNet;
-      dom.vat += lineVat;
-      out.domesticByVatRate.set(k, dom);
-
-      if (line.surchargeRate > 0) {
-        const sk = String(line.surchargeRate);
-        const sb = out.surchargeByRate.get(sk) ?? { base: 0, surcharge: 0 };
-        sb.base += lineNet;
-        sb.surcharge += lineSurc;
-        out.surchargeByRate.set(sk, sb);
-        out.surcharge += lineSurc;
-      }
-    } else if (regime === 'EU_INTRA') {
-      out.intraCommunityNet += lineNet;
-      out.intraCommunityVat += lineVat; // normalmente 0
-    } else {
-      out.exportNet += lineNet;
-    }
-  }
-
-  if (criterion === 'CASH') {
-    const invoices = await prisma.invoice.findMany({
-      where: { tenantId, status: { not: 'VOIDED' } },
-      include: {
-        lines: true,
-        payment: { include: { transactions: true } },
-        client: { select: { taxRegime: true } },
-      },
-    });
-    for (const inv of invoices) {
-      const totalGross = Number(inv.totalGross);
-      if (totalGross === 0) continue;
-      const transactions = inv.payment?.transactions ?? [];
-      const paidInPeriod = transactions
-        .filter((t) => {
-          const d = new Date(t.paidAt);
-          return d >= from && d < to;
-        })
-        .reduce((s, t) => s + Number(t.amount), 0);
-      if (paidInPeriod === 0) continue;
-      const fraction = paidInPeriod / totalGross;
-      const regime = inv.client?.taxRegime ?? 'NATIONAL';
-      out.count += 1;
-      out.net += Number(inv.subtotalNet) * fraction;
-      out.vat += Number(inv.totalVat) * fraction;
-      out.irpf += Number(inv.totalIrpf) * fraction;
-      for (const line of inv.lines) {
-        pushLine(
-          {
-            vatRate: Number(line.vatRate),
-            lineNet: Number(line.lineNet),
-            surchargeRate: Number(line.surchargeRate),
-            lineSurcharge: Number(line.lineSurcharge),
-          },
-          fraction,
-          regime,
-        );
-      }
-    }
-  } else {
-    const invoices = await prisma.invoice.findMany({
-      where: {
-        tenantId,
-        status: { in: ['ISSUED', 'PAID'] },
-        issueDate: { gte: from, lt: to },
-      },
-      include: {
-        lines: true,
-        client: { select: { taxRegime: true } },
-      },
-    });
-    out.count = invoices.length;
-    for (const inv of invoices) {
-      const regime = inv.client?.taxRegime ?? 'NATIONAL';
-      out.net += Number(inv.subtotalNet);
-      out.vat += Number(inv.totalVat);
-      out.irpf += Number(inv.totalIrpf);
-      for (const line of inv.lines) {
-        pushLine(
-          {
-            vatRate: Number(line.vatRate),
-            lineNet: Number(line.lineNet),
-            surchargeRate: Number(line.surchargeRate),
-            lineSurcharge: Number(line.lineSurcharge),
-          },
-          1,
-          regime,
-        );
-      }
-    }
-  }
-  return out;
-}
-
-/** Gastos deducibles del periodo, separados en corriente vs inversión.
- *  FixedCost se prorratea por el número de meses cubiertos en [from, to). */
-async function computeDeductibles(
-  tenantId: string,
-  from: Date,
-  to: Date,
-): Promise<PeriodDeductibles> {
-  const months = Math.max(0, monthsInRangeUtc(from, to));
-  const out: PeriodDeductibles = {
-    fixedCurrNet: 0,
-    fixedCurrVat: 0,
-    fixedInvNet: 0,
-    fixedInvVat: 0,
-    varCurrNet: 0,
-    varCurrVat: 0,
-    varInvNet: 0,
-    varInvVat: 0,
-  };
-
-  const fixedCosts = await prisma.fixedCost.findMany({
-    where: { tenantId, isActive: true },
-  });
-  const FIXED_VAT_ASSUMED = 21;
-  for (const fc of fixedCosts) {
-    const amountWithVat = Number(fc.amount);
-    const factor = 1 + FIXED_VAT_ASSUMED / 100;
-    const netOcc = amountWithVat / factor;
-    const vatOcc = amountWithVat - netOcc;
-    let mult = 0;
-    if (fc.frequency === 'MONTHLY') mult = months;
-    else if (fc.frequency === 'QUARTERLY') mult = months / 3;
-    else if (fc.frequency === 'YEARLY') mult = months / 12;
-    const n = netOcc * mult;
-    const v = vatOcc * mult;
-    if (fc.isInvestment) {
-      out.fixedInvNet += n;
-      out.fixedInvVat += v;
-    } else {
-      out.fixedCurrNet += n;
-      out.fixedCurrVat += v;
-    }
-  }
-
-  const varCosts = await prisma.variableCost.findMany({
-    where: { tenantId, date: { gte: from, lt: to } },
-  });
-  for (const vc of varCosts) {
-    const total = Number(vc.amount) * Number(vc.quantity ?? 1);
-    const vatRate = Number(vc.vatRate ?? 0);
-    const factor = 1 + vatRate / 100;
-    const net = vc.priceIncludesVat ? total / factor : total;
-    const vat = vc.priceIncludesVat ? total - net : (total * vatRate) / 100;
-    if (vc.isInvestment) {
-      out.varInvNet += net;
-      out.varInvVat += vat;
-    } else {
-      out.varCurrNet += net;
-      out.varCurrVat += vat;
-    }
-  }
-  return out;
-}
-
-/** Ingresos por mes del trimestre. Para CASH prorratea por fracción cobrada
- *  en cada mes. Para ACCRUAL filtra por issueDate.month. */
-async function computeMonthsBreakdown(
-  tenantId: string,
-  criterion: 'ACCRUAL' | 'CASH',
-  year: number,
-  quarter: number,
-): Promise<{ month: number; label: string; net: number; vat: number }[]> {
-  const months = [
-    'Ene',
-    'Feb',
-    'Mar',
-    'Abr',
-    'May',
-    'Jun',
-    'Jul',
-    'Ago',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dic',
-  ];
-  const out: { month: number; label: string; net: number; vat: number }[] = [];
-  for (let m = (quarter - 1) * 3; m < quarter * 3; m++) {
-    const mStart = new Date(Date.UTC(year, m, 1));
-    const mEnd = new Date(Date.UTC(year, m + 1, 1));
-    const inc = await computeIncome(tenantId, criterion, mStart, mEnd);
-    out.push({
-      month: m + 1,
-      label: months[m] ?? String(m + 1),
-      net: round2(inc.net),
-      vat: round2(inc.vat),
-    });
-  }
-  return out;
-}
+export type { TaxSummaryData } from '../services/taxSummaryService.js';
 
 export async function computeTaxSummary(
   tenantId: string,
@@ -938,160 +598,79 @@ export async function computeTaxSummary(
   quarter: number,
 ): Promise<TaxSummaryData> {
   const yearStart = new Date(Date.UTC(year, 0, 1));
-  const from = new Date(Date.UTC(year, (quarter - 1) * 3, 1));
   const to = new Date(Date.UTC(year, quarter * 3, 1));
 
-  // Criterio fiscal del tenant (devengo por defecto)
-  const tenant = await prisma.tenant.findUnique({
-    where: { id: tenantId },
-    select: { taxCriterion: true },
-  });
-  const criterion: 'ACCRUAL' | 'CASH' = tenant?.taxCriterion ?? 'ACCRUAL';
+  const [tenant, invoicesRaw, fixedCostsRaw, varCostsRaw] = await Promise.all([
+    prisma.tenant.findUnique({
+      where: { id: tenantId },
+      select: { taxCriterion: true, settings: true },
+    }),
+    prisma.invoice.findMany({
+      where: { tenantId, status: { not: 'VOIDED' } },
+      include: {
+        lines: true,
+        payment: { include: { transactions: true } },
+        client: { select: { taxRegime: true } },
+      },
+    }),
+    prisma.fixedCost.findMany({ where: { tenantId, isActive: true } }),
+    prisma.variableCost.findMany({
+      where: { tenantId, date: { gte: yearStart, lt: to } },
+    }),
+  ]);
 
-  // ── Trimestre actual: ingresos + gastos + breakdown mensual ────────────
-  const incQ = await computeIncome(tenantId, criterion, from, to);
-  const dedQ = await computeDeductibles(tenantId, from, to);
-  const monthsBreakdown = await computeMonthsBreakdown(tenantId, criterion, year, quarter);
+  const criterion: TaxCriterion = tenant?.taxCriterion ?? 'ACCRUAL';
 
-  const totalNet = incQ.net;
-  const totalVatRep = incQ.vat;
-  const totalIrpf = incQ.irpf;
-  const invoicesCount = incQ.count;
-  const vatByRate = incQ.byVatRate;
+  const invoices: InvoiceInput[] = invoicesRaw.map((inv) => ({
+    status: inv.status,
+    issueDate: inv.issueDate,
+    subtotalNet: Number(inv.subtotalNet),
+    totalVat: Number(inv.totalVat),
+    totalIrpf: Number(inv.totalIrpf),
+    totalGross: Number(inv.totalGross),
+    taxRegime: (inv.client?.taxRegime ?? 'NATIONAL') as TaxRegime,
+    lines: inv.lines.map((l) => ({
+      vatRate: Number(l.vatRate),
+      lineNet: Number(l.lineNet),
+      surchargeRate: Number(l.surchargeRate),
+      lineSurcharge: Number(l.lineSurcharge),
+    })),
+    transactions: (inv.payment?.transactions ?? []).map((t) => ({
+      paidAt: t.paidAt,
+      amount: Number(t.amount),
+    })),
+  }));
 
-  const currentNet = dedQ.fixedCurrNet + dedQ.varCurrNet;
-  const currentVat = dedQ.fixedCurrVat + dedQ.varCurrVat;
-  const investNet = dedQ.fixedInvNet + dedQ.varInvNet;
-  const investVat = dedQ.fixedInvVat + dedQ.varInvVat;
-  const totalVatSupported = currentVat + investVat;
-  const totalDeductibleNet = currentNet + investNet;
-  // Compat: campos planos antiguos para no romper UI antigua.
-  const fixedNetInQuarter = dedQ.fixedCurrNet + dedQ.fixedInvNet;
-  const fixedVatDeductible = dedQ.fixedCurrVat + dedQ.fixedInvVat;
-  const varNetInQuarter = dedQ.varCurrNet + dedQ.varInvNet;
-  const varVatDeductible = dedQ.varCurrVat + dedQ.varInvVat;
+  const fixedCosts: FixedCostInput[] = fixedCostsRaw.map((fc) => ({
+    amount: Number(fc.amount),
+    frequency: fc.frequency,
+    isInvestment: fc.isInvestment,
+    isActive: fc.isActive,
+  }));
 
-  // Resultado modelo 303
-  const vatToPay303 = totalVatRep - totalVatSupported;
+  const variableCosts: VariableCostInput[] = varCostsRaw.map((vc) => ({
+    amount: Number(vc.amount),
+    quantity: vc.quantity == null ? 1 : Number(vc.quantity),
+    vatRate: vc.vatRate == null ? 0 : Number(vc.vatRate),
+    priceIncludesVat: vc.priceIncludesVat,
+    isInvestment: vc.isInvestment,
+    date: vc.date,
+  }));
 
-  // ── Modelo 130: cálculo acumulativo desde 1 enero ─────────────────────
-  // El 130 oficial es ACUMULATIVO. Para el trimestre Q:
-  //   estimate(Q) = max(0, ytdProfit*20% - ytdIrpfRetenido - sum(estimate(Q-1..Q1)))
-  // Calculamos primero los YTD del propio trimestre, y luego iteramos
-  // los anteriores para sumar los pagos fraccionados ya hechos.
-  //
-  // Override manual: si el usuario ha registrado en
-  // tenant.settings.taxOverrides.model130.{year}.{quarter} cuánto pagó
-  // realmente en sede AEAT en un trimestre anterior, ese valor sustituye
-  // al cálculo recursivo. Necesario porque el AEAT permite correcciones
-  // que no podemos reproducir sin saberlas.
-  const tenantSettings = await prisma.tenant.findUnique({
-    where: { id: tenantId },
-    select: { settings: true },
-  });
-  const settingsObj = (tenantSettings?.settings ?? {}) as Record<string, unknown>;
+  const settingsObj = (tenant?.settings ?? {}) as Record<string, unknown>;
   const taxOverrides = (settingsObj.taxOverrides ?? {}) as {
     model130?: Record<string, Record<string, number>>;
   };
-  const overrideFor130 = (y: number, q: number): number | undefined => {
-    const v = taxOverrides.model130?.[String(y)]?.[String(q)];
-    return typeof v === 'number' ? v : undefined;
-  };
 
-  const incYtd = await computeIncome(tenantId, criterion, yearStart, to);
-  const dedYtd = await computeDeductibles(tenantId, yearStart, to);
-  const ytdNet = incYtd.net;
-  const ytdDeductibleNet =
-    dedYtd.fixedCurrNet + dedYtd.fixedInvNet + dedYtd.varCurrNet + dedYtd.varInvNet;
-  const ytdProfit = ytdNet - ytdDeductibleNet;
-  const ytdIrpf = incYtd.irpf;
-
-  let previousPayments130 = 0;
-  let previousPaymentsOverridden = false;
-  for (let q = 1; q < quarter; q++) {
-    const override = overrideFor130(year, q);
-    let estPrev: number;
-    if (override !== undefined) {
-      estPrev = override;
-      previousPaymentsOverridden = true;
-    } else {
-      const qTo = new Date(Date.UTC(year, q * 3, 1));
-      const incPrev = await computeIncome(tenantId, criterion, yearStart, qTo);
-      const dedPrev = await computeDeductibles(tenantId, yearStart, qTo);
-      const profitPrev =
-        incPrev.net -
-        (dedPrev.fixedCurrNet + dedPrev.fixedInvNet + dedPrev.varCurrNet + dedPrev.varInvNet);
-      estPrev = Math.max(0, profitPrev * 0.2 - incPrev.irpf - previousPayments130);
-    }
-    previousPayments130 += estPrev;
-  }
-  const grossProfitQuarter = totalNet - totalDeductibleNet;
-  const irpf130Estimate = Math.max(0, ytdProfit * 0.2 - ytdIrpf - previousPayments130);
-
-  return {
-    period: {
-      year,
-      quarter,
-      from: from.toISOString(),
-      to: to.toISOString(),
-      label: `Q${quarter} ${year}`,
-    },
+  return buildTaxSummary({
+    year,
+    quarter,
     criterion,
-    invoices: {
-      count: invoicesCount,
-      totalNet: round2(totalNet),
-      totalVat: round2(totalVatRep),
-      totalIrpf: round2(totalIrpf),
-      totalGross: round2(totalNet + totalVatRep),
-      byVatRate: Array.from(vatByRate.entries())
-        .map(([rate, v]) => ({ rate: parseFloat(rate), base: round2(v.base), vat: round2(v.vat) }))
-        .sort((a, b) => b.rate - a.rate),
-      domesticByVatRate: Array.from(incQ.domesticByVatRate.entries())
-        .map(([rate, v]) => ({ rate: parseFloat(rate), base: round2(v.base), vat: round2(v.vat) }))
-        .sort((a, b) => b.rate - a.rate),
-      surchargeByRate: Array.from(incQ.surchargeByRate.entries())
-        .map(([rate, v]) => ({
-          rate: parseFloat(rate),
-          base: round2(v.base),
-          surcharge: round2(v.surcharge),
-        }))
-        .sort((a, b) => b.rate - a.rate),
-      intraCommunity: { base: round2(incQ.intraCommunityNet), vat: round2(incQ.intraCommunityVat) },
-      exportNet: round2(incQ.exportNet),
-      totalSurcharge: round2(incQ.surcharge),
-    },
-    deductibleExpenses: {
-      fixedNet: round2(fixedNetInQuarter),
-      fixedVat: round2(fixedVatDeductible),
-      varNet: round2(varNetInQuarter),
-      varVat: round2(varVatDeductible),
-      totalNet: round2(totalDeductibleNet),
-      totalVat: round2(totalVatSupported),
-      currentNet: round2(currentNet),
-      currentVat: round2(currentVat),
-      investmentNet: round2(investNet),
-      investmentVat: round2(investVat),
-    },
-    model303: {
-      vatRepercutido: round2(totalVatRep),
-      vatSoportado: round2(totalVatSupported),
-      result: round2(vatToPay303),
-      status: vatToPay303 >= 0 ? 'TO_PAY' : 'TO_COMPENSATE',
-    },
-    model130: {
-      grossProfit: round2(grossProfitQuarter),
-      irpfRetenido: round2(totalIrpf),
-      ytdNet: round2(ytdNet),
-      ytdDeductibleNet: round2(ytdDeductibleNet),
-      ytdProfit: round2(ytdProfit),
-      ytdIrpfRetenido: round2(ytdIrpf),
-      previousPayments: round2(previousPayments130),
-      previousPaymentsOverridden,
-      estimate: round2(irpf130Estimate),
-      mayBeExempt: totalNet > 0 && totalIrpf / (totalNet * 0.15) > 0.7,
-    },
-    monthsBreakdown,
-  };
+    invoices,
+    fixedCosts,
+    variableCosts,
+    taxOverridesModel130: taxOverrides.model130,
+  });
 }
 
 export async function getTaxSummary(

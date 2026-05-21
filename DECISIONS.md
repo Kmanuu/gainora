@@ -56,6 +56,26 @@
 **Decidido:** Routines y Claude solo pushean a ramas `claude/*`. `main` blindado. PRs revisados por usuario antes de merge.
 **Razón:** comportamiento por defecto de la Claude GitHub App. Implementa naturalmente la revisión humana semanal.
 
+## 2026-05-21 — Auditoría 303/130: hallazgos y plan
+
+**Decidido:** extraer el cálculo de `computeTaxSummary` a `src/services/taxSummaryService.ts` (puro, sin Prisma, testeable). PR de hoy fija el comportamiento actual con 38 tests y documenta los hallazgos. Cada hallazgo se ataca en una PR siguiente.
+
+**Hallazgos del audit (todos LIMITACIONES CONOCIDAS hoy):**
+
+1. **`FIXED_VAT_ASSUMED = 21`** — todos los FixedCost se asumen al 21% IVA. Si un gasto recurrente está al 10% (algunos suministros) o exento (alquileres de oficina sin IVA, seguros), el IVA soportado del 303 sale inflado. Fix: añadir columna `vatRate` al modelo `FixedCost` con default 21, migración + UI para editar por gasto.
+
+2. **`mayBeExempt` heurística con base 15% hardcoded** — `irpf / (net * 0.15) > 0.7`. Asume IRPF al 15%, pero los nuevos autónomos retienen al 7% (primeros 3 años, Art. 95.1 RIRPF). Para alguien al 7% la heurística siempre dará false. Fix: leer el % de retención efectivo del settings del tenant, o calcular el % real de IRPF retenido sobre la base imponible total facturada.
+
+3. **303 sin casilla 67 (cuotas a compensar de periodos anteriores)** — `result = repercutido - soportado` directo. La AEAT permite arrastrar el "TO_COMPENSATE" del Q anterior y restarlo. Fix: leer `taxOverrides.model303[year][q-1]` para el remanente arrastrable y restar en `compute303`.
+
+4. **Facturas RECTIFICATIVAS no contempladas** — el filtro ACCRUAL acepta solo `ISSUED`/`PAID`. Si una factura está en estado `RECTIFYING` (rectificativa emitida) debería compensar (restar IVA repercutido). Pendiente: revisar el flujo de rectificativas con el resto del backlog y decidir si entran ahora o tras la beta.
+
+5. **Heurística mayBeExempt podría ser misleading** — el RIRPF Art. 109.2 exime del 130 si >70% de los ingresos del año ANTERIOR llevaron retención. El cálculo actual usa los ingresos del Q en curso, lo que no se ajusta a la norma. Documentar como "indicativo" en la UI y, en una PR posterior, cambiar a usar facturación del año anterior.
+
+**Razón:** estos puntos no rompen nada en el camino crítico de la beta (los números siguen siendo razonables para autónomos en régimen general al 21% con retención al 15%), pero son inexactitudes que mencionar antes del 5 junio sería una mentira. Documentar hoy + tests pinning + PRs siguientes que vayan resolviéndolas una a una.
+
+**How to apply:** PR siguiente: `feat(tax): FixedCost.vatRate explícito` — modelo + migración + cálculo + tests + UI.
+
 ## 2026-05-20 — Primera Routine creada
 
 **Decidido:** una sola Routine inicial conservadora: `Gainora — Nightly Auto-Coder`, cron `0 20 * * *` (22:00 Madrid CEST), modelo Sonnet, bounded a 1 tarea AUTO_SAFE o ítem de deuda técnica por noche.

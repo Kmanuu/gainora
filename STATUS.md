@@ -2,17 +2,26 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-20 13:42 — **13 PRs mergeadas, 126 tests verde, CI 100% verde y hard-fail**
+**Última actualización:** 2026-05-21 08:18 — **164 tests verde (138 server + 26 client), audit 303/130 extraído a servicio puro**
 
 ---
 
-## Meta del día
+## Meta del día (2026-05-21)
 
-🎯 **Fase 0 — perfeccionar lo simple antes que añadir lo ambicioso.**
+🎯 **Auditoría completa de cálculos 303/130.** Refactor del cálculo a servicio puro (sin Prisma) + tests AEAT canónicos + plan documentado para los 5 hallazgos.
 
 ## En curso
 
-✅ Setup completo. Infra estable. Trabajando sobre el backlog de Fase 0.
+🔧 PR `feat/tax-summary-service` abierta — extracción + 38 tests pinning del comportamiento actual. Próximas PRs atacarán los hallazgos uno a uno.
+
+## Sesión 2026-05-21 08:00-08:20
+
+- ✅ `src/services/taxSummaryService.ts` creado: tipos públicos + `computeIncome` / `computeDeductibles` / `compute303` / `compute130` / `buildTaxSummary` (todos puros, sin Prisma).
+- ✅ `dashboard.controller.ts` reducido — bloque de ~520 líneas pasa a wrapper de ~95 que solo hace fetch y delega.
+- ✅ `taxModelPdf.ts` reapunta el import de `TaxSummaryData` al nuevo servicio.
+- ✅ 38 tests Vitest nuevos en `taxSummaryService.test.ts` — ACCRUAL/CASH, intracomunitarias, exportación, recargo de equivalencia, prorrateo FixedCost, override manual del 130, mayBeExempt, status TO_PAY/TO_COMPENSATE.
+- ✅ 5 hallazgos del audit documentados en `DECISIONS.md` con plan de ataque por PR.
+- 🧪 **Tests: 138 server + 26 client = 164 verde** (de 126).
 
 ## PRs mergeadas en `main` hoy
 
