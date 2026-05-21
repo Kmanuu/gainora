@@ -415,11 +415,17 @@ export function compute303(
 
 export const IRPF_FRACTIONAL_RATE = 0.2;
 
-/** Heurística: si las retenciones cubren más del 70% del IRPF estándar al 15%,
- *  el contribuyente podría estar exento del 130 (Art. 109.2 RIRPF).
- *  Es una pista, no una certeza — el cálculo real requiere el % retenciones
- *  sobre TODAS las facturas del año anterior. */
-export const HEURISTIC_IRPF_BASE_RATE = 0.15;
+/** Default del % de retención IRPF cuando el tenant no lo tiene configurado.
+ *  15% es el estándar para profesionales en estimación directa. Nuevos autónomos
+ *  retienen al 7% durante los 3 primeros años (Art. 95.1 RIRPF).
+ *  Cierra el Hallazgo #2 del audit del 2026-05-21: antes estaba hardcoded a 15
+ *  en `mayBeExempt`, fallando para todo autónomo que no retuviera al 15%. */
+export const DEFAULT_IRPF_RATE = 0.15;
+
+/** Ratio que dispara mayBeExempt: si la retención cubre >70% del IRPF estándar
+ *  del autónomo, podría estar exento del 130 (Art. 109.2 RIRPF). Es heurística:
+ *  el cálculo oficial usa ingresos del año ANTERIOR, no del Q en curso
+ *  (Hallazgo #4 del audit — pendiente en PR siguiente). */
 export const HEURISTIC_EXEMPT_RATIO = 0.7;
 
 export interface PrevQuarterYtd {
@@ -443,6 +449,10 @@ export interface Compute130Input {
   prevQuartersYtd: PrevQuarterYtd[];
   /** Overrides manuales por trimestre — opcional */
   overrides?: Record<number, number>;
+  /** % de retención IRPF del autónomo (0.07 nuevos autónomos, 0.15 estándar,
+   *  0.19 algunos casos profesionales). Si no se pasa, se usa DEFAULT_IRPF_RATE
+   *  (0.15). Se lee de `tenant.settings.irpfRate` en el controller. */
+  irpfBaseRate?: number;
 }
 
 export function compute130(input: Compute130Input): {
@@ -465,7 +475,9 @@ export function compute130(input: Compute130Input): {
     ytdDeductibles,
     prevQuartersYtd,
     overrides,
+    irpfBaseRate,
   } = input;
+  const effectiveIrpfRate = irpfBaseRate ?? DEFAULT_IRPF_RATE;
 
   const ytdNet = ytdIncome.net;
   const ytdDeductibleNet =
@@ -521,7 +533,7 @@ export function compute130(input: Compute130Input): {
 
   const mayBeExempt =
     quarterIncome.net > 0 &&
-    quarterIncome.irpf / (quarterIncome.net * HEURISTIC_IRPF_BASE_RATE) > HEURISTIC_EXEMPT_RATIO;
+    quarterIncome.irpf / (quarterIncome.net * effectiveIrpfRate) > HEURISTIC_EXEMPT_RATIO;
 
   return {
     grossProfit,
@@ -575,6 +587,9 @@ export interface BuildTaxSummaryInput {
   variableCosts: VariableCostInput[];
   /** taxOverrides.model130[year][quarter] del tenant.settings */
   taxOverridesModel130?: Record<string, Record<string, number>>;
+  /** % retención IRPF del autónomo. Si no se pasa, se usa DEFAULT_IRPF_RATE (15%).
+   *  Se lee de `tenant.settings.irpfRate` en el controller. */
+  irpfBaseRate?: number;
 }
 
 export function buildTaxSummary(input: BuildTaxSummaryInput): TaxSummaryData {
@@ -637,6 +652,7 @@ export function buildTaxSummary(input: BuildTaxSummaryInput): TaxSummaryData {
     ytdDeductibles: dedYtd,
     prevQuartersYtd,
     overrides: overridesNumeric,
+    irpfBaseRate: input.irpfBaseRate,
   });
 
   return {
