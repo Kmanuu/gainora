@@ -96,8 +96,9 @@ test.describe('CP99 — Badges demo', () => {
       timeout: 8000,
     });
 
-    // Botón descargar 130
-    const btn130 = page.getByRole('button', { name: /descargar preformulario 130/i });
+    // Botón descargar 130 (texto acortado a "Descargar 130" en PR #26 para
+    // dejar sitio al botón "Ver desglose" en grid de 2 columnas).
+    const btn130 = page.getByRole('button', { name: /descargar 130/i });
     await expect(btn130).toBeVisible();
     await page.screenshot({ path: 'test-results/cp99-reportes-130.png', fullPage: true });
   });
