@@ -249,11 +249,15 @@ function applyTaxRegime(
   return lines.map((l) => ({ ...l, vatRate: 0 }));
 }
 
-/** Recupera taxId del emisor (tenant) y del receptor (cliente) en una query. */
+/** Recupera taxId del emisor (tenant) y del receptor (cliente) en una query.
+ *  Audit multi-tenant: el cliente DEBE pertenecer al tenant que invoca. */
 async function getHashContext(tenantId: string, clientId: string) {
   const [tenant, client] = await Promise.all([
     prisma.tenant.findUnique({ where: { id: tenantId }, select: { taxId: true } }),
-    prisma.client.findUnique({ where: { id: clientId }, select: { taxId: true } }),
+    prisma.client.findUnique({
+      where: { id: clientId, tenantId },
+      select: { taxId: true },
+    }),
   ]);
   return {
     emitterTaxId: tenant?.taxId ?? null,
@@ -579,8 +583,11 @@ export async function updateInvoice(req: Request, res: Response) {
   if (Array.isArray(lines)) {
     if (lines.length === 0) throw new AppError(422, 'La factura debe tener al menos una línea.');
     const effectiveClientId = (clientId as string | undefined) ?? existing.clientId;
+    // Audit multi-tenant: clientId puede venir del request body. Forzamos
+    // tenantId para evitar leer datos de otro tenant si el atacante mandara
+    // un id ajeno.
     const cli = await prisma.client.findUnique({
-      where: { id: effectiveClientId },
+      where: { id: effectiveClientId, tenantId },
       select: { taxRegime: true, hasSurcharge: true },
     });
     const tr = cli?.taxRegime ?? 'NATIONAL';
@@ -819,7 +826,7 @@ export async function voidInvoice(req: Request, res: Response) {
       status: 'ISSUED',
     });
     return tx.invoice.findUnique({
-      where: { id: created.id },
+      where: { id: created.id, tenantId },
       include: {
         series: { select: { code: true, name: true } },
         lines: { orderBy: { position: 'asc' } },
