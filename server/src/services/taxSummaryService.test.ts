@@ -9,6 +9,7 @@
 
 import { describe, it, expect } from 'vitest';
 import {
+  buildTaxBreakdown,
   buildTaxSummary,
   compute130,
   compute303,
@@ -16,6 +17,7 @@ import {
   computeIncome,
   monthsInRangeUtc,
   type FixedCostInput,
+  type InvoiceBreakdownInput,
   type InvoiceInput,
   type TaxRegime,
   type VariableCostInput,
@@ -1046,5 +1048,272 @@ describe('buildTaxSummary', () => {
     expect(data.model303.vatRepercutido).toBe(210);
     // El net total sí incluye intra (al cliente le suma como ingreso)
     expect(data.invoices.totalNet).toBe(1500);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// buildTaxBreakdown — trazabilidad factura a factura (criterio #5 sello 99.99%)
+// ---------------------------------------------------------------------------
+
+function makeBreakdownInvoice(o: {
+  id: string;
+  number?: string | null;
+  series?: string;
+  issueDate: Date;
+  appliedAt?: Date;
+  lineNet: number;
+  vatRate: number;
+  irpf?: number;
+  taxRegime?: TaxRegime;
+  clientName?: string;
+  status?: InvoiceInput['status'];
+  rectifies?: { number: string; series: string } | null;
+  rectificationReason?: string | null;
+}): InvoiceBreakdownInput {
+  const subtotalNet = o.lineNet;
+  const totalVat = o.lineNet * (o.vatRate / 100);
+  const totalIrpf = o.irpf ?? 0;
+  return {
+    id: o.id,
+    number: o.number ?? `A-${o.id}`,
+    series: o.series ?? 'A',
+    status: o.status ?? 'ISSUED',
+    issueDate: o.issueDate,
+    appliedAt: o.appliedAt,
+    subtotalNet,
+    totalVat,
+    totalIrpf,
+    totalGross: subtotalNet + totalVat - totalIrpf,
+    taxRegime: o.taxRegime ?? 'NATIONAL',
+    clientName: o.clientName ?? 'Cliente Test',
+    rectificationReason: o.rectificationReason ?? null,
+    rectifies: o.rectifies ?? null,
+    lines: [
+      {
+        vatRate: o.vatRate,
+        lineNet: o.lineNet,
+        surchargeRate: 0,
+        lineSurcharge: 0,
+      },
+    ],
+    transactions: [],
+  };
+}
+
+describe('buildTaxBreakdown', () => {
+  it('devuelve solo facturas del periodo (ACCRUAL)', () => {
+    const result = buildTaxBreakdown({
+      year: 2026,
+      quarter: 2,
+      criterion: 'ACCRUAL',
+      invoices: [
+        // Q1 - fuera
+        makeBreakdownInvoice({
+          id: 'q1-inv',
+          issueDate: new Date(Date.UTC(2026, 0, 15)),
+          lineNet: 100,
+          vatRate: 21,
+        }),
+        // Q2 - dentro
+        makeBreakdownInvoice({
+          id: 'q2-inv',
+          issueDate: new Date(Date.UTC(2026, 4, 15)),
+          lineNet: 1000,
+          vatRate: 21,
+        }),
+      ],
+      fixedCosts: [],
+      variableCosts: [],
+    });
+    expect(result.invoices).toHaveLength(1);
+    expect(result.invoices[0].id).toBe('q2-inv');
+    expect(result.totals.invoicesNet).toBe(1000);
+    expect(result.totals.invoicesVat).toBe(210);
+  });
+
+  it('marca rectificativas con isRectification y rectifies', () => {
+    const result = buildTaxBreakdown({
+      year: 2026,
+      quarter: 2,
+      criterion: 'ACCRUAL',
+      invoices: [
+        makeBreakdownInvoice({
+          id: 'rect',
+          number: 'A-100',
+          issueDate: new Date(Date.UTC(2026, 4, 15)),
+          lineNet: -200,
+          vatRate: 21,
+          rectifies: { number: 'A-50', series: 'A' },
+          rectificationReason: 'POST_DISCOUNT',
+        }),
+      ],
+      fixedCosts: [],
+      variableCosts: [],
+    });
+    expect(result.invoices[0].isRectification).toBe(true);
+    expect(result.invoices[0].rectifies).toEqual({ number: 'A-50', series: 'A' });
+    expect(result.invoices[0].rectificationReason).toBe('POST_DISCOUNT');
+    expect(result.invoices[0].subtotalNet).toBe(-200);
+  });
+
+  it('usa appliedAt para clasificar rectificativa MATERIAL_ERROR al Q correcto', () => {
+    const result = buildTaxBreakdown({
+      year: 2026,
+      quarter: 1, // Q1
+      criterion: 'ACCRUAL',
+      invoices: [
+        makeBreakdownInvoice({
+          id: 'rect-mat',
+          issueDate: new Date(Date.UTC(2026, 4, 20)), // Q2
+          appliedAt: new Date(Date.UTC(2026, 0, 10)), // Q1 (motivo MATERIAL_ERROR)
+          lineNet: -100,
+          vatRate: 21,
+          rectificationReason: 'MATERIAL_ERROR',
+        }),
+      ],
+      fixedCosts: [],
+      variableCosts: [],
+    });
+    expect(result.invoices).toHaveLength(1);
+    expect(result.totals.invoicesNet).toBe(-100);
+  });
+
+  it('incluye FixedCost prorrateado por trimestre con vatRate explícito', () => {
+    const result = buildTaxBreakdown({
+      year: 2026,
+      quarter: 2,
+      criterion: 'ACCRUAL',
+      invoices: [],
+      fixedCosts: [
+        {
+          id: 'fc1',
+          name: 'Alquiler oficina',
+          amount: 500,
+          vatRate: 0,
+          frequency: 'MONTHLY',
+          isActive: true,
+          isInvestment: false,
+        },
+      ],
+      variableCosts: [],
+    });
+    expect(result.costs).toHaveLength(1);
+    expect(result.costs[0].name).toBe('Alquiler oficina');
+    expect(result.costs[0].netInPeriod).toBe(1500); // 500 × 3 meses
+    expect(result.costs[0].vatInPeriod).toBe(0);
+    expect(result.costs[0].vatRate).toBe(0);
+    expect(result.costs[0].origin).toBe('FIXED');
+  });
+
+  it('incluye VariableCost solo si la fecha cae en el periodo', () => {
+    const result = buildTaxBreakdown({
+      year: 2026,
+      quarter: 2,
+      criterion: 'ACCRUAL',
+      invoices: [],
+      fixedCosts: [],
+      variableCosts: [
+        {
+          id: 'vc1',
+          name: 'Compra material',
+          amount: 121,
+          quantity: 1,
+          vatRate: 21,
+          priceIncludesVat: true,
+          isInvestment: false,
+          date: new Date(Date.UTC(2026, 4, 5)), // Q2
+        },
+        {
+          id: 'vc2',
+          name: 'Q1 fuera',
+          amount: 100,
+          quantity: 1,
+          vatRate: 21,
+          priceIncludesVat: false,
+          isInvestment: false,
+          date: new Date(Date.UTC(2026, 2, 15)), // Q1 — fuera
+        },
+      ],
+    });
+    expect(result.costs).toHaveLength(1);
+    expect(result.costs[0].id).toBe('vc1');
+    expect(result.costs[0].netInPeriod).toBe(100);
+    expect(result.costs[0].vatInPeriod).toBe(21);
+  });
+
+  it('excluye facturas VOIDED y DRAFT del breakdown ACCRUAL', () => {
+    const result = buildTaxBreakdown({
+      year: 2026,
+      quarter: 2,
+      criterion: 'ACCRUAL',
+      invoices: [
+        makeBreakdownInvoice({
+          id: 'voided',
+          status: 'VOIDED',
+          issueDate: new Date(Date.UTC(2026, 4, 15)),
+          lineNet: 1000,
+          vatRate: 21,
+        }),
+        makeBreakdownInvoice({
+          id: 'draft',
+          status: 'DRAFT',
+          issueDate: new Date(Date.UTC(2026, 4, 15)),
+          lineNet: 500,
+          vatRate: 21,
+        }),
+        makeBreakdownInvoice({
+          id: 'ok',
+          issueDate: new Date(Date.UTC(2026, 4, 15)),
+          lineNet: 100,
+          vatRate: 21,
+        }),
+      ],
+      fixedCosts: [],
+      variableCosts: [],
+    });
+    expect(result.invoices).toHaveLength(1);
+    expect(result.invoices[0].id).toBe('ok');
+  });
+
+  it('CASH: prorratea por fracción cobrada en el periodo', () => {
+    const inv = makeBreakdownInvoice({
+      id: 'cash-inv',
+      issueDate: new Date(Date.UTC(2026, 0, 15)), // emitida en Q1
+      lineNet: 1000,
+      vatRate: 21,
+    });
+    inv.transactions = [
+      // 50% cobrado en Q2
+      { paidAt: new Date(Date.UTC(2026, 4, 10)), amount: 605 },
+    ];
+    const result = buildTaxBreakdown({
+      year: 2026,
+      quarter: 2,
+      criterion: 'CASH',
+      invoices: [inv],
+      fixedCosts: [],
+      variableCosts: [],
+    });
+    expect(result.invoices).toHaveLength(1);
+    expect(result.invoices[0].subtotalNet).toBe(500);
+    expect(result.invoices[0].totalVat).toBe(105);
+  });
+
+  it('shape de period coincide con buildTaxSummary', () => {
+    const result = buildTaxBreakdown({
+      year: 2026,
+      quarter: 2,
+      criterion: 'ACCRUAL',
+      invoices: [],
+      fixedCosts: [],
+      variableCosts: [],
+    });
+    expect(result.period).toEqual({
+      year: 2026,
+      quarter: 2,
+      from: '2026-04-01T00:00:00.000Z',
+      to: '2026-07-01T00:00:00.000Z',
+      label: 'Q2 2026',
+    });
   });
 });
