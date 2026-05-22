@@ -1,0 +1,57 @@
+{
+  "name": "Gainora — facturación y fiscalidad para autónomos",
+  "short_name": "Gainora",
+  "description": "Tu rentabilidad real, los modelos 303 y 130 cuadrados, y tu asesor fiscal en el bolsillo.",
+  "lang": "es-ES",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050816",
+  "theme_color": "#0A84FF",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.svg",
+      "type": "image/svg+xml",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Nueva factura",
+      "short_name": "Factura",
+      "description": "Crear una factura nueva al instante",
+      "url": "/facturas?action=new",
+      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Fichar horas",
+      "short_name": "Fichar",
+      "description": "Empezar a contar tiempo en un proyecto",
+      "url": "/horas?action=start",
+      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Snap-Gasto",
+      "short_name": "Snap",
+      "description": "Capturar un gasto haciendo foto al ticket",
+      "url": "/gastos-variables?action=snap",
+      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+    }
+  ]
+}
