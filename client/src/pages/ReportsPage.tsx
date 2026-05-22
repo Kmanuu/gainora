@@ -26,6 +26,7 @@ import { useToast } from '@/components/ui/Toast';
 import TaxSummarySection from '@/components/reports/TaxSummarySection';
 import Model390Section from '@/components/reports/Model390Section';
 import Model349Section from '@/components/reports/Model349Section';
+import Model347Section from '@/components/reports/Model347Section';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -460,6 +461,9 @@ export default function ReportsPage() {
 
       {/* Modelo 390 — cierre anual del año en curso. */}
       <Model390Section />
+
+      {/* Modelo 347 — operaciones anuales con terceros > 3.005,06€. */}
+      <Model347Section year={new Date().getFullYear()} />
     </div>
   );
 }
