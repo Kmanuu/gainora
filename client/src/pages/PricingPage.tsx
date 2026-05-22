@@ -14,6 +14,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, Star, ArrowRight, Sparkles } from 'lucide-react';
 import { GainoraWordmark } from '@/components/brand/GainoraLogo';
+import WaitlistModal from '@/components/waitlist/WaitlistModal';
 import './LandingPage.css';
 
 // Mismas tokens que LandingPage para coherencia visual de la marca.
@@ -341,17 +342,24 @@ export type { Plan, FeatureRow, BillingCycle };
 
 // ─────────────────────────────────────────────────────────────────────────────
 
+type WaitlistPlanSlug = 'essential' | 'pro' | 'max';
+
 export default function PricingPage() {
   const navigate = useNavigate();
   const [cycle, setCycle] = useState<BillingCycle>('monthly');
+  const [waitlistPlan, setWaitlistPlan] = useState<WaitlistPlanSlug | null>(null);
 
   function goToPlan(plan: Plan) {
-    if (plan.slug === 'max') {
-      // Plan asesor → contacto. Sin email setup todavía → /register con flag.
-      navigate(`/register?plan=${plan.slug}&intent=sales`);
+    // Free → registro directo, ya está disponible.
+    if (plan.slug === 'free') {
+      navigate(`/register?plan=free`);
       return;
     }
-    navigate(`/register?plan=${plan.slug}&cycle=${cycle}`);
+    // Planes pagados → WaitlistModal hasta que Stripe Checkout esté
+    // integrado. Capturamos email + plan deseado para contactar después.
+    if (plan.slug === 'essential' || plan.slug === 'pro' || plan.slug === 'max') {
+      setWaitlistPlan(plan.slug);
+    }
   }
 
   return (
@@ -660,6 +668,15 @@ export default function PricingPage() {
           </button>
         </div>
       </section>
+
+      {/* WaitlistModal: se monta a nivel raíz para que cubra toda la página
+          cuando un plan pagado abre la captura de email. */}
+      <WaitlistModal
+        open={waitlistPlan !== null}
+        plan={(waitlistPlan ?? 'pro') as WaitlistPlanSlug}
+        cycle={cycle}
+        onClose={() => setWaitlistPlan(null)}
+      />
 
       {/* Footer minimalista */}
       <footer
