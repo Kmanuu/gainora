@@ -46,6 +46,27 @@ describe('buildPrompt', () => {
     expect(systemInstruction).toMatch(/NUNCA cambias datos/);
   });
 
+  it('incluye conocimientos base AEAT (plazos, IRPF nuevos autónomos, Verifactu)', () => {
+    const { systemInstruction } = buildPrompt({
+      context: baseContext(),
+      history: [],
+      question: 'cualquier',
+    });
+    // Plazos 303/130 estándar
+    expect(systemInstruction).toMatch(/20 abril/);
+    expect(systemInstruction).toMatch(/20 julio/);
+    expect(systemInstruction).toMatch(/30 enero del año siguiente/);
+    // IRPF reducido nuevos autónomos
+    expect(systemInstruction).toMatch(/7%/);
+    expect(systemInstruction).toMatch(/2 primeros años/);
+    // Art. 109.2 exención 130
+    expect(systemInstruction).toMatch(/109\.2/);
+    expect(systemInstruction).toMatch(/70%/);
+    // Verifactu
+    expect(systemInstruction).toMatch(/RD 1007\/2023/);
+    expect(systemInstruction).toMatch(/1 julio 2025/);
+  });
+
   it('arranca con el contexto como primer turno del usuario y respuesta del modelo', () => {
     const { contents } = buildPrompt({
       context: baseContext(),
