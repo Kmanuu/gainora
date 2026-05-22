@@ -1339,3 +1339,135 @@ export function buildModel349(input: BuildModel349Input): Model349 {
     totalOperations: operations.length,
   };
 }
+
+// ============================================================================
+// Modelo 347 — Declaración anual de operaciones con terceros >3.005,06€
+// ============================================================================
+// Elena Vargas: "todos los años a finales de febrero. Multas si no lo
+// presentas. P0." Cubre operaciones agregadas con un MISMO tercero durante
+// el año natural que superan el umbral oficial de 3.005,06€ (suma de
+// importes con IVA incluido — Art. 32.2 RGAT).
+//
+// Excluye operaciones:
+// - Intracomunitarias (van al 349).
+// - Operaciones con la propia administración tributaria.
+// - Operaciones donde no hay obligación (algunos casos exentos).
+
+export const MODEL347_THRESHOLD_EUR = 3005.06;
+
+export interface Model347Operation {
+  /** NIF del tercero (cliente o proveedor). */
+  taxId: string;
+  /** Razón social / nombre. */
+  name: string;
+  /** 'CLIENT' (ingreso para nosotros — factura emitida) o 'SUPPLIER'
+   *  (gasto — factura recibida, registrada como variableCost o fixedCost
+   *  con su NIF). En esta capa cubrimos sólo CLIENT — el modelo soporta
+   *  ambos, ampliable en próxima iteración cuando los gastos tengan
+   *  campo supplierTaxId. */
+  role: 'CLIENT' | 'SUPPLIER';
+  /** Importe TOTAL bruto anual con ese tercero (con IVA). */
+  totalAmount: number;
+  /** Desglose por trimestre (la AEAT lo pide). */
+  byQuarter: { q1: number; q2: number; q3: number; q4: number };
+  /** Si su régimen es recargo de equivalencia, se marca aquí (casilla A). */
+  hasSurcharge: boolean;
+}
+
+export interface Model347 {
+  year: number;
+  /** Operaciones que SUPERAN el umbral 3005,06€. Sólo estas se declaran. */
+  operations: Model347Operation[];
+  /** Conteo total para el modelo (sumario). */
+  totalOperations: number;
+  /** Suma de totalAmount de las operaciones incluidas. */
+  totalAmount: number;
+}
+
+export interface InvoiceForModel347 {
+  status: InvoiceStatus;
+  issueDate: Date;
+  appliedAt?: Date;
+  totalGross: number;
+  taxRegime: TaxRegime;
+  clientTaxId: string | null;
+  clientName: string;
+  clientHasSurcharge: boolean;
+}
+
+export interface BuildModel347Input {
+  year: number;
+  invoices: InvoiceForModel347[];
+}
+
+export function buildModel347(input: BuildModel347Input): Model347 {
+  const { year, invoices } = input;
+  const yearStart = new Date(Date.UTC(year, 0, 1));
+  const yearEnd = new Date(Date.UTC(year + 1, 0, 1));
+
+  // Agrupamos por clientTaxId. Excluimos intracomunitarias y no-EU
+  // (las primeras van al 349, las segundas al 296).
+  type Agg = {
+    name: string;
+    hasSurcharge: boolean;
+    total: number;
+    byQuarter: { q1: number; q2: number; q3: number; q4: number };
+  };
+  const groups = new Map<string, Agg>();
+
+  for (const inv of invoices) {
+    if (inv.status === 'VOIDED') continue;
+    if (inv.taxRegime !== 'NATIONAL') continue; // sólo nacional
+    if (!inv.clientTaxId) continue; // sin NIF no se puede declarar
+
+    const effectiveDate = inv.appliedAt ?? inv.issueDate;
+    if (effectiveDate < yearStart || effectiveDate >= yearEnd) continue;
+
+    const q = (Math.floor(effectiveDate.getUTCMonth() / 3) + 1) as 1 | 2 | 3 | 4;
+    const qKey = `q${q}` as 'q1' | 'q2' | 'q3' | 'q4';
+
+    const existing = groups.get(inv.clientTaxId);
+    if (existing) {
+      existing.total = round2(existing.total + inv.totalGross);
+      existing.byQuarter[qKey] = round2(existing.byQuarter[qKey] + inv.totalGross);
+      existing.hasSurcharge = existing.hasSurcharge || inv.clientHasSurcharge;
+    } else {
+      groups.set(inv.clientTaxId, {
+        name: inv.clientName,
+        hasSurcharge: inv.clientHasSurcharge,
+        total: round2(inv.totalGross),
+        byQuarter: {
+          q1: q === 1 ? round2(inv.totalGross) : 0,
+          q2: q === 2 ? round2(inv.totalGross) : 0,
+          q3: q === 3 ? round2(inv.totalGross) : 0,
+          q4: q === 4 ? round2(inv.totalGross) : 0,
+        },
+      });
+    }
+  }
+
+  // Filtramos los que superan el umbral oficial.
+  const ops: Model347Operation[] = [];
+  let totalAmount = 0;
+  for (const [taxId, agg] of groups.entries()) {
+    if (agg.total <= MODEL347_THRESHOLD_EUR) continue;
+    ops.push({
+      taxId,
+      name: agg.name,
+      role: 'CLIENT',
+      totalAmount: agg.total,
+      byQuarter: agg.byQuarter,
+      hasSurcharge: agg.hasSurcharge,
+    });
+    totalAmount = round2(totalAmount + agg.total);
+  }
+
+  ops.sort((a, b) => b.totalAmount - a.totalAmount);
+
+  return {
+    year,
+    operations: ops,
+    totalOperations: ops.length,
+    totalAmount,
+  };
+}
