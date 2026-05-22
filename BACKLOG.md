@@ -1,152 +1,100 @@
 # Backlog Gainora
 
-> Lista priorizada viva. Yo (Claude) la actualizo a medida que progresamos.
-> Sincronizada con las memorias `project_pendientes_beta` y `project_roadmap_ambicion`.
+> Lista priorizada viva, sincronizada con la **fuente única de verdad** `project_roadmap_master`.
+> Actualizado: 2026-05-22 13:15.
 
 **Filosofía**: ver [DECISIONS.md](./DECISIONS.md) y la memoria `feedback_filosofia`.
 **Principio 0:** perfeccionar lo simple antes que añadir lo ambicioso.
 
 ---
 
-## 🔧 FASE -1 — Setup (casi cerrado)
+## Notación (igual que el roadmap maestro)
 
-- [x] Init git, .gitignore robusto, primer commit local (`0a80d64`)
-- [x] Top-level package.json con scripts unificados
-- [x] Prettier + EditorConfig + lint-staged
-- [x] Husky pre-commit funcionando
-- [x] GitHub Actions CI (lint + test-server + Postgres + build-client + E2E)
-- [x] GitHub Actions cron diario 19:00 UTC + weekly domingo 08:00 UTC
-- [x] Scripts Resend para email diario/semanal
-- [ ] **Pendiente usuario**: `gh auth login` + crear repo GitHub + push inicial
-- [ ] **Pendiente usuario**: cuenta Resend + secret en GitHub
-- [ ] **Pendiente usuario**: autorizar Claude GitHub App + activar Routines
-- [ ] Vitest en client (diferido, no bloqueante)
+- Color = complejidad: 🩶 GRIS / 🟢 VERDE / 🔵 AZUL / 🟣 MORADO / 🟡 DORADO
+- Prioridad: **P0** (bloquea venta) → **P1** (necesario beta 5 jun) → **P2** (primeros 50 pagos) → **P3** (primeros 500) → **P4** (visión 1 año)
 
 ---
 
-## 🔴 FASE 0 — Lo simple roto/incompleto (BLOQUEANTE, ~7-10 días)
+## ✅ COMPLETADO — Sello 99.99% módulo fiscal (2026-05-21)
 
-Antes que NADA del roadmap ambicioso.
-
-- [x] ~~Sincronización factura↔cobro — al pagar cobro, factura queda como pagada~~ → PR #1
-- [x] ~~Política y validación de fechas en facturas (pasado/futuro/hora)~~ → PR #2
-- [x] ~~Numeración correlativa blindada~~ → audit 2026-05-20: ya implementado en `issueInvoice` con `prisma.$transaction` + `invoiceSeries.update({ increment: 1 })` (lock de fila Postgres). Sin huecos posibles.
-- [x] ~~Estados de factura blindados~~ → audit 2026-05-20: `updateInvoice`, `deleteInvoice`, `issueInvoice`, `voidInvoice` ya validan transiciones de estado con mensajes humanos en `AppError(409, ...)`.
-- [x] ~~Auditoría y fix de cálculos 303/130~~ → **TODOS los hallazgos cerrados** en sesión 2026-05-21 (PRs #17–#26):
-  - [x] ~~FixedCost.vatRate explícito~~ → PR #18
-  - [x] ~~303 casilla 67 (cuotas a compensar de Q anterior)~~ → PR #20
-  - [x] ~~`mayBeExempt` usa % retención del tenant settings~~ → PR #19
-  - [x] ~~`mayBeExempt` usa ingresos año ANTERIOR (Art. 109.2 RIRPF)~~ → PR #22
-  - [x] ~~RECTIFICATIVAS con `RectificationReason` (RD 1619/2012 Art. 15)~~ → PR #24
-- [x] ~~Stress-test property-based del motor fiscal~~ → PR #21 (15 invariantes, fast-check, 500 runs/property)
-- [x] ~~Surfacing UI: "ver desglose" del 303/130~~ → PRs #25 (backend) + #26 (frontend)
-- [x] ~~**Sello de fiabilidad 99.99%** sobre el módulo fiscal~~ → **CONCEDIDO** 2026-05-21 (5/5 criterios)
-- [x] ~~Mensajes de error humanos~~ → PR #3 (errorHandler + traducción Prisma + referencias correlables)
-- [ ] Validación inline en formularios mientras se escribe
-- [ ] Autosave de borradores
-- [ ] Confirmaciones en acciones destructivas
-
-### Deuda técnica del setup (a sacar de soft-fail)
-
-- [ ] Arreglar los 19 errores ESLint del client (unused-vars, setState in effect, react-refresh)
-- [ ] Configurar `webServer` en `playwright.config.ts` para que E2E arranque server+client en CI
-- [ ] Añadir Vitest config al client (tests unitarios) + primeros tests
-- [ ] Quitar `continue-on-error` del job de lint cuando estén los 0 errores
-- [ ] Quitar `continue-on-error` del job de E2E cuando los tests pasen
+PRs #17–#26 cerraron auditoría 303/130 y consiguieron los 5 criterios del sello.
 
 ---
 
-## 🟠 FASE 1 — Basics pulidos + comodidades + features expo (~3-4 sem)
+## ✅ COMPLETADO — Sesiones 1-5 del roadmap (2026-05-21)
 
-### Basics pulidos
-
-- [ ] Botones directos en menú proyecto (cobro/factura/contrato/horas/gasto)
-- [ ] Preview en tiempo real del PDF de factura
-- [ ] Validación VIES en tiempo real mientras se escribe NIF
-- [ ] Auto-completado por NIF empresarial (BORME)
-- [ ] Auto-completado por código postal
-- [ ] Detección de duplicados de cliente al crear
-- [ ] Scoring fiabilidad clientes (semáforo)
-- [ ] Margen y rentabilidad en tiempo real por proyecto
-- [ ] Adjuntos a facturas
-- [ ] Recordatorios automáticos pre-vencimiento al cliente
-- [ ] Tracking de apertura de factura
-- [ ] Conciliación con extracto bancario (CSV→matching)
-
-### Comodidad
-
-- [ ] Tutorial guiado interactivo del ciclo completo
-- [ ] Modo demo / mock borrable o aislado del dashboard
-- [ ] Modo oscuro/claro/sistema
-- [ ] Cmd+K búsqueda global
-- [ ] Atajos de teclado
-- [ ] Templates de proyecto/factura clonables
-- [ ] Facturas recurrentes
-- [ ] Bulk actions en listas
-- [ ] Filtros guardados como vistas
-- [ ] Inbox / centro de notificaciones
-- [ ] Activity feed / timeline por cliente y proyecto
-- [ ] Drag & drop universal
-- [ ] Catálogo de productos/servicios
-- [ ] Transparencia de cálculos (botón ⓘ "¿de dónde sale esto?")
-
-### Features ambiciosas expo (las 3 demo killers)
-
-- [ ] **OCR + IA de gastos** (foto ticket → estructurado vía Gemini Flash)
-- [ ] **Asistente fiscal contextual con IA** (conversación con datos propios)
-- [ ] **Copiloto de negocio** (análisis cliente nuevo/conocido/fiel, sugerencia precio)
-- [ ] **Verifactu REAL** (hash encadenado + envío SOAP AEAT)
+- ✅ **V1.8** — Calendario fiscal con avisos automáticos (PR #28).
+- ✅ **V0.1** — Confirmaciones acción destructiva: motivo rectificativa (PR #28). Extendido el 2026-05-22 a delete cliente.
+- ✅ **V0.2** — Autosave borradores (PR #29).
+- ✅ **V0.3** — Defaults inteligentes en formularios (PR #29).
+- ✅ **A0.2** — Idempotency keys (PR #30).
+- ✅ **A0.1** — Multi-tenant isolation tests (PR #31).
+- ✅ **V0.5** — Healthcheck (PR #32).
+- ✅ **V0.6** — Rate limiting (PR #32).
+- ✅ **V1.1** — Backups DB script (PR #32).
+- ✅ **V1.7** — Sentry observabilidad (PR #32).
+- ✅ **A0.6** — Modelo 390 anual backend (PR #33).
+- ✅ **A0.7** — Modelo 349 intracomunitario backend (PR #33).
 
 ---
 
-## 🟡 FASE 2 — Diferenciadores fuertes (post-expo si no llegamos)
+## ✅ COMPLETADO — Sesión 6 (2026-05-22, branch claude/sesion-6-7-2026-05-22)
 
-- [ ] Conciliación bancaria con IA completa
-- [ ] Portal cliente público con login
-- [ ] Modelos AEAT extras: 111, 115, 347, 349, 390
-- [ ] Sección "Herramientas profesionales" (BORME, IBAN, demora, divisas BCE, QR-Bizum)
-- [ ] Multidivisa con tipos BCE
-- [ ] Multi-idioma (ES/CA/EN)
-- [ ] Branding completo del PDF (logo, colores)
-- [ ] Galería de plantillas PDF
-- [ ] Tags / etiquetas custom
-- [ ] Webhooks
-- [ ] Roles granulares + 2FA
-- [ ] Audit log completo
-- [ ] Time tracking start/stop
-- [ ] Análisis mensual narrado
-- [ ] Benchmarking anónimo sectorial
+- ✅ **A0.3** — Tutorial guiado interactivo. Wizard ya estaba; añadido polish: persistencia de `onboardingDoneAt` en `tenant.settings` (no solo localStorage). El wizard ya no reaparece al cambiar de navegador.
+- ✅ **A0.4** — Modo demo con datos ficticios borrables. Backend ya estaba; añadido banner permanente **"Modo demo activo"** en AppLayout con CTAs directos (`ver en Ajustes` y `borrar datos demo`).
 
 ---
 
-## 🟢 FASE 3 — Roadmap visible (post-expo / Q3-Q4 2026)
+## ✅ COMPLETADO — Sesión 7 (2026-05-22, mismo branch) — la pieza comercial
 
-- [ ] Open Banking PSD2 (cobros automáticos)
-- [ ] Presentación directa modelos AEAT con certificado
-- [ ] Firma electrónica integrada propia
-- [ ] Modo asesor multi-cliente
-- [ ] Compliance LOPD/RGPD automatizado
-- [ ] Asistente de subvenciones públicas
-- [ ] Exportes a ContaPlus/A3/Sage/Holded
-- [ ] Asientos contables automáticos PGC
-- [ ] Time tracker desktop (Tauri)
-- [ ] API pública
-- [ ] App nativa móvil
-- [ ] Negociador IA con cliente final
-- [ ] Análisis de contratos con IA
-- [ ] Compliance ampliado: registro horario, hojas reclamaciones
-- [ ] Gastos por email reenviado (`gastos@gainora.app`)
-- [ ] Voz a gasto/factura
-- [ ] Auditoría continua
-- [ ] Salud del negocio dashboard
-- [ ] Análisis ABC clientes
-- [ ] Predicción de impagos
+- ✅ **A0.5** — Página `/pricing` pública con 4 planes (Free / Essential 9,90€ / Pro 19,90€ ⭐ / Max 49,90€), tachados psicológicos permanentes, toggle mensual/anual −20%, etiqueta "MÁS POPULAR", tabla feature gating, FAQ y CTA. Diego: P0 cerrada.
+
+---
+
+## ✅ COMPLETADO — Bonus 2026-05-22
+
+- ✅ **A0.7 UI** — Modelos 390 y 349 con interfaz (`Model390Section.tsx`, `Model349Section.tsx` en `ReportsPage`). Backend ya estaba en PR #33.
+- ✅ **G0.1** — Cerrar enum `InvoiceStatus` (eliminado `| string`). TS ahora valida estrictamente.
+- ✅ **V0.1 expandido** — `deleteClient` bloquea con mensaje claro si hay facturas (valor fiscal) o proyectos asociados. Microcopy del confirm reescrito.
+- ✅ **Refactor** — `mergeTenantSettings` extraído como función pura con 12 tests.
+
+---
+
+## 🟢 PRÓXIMA SESIÓN (post 2026-05-22)
+
+### Bloqueos legales / comerciales urgentes
+
+- 🟣 **M0.1** — Verifactu REAL con envío SOAP a AEAT (RD 1007/2023). Bloqueo legal post-julio 2025. P0.
+- 🔵 **A1.8** — Asistente IA conversacional (Gemini Flash free). Vende demos. P1.
+- 🔵 **A1.7** — Modo asesor B2B2C. Multiplica TAM x10. P1.
+- 🟣 **M0.2** — Snap-Gasto (captura gastos por foto con IA). Diferenciador comercial fuerte. P1.
+
+### Polish y robustez pendientes
+
+- 🟢 **V0.1 expandido restante** — confirmaciones también para delete gasto fijo/variable, anular contrato. Hoy 2026-05-22 quedaron polish del confirm — los confirmDialog ya existen pero microcopy genérico.
+- 🟢 **V1.2** — Migrations reversibles (DOWN en todas).
+- 🟢 **V1.3** — Audit log expandido con userId+diff.
+- 🟢 **V1.4** — Encriptación at-rest NIF/IBAN con pgcrypto.
+- 🩶 **G1.5** — Catalogar `Error 500` visibles al usuario y reemplazar.
+- 🩶 **G1.1** — Texto del botón "Crear factura" → "Nueva factura" + revisar microcopy CTAs primarios.
+
+### Pre-producción
+
+- 🔵 **Stripe integration** para suscripciones reales (post-pricing publicado).
+- 🔵 **Capturar email en `/pricing` CTAs** (waiting list) hasta que Stripe esté.
+- 🟢 IRPF hardcoded a 15% en `demoSeed.ts:540` → leer del `tenant.settings.irpfRate` (Elena).
 
 ---
 
 ## 🏷️ Etiquetas
 
-- `AUTO_SAFE` — apto para Routines nocturnas (cambio pequeño, bounded, con tests)
-- `INTERACTIVE_ONLY` — solo en sesión interactiva con Claude (arquitectura, decisiones)
-- `🔴 needs-input` — bloqueado esperando decisión del usuario
-- `🔥 urgent` — prioridad máxima inmediata
+- `AUTO_SAFE` — apto para Routines nocturnas.
+- `INTERACTIVE_ONLY` — solo en sesión interactiva.
+- `🔴 needs-input` — bloqueado esperando decisión del CEO.
+- `🔥 urgent` — prioridad máxima inmediata.
+
+---
+
+## Fuente única de verdad
+
+Este BACKLOG es un espejo operativo del roadmap maestro. Si una idea no está en `project_roadmap_master`, no se hace. Si hay conflicto, gana el roadmap maestro.
