@@ -5,6 +5,7 @@ import {
   createVarCost,
   updateVarCost,
   deleteVarCost,
+  exportVarCostsCsv,
 } from '../controllers/varCost.controller.js';
 import { requireAuth, requireCan } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
@@ -46,6 +47,7 @@ const updateVarCostSchema = z.object({
 // EMPLOYEE puede crear/editar varCosts (su rol incluye varcost:write:own).
 // VIEWER no puede. La verificación fina "el contrato pertenece al user"
 // se delega al controller en una iteración futura.
+router.get('/export.csv', exportVarCostsCsv);
 router.get('/', listVarCosts);
 router.post('/', requireCan('varcost:write:own'), validate(createVarCostSchema), createVarCost);
 router.patch('/:id', requireCan('varcost:write:own'), validate(updateVarCostSchema), updateVarCost);

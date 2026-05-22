@@ -17,6 +17,7 @@ import prisma from '../lib/prisma.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { round2 } from '../services/paymentMath.js';
 import { generateInvoicePdf } from '../services/invoicePdf.js';
+import { buildInvoicesCsv } from '../services/csvExport.js';
 import {
   computeInvoiceHash,
   buildQrPayload,
@@ -263,6 +264,41 @@ async function getHashContext(tenantId: string, clientId: string) {
     emitterTaxId: tenant?.taxId ?? null,
     receiverTaxId: client?.taxId ?? null,
   };
+}
+
+// ---------------------------------------------------------------------------
+// GET /api/v1/invoices/export.csv — CSV con dialecto Excel-ES
+// ---------------------------------------------------------------------------
+export async function exportInvoicesCsv(req: Request, res: Response) {
+  const tenantId = req.user!.tenantId;
+  const { status, seriesId, clientId } = req.query;
+  const where: Prisma.InvoiceWhereInput = { tenantId };
+  if (status) where.status = status as Prisma.InvoiceWhereInput['status'];
+  if (seriesId) where.seriesId = String(seriesId);
+  if (clientId) where.clientId = String(clientId);
+  const invoices = await prisma.invoice.findMany({
+    where,
+    orderBy: [{ issueDate: 'desc' }, { number: 'desc' }],
+    include: { client: { select: { name: true, taxId: true, taxRegime: true } } },
+  });
+  const csv = buildInvoicesCsv(
+    invoices.map((inv) => ({
+      number: inv.number != null ? String(inv.number) : `BORRADOR-${inv.id.slice(0, 8)}`,
+      issueDate: inv.issueDate,
+      clientName: inv.client?.name ?? '—',
+      clientTaxId: inv.client?.taxId ?? null,
+      subtotalNet: Number(inv.subtotalNet),
+      totalVat: Number(inv.totalVat),
+      totalIrpf: Number(inv.totalIrpf),
+      totalGross: Number(inv.totalGross),
+      status: inv.status,
+      taxRegime: inv.client?.taxRegime ?? 'NATIONAL',
+    })),
+  );
+  const today = new Date().toISOString().slice(0, 10);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="gainora-facturas-${today}.csv"`);
+  res.send(csv);
 }
 
 // ---------------------------------------------------------------------------

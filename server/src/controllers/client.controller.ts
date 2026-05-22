@@ -1,6 +1,30 @@
 import { Request, Response } from 'express';
 import prisma from '../lib/prisma.js';
 import { AppError } from '../middleware/errorHandler.js';
+import { buildClientsCsv } from '../services/csvExport.js';
+
+export async function exportClientsCsv(req: Request, res: Response) {
+  const tenantId = req.user!.tenantId;
+  const clients = await prisma.client.findMany({
+    where: { tenantId },
+    orderBy: { createdAt: 'desc' },
+  });
+  const csv = buildClientsCsv(
+    clients.map((c) => ({
+      name: c.name,
+      taxId: c.taxId,
+      email: c.email,
+      phone: c.phone,
+      taxRegime: c.taxRegime,
+      hasSurcharge: c.hasSurcharge,
+      createdAt: c.createdAt,
+    })),
+  );
+  const today = new Date().toISOString().slice(0, 10);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="gainora-clientes-${today}.csv"`);
+  res.send(csv);
+}
 
 export async function listClients(req: Request, res: Response) {
   const tenantId = req.user!.tenantId;
