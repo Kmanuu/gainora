@@ -23,6 +23,7 @@ import {
   checkInvitation,
   type AccessibleTenantSummary,
 } from '../services/asesorAccess.js';
+import { buildAsesorInvitationEmail, sendEmail } from '../services/transactionalEmail.js';
 
 // ---------------------------------------------------------------------------
 // POST /v1/asesor/invitations
@@ -46,23 +47,43 @@ export async function postInvitation(req: Request, res: Response) {
 
   const token = generateInviteToken();
   const expiresAt = inviteExpiresAt();
+  const normalizedEmail = invitedEmail.toLowerCase().trim();
   await prisma.asesorInvitation.create({
     data: {
       token,
       asesorUserId: user.userId,
-      invitedEmail: invitedEmail.toLowerCase().trim(),
+      invitedEmail: normalizedEmail,
       inviteMessage: inviteMessage ?? null,
       expiresAt,
     },
   });
 
   const acceptUrl = `${env.CLIENT_URL}/accept-asesor-invite?token=${token}`;
+
+  // Fire-and-forget: enviamos el email pero NO bloqueamos la respuesta.
+  // Si Resend falla o no hay clave, el asesor todavía puede copiar la URL.
+  const asesorRecord = await prisma.user.findUnique({
+    where: { id: user.userId },
+    select: { fullName: true, email: true },
+  });
+  if (asesorRecord) {
+    const built = buildAsesorInvitationEmail({
+      invitedEmail: normalizedEmail,
+      asesorName: asesorRecord.fullName,
+      asesorEmail: asesorRecord.email,
+      acceptUrl,
+      expiresAt,
+      inviteMessage: inviteMessage ?? null,
+    });
+    void sendEmail({ to: normalizedEmail, ...built });
+  }
+
   res.status(201).json({
     success: true,
     acceptUrl,
     expiresAt: expiresAt.toISOString(),
     message:
-      'Copia esta URL y pásasela a tu cliente. Caduca en 7 días. En la próxima iteración la enviaremos automáticamente por email.',
+      'Invitación creada. Le he enviado un email al cliente con el enlace de aceptación. Si Resend no está configurado en este servidor, copia la URL de arriba y pásasela tú.',
   });
 }
 
