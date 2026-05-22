@@ -34,6 +34,7 @@ const ReportsPage = lazy(() => import('@/pages/ReportsPage'));
 const HelpPage = lazy(() => import('@/pages/HelpPage'));
 const AdminPage = lazy(() => import('@/pages/AdminPage'));
 const ValidarNifPage = lazy(() => import('@/pages/ValidarNifPage'));
+const AsesorPage = lazy(() => import('@/pages/AsesorPage'));
 
 /** Skeleton fallback mientras se descarga el chunk de la página. */
 function PageFallback() {
@@ -268,6 +269,14 @@ export const router = createBrowserRouter([
         element: (
           <L>
             <ValidarNifPage />
+          </L>
+        ),
+      },
+      {
+        path: '/asesor',
+        element: (
+          <L>
+            <AsesorPage />
           </L>
         ),
       },

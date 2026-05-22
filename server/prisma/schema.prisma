@@ -459,6 +459,10 @@ enum Role {
   ADMIN
   EMPLOYEE
   VIEWER
+  /// Modo asesor B2B2C: gestiona N tenants desde una sola cuenta. El asesor
+  /// es OWNER de su propio tenant (donde guarda sus clientes y datos) pero
+  /// además tiene acceso vía AsesorTenantAccess a los tenants de sus clientes.
+  ASESOR
 }
 
 enum Status {
@@ -586,4 +590,64 @@ model IdempotencyKey {
   @@unique([tenantId, scope, key])
   @@index([expiresAt])
   @@map("idempotency_keys")
+}
+
+/// Modo asesor B2B2C — un usuario tipo ASESOR accede a múltiples tenants
+/// (sus clientes). Esta tabla materializa esa relación. Diego: "multiplica
+/// TAM x10 — sin esto Gainora compite sólo con autónomos individuales,
+/// no con asesorías que llevan 50+ clientes".
+///
+/// Permisos: el asesor NO es OWNER del tenant cliente — sólo accede a sus
+/// datos para gestión. El cliente puede revocar el acceso en cualquier
+/// momento. Las acciones del asesor quedan registradas en audit_logs
+/// con asesorUserId visible (sin merge con OWNER real).
+model AsesorTenantAccess {
+  id            String   @id @default(uuid()) @db.Uuid
+  /// Usuario con role=ASESOR que tiene acceso.
+  asesorUserId  String   @map("asesor_user_id") @db.Uuid
+  /// Tenant al que accede (el del cliente del asesor).
+  tenantId      String   @map("tenant_id") @db.Uuid
+  /// Quién aprobó el acceso (normalmente el OWNER del tenant cliente,
+  /// pero puede ser nulo si la asesoría creó el tenant inicialmente
+  /// — flujo "el asesor da de alta a su cliente").
+  grantedBy     String?  @map("granted_by") @db.Uuid
+  /// Permisos sobre ese tenant. Array de strings tipo 'invoice:*',
+  /// 'client:read', etc. Vacío = todos los permisos por defecto del
+  /// rol ADMIN (no OWNER — el OWNER es el cliente).
+  permissions   String[] @default([])
+  /// Mensaje del asesor al invitar (visible al cliente al aceptar).
+  inviteMessage String?  @map("invite_message")
+  /// Cuándo se aceptó. Null = invitación pendiente.
+  acceptedAt    DateTime? @map("accepted_at")
+  /// Cuándo se revocó. Null = activo.
+  revokedAt     DateTime? @map("revoked_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@unique([asesorUserId, tenantId])
+  @@index([asesorUserId, acceptedAt])
+  @@index([tenantId, acceptedAt])
+  @@map("asesor_tenant_access")
+}
+
+/// Token único para invitar a un cliente como asesor. El asesor genera el
+/// token (envía email al cliente) y el cliente lo acepta en
+/// /accept-asesor-invite?token=X. Tras aceptar se crea la fila en
+/// AsesorTenantAccess con acceptedAt y se borra el token.
+model AsesorInvitation {
+  id            String   @id @default(uuid()) @db.Uuid
+  /// Token aleatorio de 32+ chars que va en la URL del email.
+  token         String   @unique
+  /// Quién invita (siempre rol ASESOR).
+  asesorUserId  String   @map("asesor_user_id") @db.Uuid
+  /// Email del cliente invitado. Útil para verificar identidad al aceptar.
+  invitedEmail  String   @map("invited_email")
+  inviteMessage String?  @map("invite_message")
+  expiresAt     DateTime @map("expires_at")
+  acceptedAt    DateTime? @map("accepted_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@index([asesorUserId])
+  @@index([expiresAt])
+  @@map("asesor_invitations")
 }

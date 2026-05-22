@@ -12,6 +12,10 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(16),
   JWT_EXPIRES_IN: z.string().default('15m'),
   REFRESH_TOKEN_EXPIRES_IN: z.string().default('7d'),
+  /** Resend API key para emails transaccionales (waitlist, invitaciones
+   *  de asesor). Opcional: sin clave, los emails se omiten en silencio. */
+  RESEND_API_KEY: z.string().optional(),
+  RESEND_FROM: z.string().default('Gainora <onboarding@resend.dev>'),
 });
 
 const parsed = envSchema.safeParse(process.env);
