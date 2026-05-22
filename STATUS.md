@@ -2,7 +2,7 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-22 13:00 — **289 tests verde · Sesión 6 + Sesión 7 cerradas · +A0.7 UI + G0.1 + V0.1 expandido**
+**Última actualización:** 2026-05-22 14:10 — **7 PRs abiertas (#36 #37 #38 #39 #40 #41 #42) · todas MERGEABLE · tests verde en cada rama**
 
 ---
 
