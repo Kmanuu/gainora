@@ -207,8 +207,9 @@ export default function FixedCostsPage() {
   async function handleDelete(id: string) {
     const ok = await confirm({
       title: 'Eliminar coste fijo',
-      message: 'Este coste fijo se eliminará permanentemente del cálculo de rentabilidad.',
-      confirmText: 'Eliminar',
+      message:
+        'Este coste fijo desaparece del cálculo de rentabilidad y deja de descontarse como gasto deducible en el modelo 303 del trimestre. Si ya cerraste algún 303 con él, mantén el registro y simplemente desactívalo en lugar de borrarlo.',
+      confirmText: 'Eliminar coste',
       variant: 'danger',
     });
     if (!ok) return;
