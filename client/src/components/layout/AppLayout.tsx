@@ -11,6 +11,7 @@ import BottomNav from './BottomNav';
 import FloatingHelpButton from './FloatingHelpButton';
 import OnboardingWizard from '@/components/OnboardingWizard';
 import CommandPalette from '@/components/ui/CommandPalette';
+import AssistantPanel from '@/components/ai/AssistantPanel';
 
 interface AppLayoutProps {
   children?: ReactNode;
@@ -46,6 +47,9 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
       {/* Botón flotante de ayuda contextual */}
       <FloatingHelpButton />
+
+      {/* Asistente IA conversacional (A1.8) — botón flotante a su izquierda */}
+      <AssistantPanel />
     </div>
   );
 }
