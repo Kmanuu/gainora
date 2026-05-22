@@ -95,6 +95,15 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
 - 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
 
+## Última Routine: 2026-05-22 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Validación inline por campo en formulario de cliente (FASE 0)
+- ✅ Audit inicial: confirmaciones destructivas ya implementadas con `useConfirm()` en todas las páginas — marcadas como completadas en BACKLOG.md
+- ✅ Audit inicial: deuda técnica del setup ya completada (PRs #4-#13) — marcada en BACKLOG.md
+- ✅ **ClientsPage.tsx**: sustituye `formError` único por `fieldErrors` por campo — nombre obligatorio bajo el campo, email con regex, NIF/CIF formato español (NIF/NIE/CIF) para régimen NACIONAL
+- 🧪 **261 tests verde** (235 server + 26 client) — build limpio
+- 🔗 PR: **[#TBD](https://github.com/Kmanuu/gainora-app)** (rama `claude/auto-2026-05-22-1`)
+
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
 - 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client
