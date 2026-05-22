@@ -14,6 +14,7 @@ import { Request, Response } from 'express';
 import { z } from 'zod';
 import prisma from '../lib/prisma.js';
 import { AppError } from '../middleware/errorHandler.js';
+import { buildWaitlistWelcomeEmail, sendEmail } from '../services/transactionalEmail.js';
 
 const ALLOWED_PLANS = ['essential', 'pro', 'max'] as const;
 const ALLOWED_CYCLES = ['monthly', 'annual'] as const;
@@ -46,9 +47,15 @@ export async function postSubscribe(req: Request, res: Response) {
         notes: notes ?? null,
       },
     });
+
+    // Fire-and-forget: el email de bienvenida no bloquea la respuesta al
+    // usuario. Si falla, queda en logs pero el flujo principal va adelante.
+    const built = buildWaitlistWelcomeEmail({ email: normalizedEmail, plan, cycle });
+    void sendEmail({ to: normalizedEmail, ...built });
+
     res.status(201).json({
       success: true,
-      message: `Te avisaremos en cuanto el plan ${planLabel(plan)} esté disponible.`,
+      message: `Te avisaremos en cuanto el plan ${planLabel(plan)} esté disponible. Te he mandado un correo de confirmación.`,
     });
   } catch (e: unknown) {
     // Prisma P2002 = unique constraint (email+plan ya existe). Lo tratamos
