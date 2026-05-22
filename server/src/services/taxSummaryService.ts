@@ -1345,3 +1345,146 @@ export function buildModel349(input: BuildModel349Input): Model349 {
     totalOperations: operations.length,
   };
 }
+
+// ============================================================================
+// Modelo 100 — Declaración del IRPF anual (renta) — INDICATIVO
+// ============================================================================
+// Elena: "esto sería un GOLPE EN LA MESA. Borrador de renta hecho desde
+// Gainora". M1.1 del roadmap maestro.
+//
+// IMPORTANTE: este cálculo es SIMPLIFICADO e INDICATIVO. La renta real
+// considera mínimos personales y familiares, deducciones autonómicas,
+// rentas de otros orígenes (alquileres, capital), planes de pensiones,
+// donaciones, etc. — nada de eso entra en esta primera capa.
+//
+// Esta capa sólo cubre el rendimiento de actividades económicas en
+// estimación directa simplificada, con tramos estatales 2024 (LIRPF
+// Art. 63 + 67), y resta los pagos fraccionados ya hechos (modelo 130
+// trimestrales) y las retenciones aplicadas por clientes (IRPF en
+// facturas).
+//
+// La salida lleva el flag `isIndicative: true` y un mensaje que el
+// frontend debe mostrar destacado. NO sustituye el borrador real de
+// Hacienda — sirve para que el autónomo vea "más o menos cuánto sale".
+
+/**
+ * Tramos estatales del IRPF 2024 (Art. 63 LIRPF + parte autonómica
+ * media 50/50). Total agregado para simplificar — la AEAT usa
+ * estatales + autonómicas separadas pero la suma agregada da una
+ * aproximación razonable.
+ */
+const IRPF_BRACKETS_2024: ReadonlyArray<{ from: number; to: number | null; rate: number }> = [
+  { from: 0, to: 12450, rate: 19 },
+  { from: 12450, to: 20200, rate: 24 },
+  { from: 20200, to: 35200, rate: 30 },
+  { from: 35200, to: 60000, rate: 37 },
+  { from: 60000, to: 300000, rate: 45 },
+  { from: 300000, to: null, rate: 47 },
+] as const;
+
+export interface Model100Input {
+  year: number;
+  /** Ingresos anuales del autónomo (ya descontadas devoluciones).
+   *  Base imponible de actividades económicas. */
+  netIncome: number;
+  /** Gastos deducibles del ejercicio (sin IVA — sólo netos). */
+  deductibleExpenses: number;
+  /** Suma de IRPF retenido en facturas emitidas a profesionales (las
+   *  que tuvieron retención 7% / 15%). */
+  irpfWithheld: number;
+  /** Suma de los 4 pagos fraccionados del modelo 130 ya presentados. */
+  previousQuarterlyPayments: number;
+}
+
+export interface Model100Bracket {
+  from: number;
+  to: number | null;
+  rate: number;
+  amountInBracket: number;
+  taxFromBracket: number;
+}
+
+export interface Model100 {
+  year: number;
+  /** Rendimiento neto = ingresos − gastos. Base sobre la que se calcula. */
+  netProfit: number;
+  /** Cuota íntegra = suma de los tramos progresivos aplicados. */
+  totalTax: number;
+  /** Retenciones ya soportadas + pagos fraccionados ya hechos. */
+  totalPrepaid: number;
+  /** Resultado = totalTax − totalPrepaid. Positivo = a pagar,
+   *  negativo = a devolver. */
+  result: number;
+  status: 'TO_PAY' | 'TO_REFUND';
+  /** Desglose por tramo aplicado. */
+  brackets: Model100Bracket[];
+  /** Bandera obligatoria — el frontend debe mostrar que es estimación
+   *  y NO sustituye al borrador real de la AEAT. */
+  isIndicative: true;
+  indicativeNote: string;
+}
+
+export function buildModel100(input: Model100Input): Model100 {
+  const netProfit = round2(input.netIncome - input.deductibleExpenses);
+
+  // Si el rendimiento neto es ≤ 0, la cuota es 0. Sólo cuentan las
+  // retenciones y pagos fraccionados (todo se devuelve).
+  if (netProfit <= 0) {
+    const totalPrepaid = round2(input.irpfWithheld + input.previousQuarterlyPayments);
+    return {
+      year: input.year,
+      netProfit,
+      totalTax: 0,
+      totalPrepaid,
+      result: round2(0 - totalPrepaid),
+      status: totalPrepaid > 0 ? 'TO_REFUND' : 'TO_PAY',
+      brackets: [],
+      isIndicative: true,
+      indicativeNote:
+        'Cálculo simplificado. NO sustituye el borrador real de la AEAT. Las retenciones soportadas + pagos fraccionados son todo devolución.',
+    };
+  }
+
+  // Aplicar tramos progresivos.
+  const brackets: Model100Bracket[] = [];
+  let totalTax = 0;
+  let remaining = netProfit;
+  let cumulative = 0;
+  for (const bracket of IRPF_BRACKETS_2024) {
+    if (remaining <= 0) break;
+    const bracketCap = bracket.to === null ? Infinity : bracket.to;
+    const bracketRoom = bracketCap - bracket.from;
+    const amountInBracket = Math.min(remaining, bracketRoom);
+    if (amountInBracket <= 0) {
+      cumulative = bracketCap;
+      continue;
+    }
+    const taxFromBracket = round2((amountInBracket * bracket.rate) / 100);
+    brackets.push({
+      from: bracket.from,
+      to: bracket.to,
+      rate: bracket.rate,
+      amountInBracket: round2(amountInBracket),
+      taxFromBracket,
+    });
+    totalTax = round2(totalTax + taxFromBracket);
+    remaining -= amountInBracket;
+    cumulative = bracketCap;
+  }
+
+  const totalPrepaid = round2(input.irpfWithheld + input.previousQuarterlyPayments);
+  const result = round2(totalTax - totalPrepaid);
+
+  return {
+    year: input.year,
+    netProfit,
+    totalTax,
+    totalPrepaid,
+    result,
+    status: result >= 0 ? 'TO_PAY' : 'TO_REFUND',
+    brackets,
+    isIndicative: true,
+    indicativeNote:
+      'Cálculo simplificado del IRPF anual. Aplica tramos estatales 2024 sobre el rendimiento neto (ingresos − gastos), resta retenciones soportadas + pagos fraccionados ya hechos. NO incluye mínimo personal/familiar, deducciones autonómicas, rentas de otros orígenes ni circunstancias personales. NO sustituye el borrador real de la AEAT — usa Renta Web cuando se abra la campaña.',
+  };
+}
