@@ -23,6 +23,7 @@ import type { Client } from '@/types';
 import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
+import CsvExportButton from '@/components/export/CsvExportButton';
 import Input from '@/components/ui/Input';
 import Textarea from '@/components/ui/Textarea';
 import EmptyState from '@/components/ui/EmptyState';
@@ -248,15 +249,21 @@ export default function ClientsPage() {
             {clients.length} cliente{clients.length !== 1 ? 's' : ''} en cartera
           </p>
         </div>
-        {canWrite && (
-          <Button
-            variant="primary"
-            icon={<Plus className="w-4 h-4" strokeWidth={2.4} />}
-            onClick={openCreate}
-          >
-            Nuevo cliente
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          <CsvExportButton
+            endpoint="/v1/clients/export.csv"
+            defaultFilename="gainora-clientes.csv"
+          />
+          {canWrite && (
+            <Button
+              variant="primary"
+              icon={<Plus className="w-4 h-4" strokeWidth={2.4} />}
+              onClick={openCreate}
+            >
+              Nuevo cliente
+            </Button>
+          )}
+        </div>
       </header>
 
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-6 animate-fade-up stagger-1">

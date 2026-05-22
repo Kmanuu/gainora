@@ -42,6 +42,7 @@ const LAST_CLIENT_KEY = 'gainora.last-used-client-id';
 const DRAFT_KEY_NEW_INVOICE = 'gainora.draft.new-invoice';
 const DEFAULT_DUE_DAYS = 30;
 import { useCan } from '@/hooks/useCan';
+import CsvExportButton from '@/components/export/CsvExportButton';
 
 // ---------------------------------------------------------------------------
 // Constantes
@@ -241,16 +242,22 @@ export default function InvoicesPage() {
             Documentos legales con número correlativo. Configura tus datos en Ajustes → Facturación.
           </p>
         </div>
-        {canWrite && (
-          <Button
-            variant="primary"
-            icon={<Plus className="w-4 h-4" strokeWidth={2.4} />}
-            onClick={() => setModalOpen(true)}
-            disabled={clients.length === 0}
-          >
-            Nueva factura
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          <CsvExportButton
+            endpoint="/v1/invoices/export.csv"
+            defaultFilename="gainora-facturas.csv"
+          />
+          {canWrite && (
+            <Button
+              variant="primary"
+              icon={<Plus className="w-4 h-4" strokeWidth={2.4} />}
+              onClick={() => setModalOpen(true)}
+              disabled={clients.length === 0}
+            >
+              Nueva factura
+            </Button>
+          )}
+        </div>
       </header>
 
       <div className="mb-6 animate-fade-up stagger-1">
