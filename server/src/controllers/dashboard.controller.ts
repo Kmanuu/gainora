@@ -26,6 +26,7 @@ import {
   buildTaxBreakdown,
   buildAnnualSummary390,
   buildModel349,
+  buildModel347,
   computeIncome,
   type TaxSummaryData,
   type TaxCriterion,
@@ -37,6 +38,7 @@ import {
   type FixedCostBreakdownInput,
   type VariableCostBreakdownInput,
   type InvoiceForModel349,
+  type InvoiceForModel347,
 } from '../services/taxSummaryService.js';
 
 // ---------------------------------------------------------------------------
@@ -1066,6 +1068,47 @@ export async function getModel349(req: Request, res: Response, next: NextFunctio
       })),
     }));
     const data = buildModel349({ year, quarter, criterion, invoices });
+    res.json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// ===========================================================================
+// GET /api/v1/dashboard/tax-summary/347?year=YYYY  (Modelo 347 anual)
+// ===========================================================================
+// Elena P0: operaciones con terceros >3.005,06€ por año. Sin esto, multas
+// en la presentación de febrero (Art. 32.2 RGAT).
+export async function getModel347(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const tenantId = req.user!.tenantId;
+    const yearStr = String(req.query.year ?? new Date().getFullYear());
+    const year = parseInt(yearStr, 10);
+    if (!Number.isFinite(year)) {
+      res.status(400).json({ error: { message: 'Año inválido' } });
+      return;
+    }
+    const invoicesRaw = await prisma.invoice.findMany({
+      where: { tenantId, status: { not: 'VOIDED' } },
+      include: {
+        client: { select: { name: true, taxRegime: true, taxId: true, hasSurcharge: true } },
+        rectifies: { select: { issueDate: true } },
+      },
+    });
+    const invoices: InvoiceForModel347[] = invoicesRaw.map((inv) => ({
+      status: inv.status,
+      issueDate: inv.issueDate,
+      appliedAt:
+        inv.rectificationReason === 'MATERIAL_ERROR' && inv.rectifies
+          ? inv.rectifies.issueDate
+          : undefined,
+      totalGross: Number(inv.totalGross),
+      taxRegime: (inv.client?.taxRegime ?? 'NATIONAL') as TaxRegime,
+      clientTaxId: inv.client?.taxId ?? null,
+      clientName: inv.client?.name ?? '—',
+      clientHasSurcharge: inv.client?.hasSurcharge ?? false,
+    }));
+    const data = buildModel347({ year, invoices });
     res.json({ success: true, data });
   } catch (error) {
     next(error);
