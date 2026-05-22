@@ -13,10 +13,12 @@
 // ============================================================================
 
 import { Request, Response } from 'express';
+import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import prisma from '../lib/prisma.js';
 import { env } from '../config/env.js';
 import { AppError } from '../middleware/errorHandler.js';
+import type { JwtPayload } from '../middleware/auth.js';
 import {
   generateInviteToken,
   inviteExpiresAt,
@@ -217,6 +219,101 @@ export async function deleteAccess(req: Request, res: Response) {
     data: { revokedAt: new Date() },
   });
   res.json({ success: true, message: 'Acceso revocado.' });
+}
+
+// ---------------------------------------------------------------------------
+// POST /v1/asesor/switch-tenant
+// ---------------------------------------------------------------------------
+// El ASESOR cambia el tenant activo (ve los datos del cliente en lugar de
+// los suyos). Genera un NUEVO JWT con tenantId del cliente + flag
+// actingAsAsesor + originalTenantId del asesor. El frontend lo guarda y
+// pasa a usarlo en lugar del JWT propio del asesor.
+//
+// Body: { tenantId } o { tenantId: null } para volver al propio del asesor.
+
+const switchSchema = z.object({
+  tenantId: z.string().uuid().nullable(),
+});
+
+export async function postSwitchTenant(req: Request, res: Response) {
+  const user = req.user!;
+  if (user.role !== 'ASESOR') {
+    throw new AppError(403, 'Sólo usuarios con rol ASESOR pueden cambiar de tenant.');
+  }
+  const parsed = switchSchema.safeParse(req.body);
+  if (!parsed.success) {
+    throw new AppError(400, 'tenantId inválido.');
+  }
+  const { tenantId } = parsed.data;
+
+  // Si tenantId es null → volver al tenant propio del asesor.
+  if (tenantId === null) {
+    const originalTenantId = user.originalTenantId ?? user.tenantId;
+    const newPayload: JwtPayload = {
+      userId: user.userId,
+      tenantId: originalTenantId,
+      role: 'ASESOR',
+    };
+    const token = signAccessToken(newPayload);
+    res.json({
+      success: true,
+      accessToken: token,
+      tenantId: originalTenantId,
+      actingAsAsesor: false,
+      message: 'Volviste a tu cuenta de asesor.',
+    });
+    return;
+  }
+
+  // Verificar que el asesor TIENE acceso a ese tenant.
+  const access = await prisma.asesorTenantAccess.findFirst({
+    where: {
+      asesorUserId: user.userId,
+      tenantId,
+      acceptedAt: { not: null },
+      revokedAt: null,
+    },
+  });
+  if (!access) {
+    throw new AppError(
+      403,
+      'No tienes acceso a ese tenant. Pide al cliente que acepte tu invitación.',
+    );
+  }
+  const tenant = await prisma.tenant.findUnique({
+    where: { id: tenantId },
+    select: { id: true, name: true, slug: true },
+  });
+  if (!tenant) throw new AppError(404, 'Tenant no encontrado.');
+
+  // Reemitir JWT con tenantId del cliente. Conservamos role='ASESOR' y
+  // marcamos actingAsAsesor + originalTenantId del asesor para auditoría
+  // y para poder volver atrás sin re-login.
+  const originalTenantId = user.originalTenantId ?? user.tenantId;
+  const newPayload: JwtPayload = {
+    userId: user.userId,
+    tenantId: tenant.id,
+    role: 'ASESOR',
+    actingAsAsesor: true,
+    originalTenantId,
+  };
+  const token = signAccessToken(newPayload);
+
+  res.json({
+    success: true,
+    accessToken: token,
+    tenantId: tenant.id,
+    tenantName: tenant.name,
+    tenantSlug: tenant.slug,
+    actingAsAsesor: true,
+    message: `Estás viendo la cuenta de ${tenant.name}. Puedes volver a la tuya cuando quieras.`,
+  });
+}
+
+function signAccessToken(payload: JwtPayload): string {
+  return jwt.sign(payload, env.JWT_SECRET, {
+    expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'],
+  });
 }
 
 // ---------------------------------------------------------------------------

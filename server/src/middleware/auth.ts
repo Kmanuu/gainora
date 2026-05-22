@@ -8,6 +8,14 @@ export interface JwtPayload {
   userId: string;
   tenantId: string;
   role: string;
+  /** Para el modo asesor B2B2C: cuando un ASESOR usa el switcher para
+   *  operar como su cliente, el JWT lleva tenantId del cliente PERO
+   *  conservamos actingAsAsesor=true para auditar correctamente las
+   *  acciones (el audit log debe distinguir asesor vs OWNER real). */
+  actingAsAsesor?: boolean;
+  /** TenantId original del asesor (su propia cuenta) cuando opera bajo
+   *  switch. Permite volver al contexto propio sin re-login. */
+  originalTenantId?: string;
 }
 
 declare global {
