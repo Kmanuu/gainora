@@ -13,6 +13,7 @@ import {
   Download,
   Search,
   X,
+  Camera,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { api } from '@/lib/api';
@@ -32,6 +33,7 @@ import { useToast } from '@/components/ui/Toast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { useAuth } from '@/context/AuthContext';
 import ContractIssueFields from '@/components/contracts/ContractIssueFields';
+import SnapExpenseDialog from '@/components/ai/SnapExpenseDialog';
 
 // ---------------------------------------------------------------------------
 // Tipos del form
@@ -86,6 +88,7 @@ export default function VarCostsPage() {
   const [formError, setFormError] = useState('');
   const [searchQ, setSearchQ] = useState('');
   const [filterProj, setFilterProj] = useState('');
+  const [snapOpen, setSnapOpen] = useState(false);
 
   const load = useCallback((silent = false) => {
     if (!silent) setLoading(true);
@@ -295,6 +298,13 @@ export default function VarCostsPage() {
             </Button>
           )}
           <Button
+            variant="secondary"
+            icon={<Camera className="w-4 h-4" strokeWidth={2.2} />}
+            onClick={() => setSnapOpen(true)}
+          >
+            <span className="hidden sm:inline">Snap foto</span>
+          </Button>
+          <Button
             variant="primary"
             icon={<Plus className="w-4 h-4" strokeWidth={2.5} />}
             onClick={openCreate}
@@ -303,6 +313,12 @@ export default function VarCostsPage() {
           </Button>
         </div>
       </header>
+
+      <SnapExpenseDialog
+        open={snapOpen}
+        onClose={() => setSnapOpen(false)}
+        onCreated={() => load(true)}
+      />
 
       {/* Resumen */}
       <div
