@@ -2,15 +2,24 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-22 17:30 — **26 PRs hoy (#36-#59, #48 y #52 mergeadas) · TRES sesiones consecutivas · ~400+ tests verde en local**
+**Última actualización:** 2026-05-22 17:50 — **32 PRs hoy (#36-#65, #48 y #52 mergeadas) · CUATRO sesiones consecutivas · ~440+ tests verde en local**
 
-**Tercera sesión** (~16:00 → 17:30) implementó la **Opción C del ROADMAP_NEXT — Modo asesor B2B2C completo**:
+**Cuarta sesión** (~17:30 → 17:50) — tras pasar al modo "tú con tus cosas mientras Manuel decide" cerró 6 PRs adicionales:
+
+- **PR #60** — UI Modelo 347 (`Model347Section` en ReportsPage).
+- **PR #61** — ROADMAP_NEXT marca Opción C como YA HECHA.
+- **PR #62** — **WAITING_FOR_MANUEL.md**: las 3 cosas que requieren intervención del usuario (Stripe, Verifactu SOAP, Rediseño landing) con pasos exactos, tiempos y comandos.
+- **PR #63** — **Switcher de tenant activo** que cierra modo asesor B2B2C end-to-end (combo box header + banner púrpura + JWT re-emit + AuthContext.switchTenant).
+- **PR #64** — **Modelo 100** (renta IRPF anual INDICATIVO) con tramos 2024 + endpoint REST + 12 tests.
+- **PR #65** — **CSV export español completo end-to-end**: builders puros (Excel-ES, BOM UTF-8) + 18 tests + 3 endpoints REST + botones "Exportar CSV" en /facturas y /clientes.
+
+**Tercera sesión** (~16:00 → 17:30) implementó la Opción C del ROADMAP_NEXT — Modo asesor B2B2C primera capa:
 
 - **PR #57** — Schema + endpoints (4 rutas) + servicio puro asesorAccess + 16 tests (Diego TAM x10).
 - **PR #58** — UI /asesor con lista de clientes + modal invitar + URL copiable.
 - **PR #59** — Email automático de invitación vía Resend + builders puros + 13 tests + escape HTML defensivo.
 
-El flujo completo: el ASESOR invita por email → cliente recibe URL personalizada → cliente OWNER acepta con email match → AsesorTenantAccess marca acceso activo → asesor lista sus clientes desde /asesor. Sólo falta el switcher de tenant activo en el header (próxima iteración — requiere lifting state).
+Modo asesor: end-to-end completo con #63. Sólo Stripe + Verifactu + diseño quedan pendientes — todos requieren tu input (ver WAITING_FOR_MANUEL.md).
 
 ---
 
