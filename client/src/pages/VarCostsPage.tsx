@@ -205,8 +205,9 @@ export default function VarCostsPage() {
   async function handleDelete(id: string) {
     const ok = await confirm({
       title: 'Eliminar coste variable',
-      message: 'Este coste variable se eliminará permanentemente del cálculo de rentabilidad.',
-      confirmText: 'Eliminar',
+      message:
+        'Este gasto se quita del cálculo de rentabilidad y del IVA soportado del 303 del trimestre. Si ya presentaste el 303 con él incluido, no lo borres — la AEAT comparará lo declarado con tu histórico.',
+      confirmText: 'Eliminar gasto',
       variant: 'danger',
     });
     if (!ok) return;
