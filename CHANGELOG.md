@@ -6,9 +6,36 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Unreleased]
 
-### Sesión 2026-05-22 — sesión maratón con 7 PRs simultáneas
+### Sesión 2026-05-22 — DOS sesiones consecutivas (4h+) con 23 PRs
 
-Sesión 12:30 → 14:10 (100 minutos efectivos). Todas las PRs en ramas `claude/*`, tests verde local en cada commit.
+**Primera sesión 12:30 → 14:10** (PRs #36-#42, 7 PRs). Tests 261→289.
+
+**Segunda sesión 14:25 → ~17:15** (PRs #43-#56, 14 PRs).
+Tests 289 → ~380+ tras mergear todo.
+
+Todas las PRs en ramas `claude/*`, tests verde local en cada commit.
+
+#### Segunda sesión — añadidos
+
+- **PR #43** — Waitlist completa: schema + endpoint + WaitlistModal en
+  PricingPage + email automático de bienvenida vía Resend (copy por plan).
+- **PR #44** — PWA instalable: manifest, sw.js, icons SVG, meta tags iOS.
+- **PR #45** — 10 fixtures realistas para Snap-Gasto parser.
+- **PR #46** — Verifactu skeleton: schema + payload XML (12 tests).
+- **PR #47** — Audit log middleware (10 tests).
+- **PR #48** — Workflow email cierre v1 (MERGEADO a main).
+- **PR #49** — UI /actividad para que el OWNER vea el log.
+- **PR #50** — DESIGN_AUDIT.md + tweaks a la landing (navy + Newsreader serif).
+- **PR #51** — STRIPE_PLAN.md completo (sin código).
+- **PR #52** — Workflow email cierre v2 con 18 PRs (MERGEADO).
+- **PR #53** — Subir bloque "Sobre el equipo" tras Hero (DESIGN_AUDIT 4).
+- **PR #54** — ROADMAP_NEXT.md con 4 opciones grandes A/B/C/D.
+- **PR #55** — Modelo 347 anual >3.005,06€ + endpoint (16 tests).
+- **PR #56** — README con índice de docs vivos y técnicos.
+
+### Primera sesión — PRs originales
+
+#### PR #36 (esta rama) — Sesiones 6 y 7 + bonus
 
 #### PR #36 (esta rama) — Sesiones 6 y 7 + bonus
 
