@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { fmt, fmtDuration, fmtHours, fmtTimer, toNum, fmtCurrency } from './format';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { fmt, fmtDuration, fmtHours, fmtTimer, toNum, fmtCurrency, greeting } from './format';
 
 // ============================================================================
 // fmt — locale es-ES
@@ -140,5 +140,54 @@ describe('fmtCurrency', () => {
 
   it('0 → "0,00 €"', () => {
     expect(fmtCurrency(0)).toBe('0,00 €');
+  });
+});
+
+// ============================================================================
+// greeting — corte cultural (España, tras comida 14h, tras cena 21h)
+// ============================================================================
+describe('greeting', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function atHour(h: number) {
+    vi.setSystemTime(new Date(2026, 4, 22, h, 30, 0));
+  }
+
+  it('8h → Buenos días', () => {
+    vi.useFakeTimers();
+    atHour(8);
+    expect(greeting()).toBe('Buenos días');
+  });
+
+  it('13h (antes de comer) → Buenos días', () => {
+    vi.useFakeTimers();
+    atHour(13);
+    expect(greeting()).toBe('Buenos días');
+  });
+
+  it('14h (justo después de comer) → Buenas tardes', () => {
+    vi.useFakeTimers();
+    atHour(14);
+    expect(greeting()).toBe('Buenas tardes');
+  });
+
+  it('20h (entre tarde y cena) → Buenas tardes', () => {
+    vi.useFakeTimers();
+    atHour(20);
+    expect(greeting()).toBe('Buenas tardes');
+  });
+
+  it('21h (tras cena en España) → Buenas noches', () => {
+    vi.useFakeTimers();
+    atHour(21);
+    expect(greeting()).toBe('Buenas noches');
+  });
+
+  it('23h → Buenas noches', () => {
+    vi.useFakeTimers();
+    atHour(23);
+    expect(greeting()).toBe('Buenas noches');
   });
 });
