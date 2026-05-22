@@ -1,6 +1,30 @@
 import { Request, Response } from 'express';
 import prisma from '../lib/prisma.js';
 import { AppError } from '../middleware/errorHandler.js';
+import { buildVariableCostsCsv } from '../services/csvExport.js';
+
+export async function exportVarCostsCsv(req: Request, res: Response) {
+  const tenantId = req.user!.tenantId;
+  const varCosts = await prisma.variableCost.findMany({
+    where: { tenantId },
+    orderBy: { date: 'desc' },
+  });
+  const csv = buildVariableCostsCsv(
+    varCosts.map((vc) => ({
+      date: vc.date,
+      description: vc.name ?? '—',
+      amount: Number(vc.amount),
+      quantity: vc.quantity == null ? null : Number(vc.quantity),
+      vatRate: vc.vatRate == null ? null : Number(vc.vatRate),
+      priceIncludesVat: vc.priceIncludesVat ?? false,
+      isInvestment: vc.isInvestment,
+    })),
+  );
+  const today = new Date().toISOString().slice(0, 10);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="gainora-gastos-${today}.csv"`);
+  res.send(csv);
+}
 
 export async function listVarCosts(req: Request, res: Response) {
   const tenantId = req.user!.tenantId;

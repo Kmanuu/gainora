@@ -6,6 +6,7 @@ import {
   createClient,
   updateClient,
   deleteClient,
+  exportClientsCsv,
 } from '../controllers/client.controller.js';
 import { requireAuth, requireCan } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
@@ -34,6 +35,7 @@ const updateClientSchema = z.object({
   hasSurcharge: z.boolean().optional(),
 });
 
+router.get('/export.csv', exportClientsCsv);
 router.get('/', listClients);
 router.get('/:id', getClient);
 router.post('/', requireCan('client:write'), validate(createClientSchema), createClient);

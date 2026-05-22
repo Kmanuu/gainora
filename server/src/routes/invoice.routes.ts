@@ -13,6 +13,7 @@ import {
   listSeries,
   createSeries,
   updateSeries,
+  exportInvoicesCsv,
 } from '../controllers/invoice.controller.js';
 import { requireAuth, requireCan } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
@@ -115,6 +116,9 @@ router.patch(
 );
 
 // Invoices
+// IMPORTANTE: rutas estáticas ANTES de las dinámicas (/:id) para que
+// /export.csv no caiga en el handler con :id.
+router.get('/export.csv', exportInvoicesCsv);
 router.get('/', listInvoices);
 router.get('/:id', getInvoice);
 router.get('/:id/pdf', getInvoicePdf);
