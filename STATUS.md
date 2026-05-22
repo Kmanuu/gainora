@@ -2,7 +2,7 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-22 14:10 — **7 PRs abiertas (#36 #37 #38 #39 #40 #41 #42) · todas MERGEABLE · tests verde en cada rama**
+**Última actualización:** 2026-05-22 16:15 — **20 PRs abiertas (#36-#53, #48 y #52 mergeadas) · día COMPLETO con dos sesiones consecutivas · ~360+ tests verde en local**
 
 ---
 
@@ -192,12 +192,62 @@ editable. Sólo facturas RECIBIDAS por regla legal Verifactu.
 
 Tests: +12 nuevos en server (`snapExpense.test.ts`).
 
+### Segunda sesión 2026-05-22 14:25 → ~16:15 (+4h trabajadas)
+
+Tras el primer correo a las 15:10 con las 7 PRs base, el usuario pidió
+"otra sesión a tope hasta que vuelva en 4h" y un análisis del diseño
+con las 5 visiones. Resultado:
+
+- **PR #43** — Waitlist completa (schema + endpoint + WaitlistModal en
+  PricingPage + email automático de bienvenida vía Resend con copy
+  diferenciado por plan).
+- **PR #44** — PWA instalable: manifest.json + icon-192/512 SVG + sw.js
+  con caching cache-first para assets + network-first para HTML +
+  passthrough para /api. Meta tags iOS en index.html.
+- **PR #45** — 10 fixtures realistas para Snap-Gasto parser (hostelería
+  10%, gasolinera 21%, SaaS USA sin IVA, libros 4%, ticket borroso,
+  no-factura, JSON con/sin fences markdown, basura antes del JSON).
+- **PR #46** — Verifactu skeleton: schema VerifactuSubmission con
+  estado enum + payload XML completo del RD 1007/2023 (función pura
+  con 12 tests cubriendo estructura, escape XML, encadenamiento SHA-256,
+  redondeo 2 decimales, 7 TipoFactura). Sin envío SOAP (próxima).
+- **PR #47** — Audit log expandido: middleware Express que loggea
+  POST/PATCH/PUT/DELETE async con userId+tenantId+method+path
+  normalizado+statusCode+durationMs+ip anonimizada (RGPD /24). Tabla
+  AuditLog separada de InvoiceAuditLog. 10 tests unit de helpers puros.
+- **PR #48** — Workflow + script para email humano de cierre.
+  **MERGEADO** a main para poder disparar gh workflow run.
+- **PR #49** — UI del audit log: endpoint GET /v1/audit-log con
+  paginación cursor + filtros, página /actividad con timeline humano
+  ("Juan creó factura — hace 5 min").
+- **PR #50** — DESIGN_AUDIT.md con análisis de las 5 visiones (la app
+  interior está bien, el problema es la coherencia con la landing
+  oscura) + cambios aplicados: fondo navy en vez de cinematográfico,
+  Newsreader serif para H1, glow azul coherente con el primary.
+- **PR #51** — STRIPE_PLAN.md completo: productos, flujo Checkout,
+  4 webhooks, signing obligatorio, Customer Portal, schema, feature
+  gating, trial 14 días sin tarjeta. Sin código (requiere cuenta).
+- **PR #52** — Workflow final con email de las 18 PRs.
+  **MERGEADO** a main, email disparado.
+- **PR #53** — Subir bloque "Sobre el equipo" tras Hero en landing
+  (DESIGN_AUDIT propuesta 4 aplicada).
+
 ### Orden recomendado de merge
 
 1. **#36** primero — añade infraestructura (DemoActiveBanner, PricingPage, modelos 390/349 UI).
 2. **#37** después de #36 — el AppLayout va a tener un conflicto trivial con #36 (ambos añaden líneas). Resolverlo manualmente: ambos componentes se quedan.
 3. **#38** independiente — sólo toca FixedCostsPage y VarCostsPage.
 4. **#39** después de #37 (o resolver `env.ts` con #37 si #39 va primero) — ambos comparten la entrada `GEMINI_API_KEY` en env.ts, idéntica textualmente.
+5. **#40, #41, #42** independientes.
+6. **#43** tras #36 (depende de PricingPage).
+7. **#44** independiente.
+8. **#45** tras #39 (depende de snapExpense).
+9. **#46** independiente.
+10. **#47** independiente.
+11. **#49** tras #47 (depende del audit log middleware).
+12. **#50** independiente.
+13. **#51** independiente (sólo doc).
+14. **#53** tras #50 (depende de design audit base).
 
 ### Las 5 visiones — diagnóstico final 13:45
 
