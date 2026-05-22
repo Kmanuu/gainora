@@ -18,10 +18,15 @@ interface AuthContextValue {
   tenant: AuthTenant | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  /** Si el ASESOR está operando bajo el tenant de un cliente vía switcher. */
+  actingAsAsesor: boolean;
   login: (params: LoginParams) => Promise<void>;
   register: (params: RegisterParams) => Promise<void>;
   logout: () => void;
   updateUser: (partial: Partial<AuthUser>) => void;
+  /** Modo asesor B2B2C: cambia tenant activo. Pasa null para volver al
+   *  tenant propio del asesor. */
+  switchTenant: (tenantId: string | null) => Promise<void>;
 }
 
 interface LoginParams {
@@ -80,9 +85,16 @@ function loadSession(): { user: AuthUser; tenant: AuthTenant } | null {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+const STORAGE_KEY_ACTING = 'hp_acting_as_asesor';
+
+function loadActingFlag(): boolean {
+  return localStorage.getItem(STORAGE_KEY_ACTING) === 'true';
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(() => loadSession()?.user ?? null);
   const [tenant, setTenant] = useState<AuthTenant | null>(() => loadSession()?.tenant ?? null);
+  const [actingAsAsesor, setActingAsAsesor] = useState<boolean>(() => loadActingFlag());
   const [isLoading] = useState(false);
 
   const login = useCallback(async (params: LoginParams) => {
@@ -114,6 +126,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const switchTenant = useCallback(
+    async (tenantId: string | null) => {
+      interface SwitchResponse {
+        accessToken: string;
+        tenantId: string;
+        tenantName?: string;
+        tenantSlug?: string;
+        actingAsAsesor: boolean;
+        message: string;
+      }
+      const res = await api.post<SwitchResponse>('/v1/asesor/switch-tenant', { tenantId });
+      // Sustituimos el accessToken por el nuevo (lleva el tenantId del cliente).
+      localStorage.setItem(STORAGE_KEYS.accessToken, res.accessToken);
+      // Actualizamos el tenant en estado y storage para que las llamadas
+      // posteriores reflejen el contexto correcto.
+      const newTenant: AuthTenant = {
+        id: res.tenantId,
+        name: res.tenantName ?? tenant?.name ?? '',
+        slug: res.tenantSlug ?? tenant?.slug ?? '',
+      };
+      setTenant(newTenant);
+      localStorage.setItem(STORAGE_KEYS.tenant, JSON.stringify(newTenant));
+      setActingAsAsesor(res.actingAsAsesor);
+      if (res.actingAsAsesor) {
+        localStorage.setItem(STORAGE_KEY_ACTING, 'true');
+      } else {
+        localStorage.removeItem(STORAGE_KEY_ACTING);
+      }
+    },
+    [tenant],
+  );
+
   return (
     <AuthContext.Provider
       value={{
@@ -121,10 +165,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         tenant,
         isAuthenticated: !!user,
         isLoading,
+        actingAsAsesor,
         login,
         register,
         logout,
         updateUser,
+        switchTenant,
       }}
     >
       {children}
