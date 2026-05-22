@@ -4,13 +4,17 @@ import { GainoraWordmark } from '@/components/brand/GainoraLogo';
 import './LandingPage.css';
 
 // ── Brand tokens ─────────────────────────────────────────────────────────────
+// Tras la auditoría de las 5 visiones (DESIGN_AUDIT.md, 2026-05-22):
+// suavizamos el fondo oscuro y reducimos el peso del indigo para que la
+// landing pública sea menos "tech-bro startup" y más "producto fiscal serio".
+// El indigo queda en accent (sólo para combos puntuales — botones, hover).
 const BRAND = {
-  bg: '#050816',
-  bgElevated: '#0A0F1F',
+  bg: '#0A0F1F', // Era #050816 — menos cinematográfico, más navy.
+  bgElevated: '#10162B',
   primary: '#0A84FF', // Apple blue, mismo del producto
   primaryHover: '#409CFF',
-  accent: '#5E5CE6', // Apple indigo
-  glow: '#00D4FF',
+  accent: '#5E5CE6', // Apple indigo — uso restringido, no en H1.
+  glow: '#0A84FF', // Era #00D4FF cyan — coherencia con el primary.
   success: '#30D158',
   warn: '#FF9F0A',
   text: '#F5F7FA',
@@ -20,7 +24,7 @@ const BRAND = {
   border: 'rgba(255,255,255,0.06)',
   borderStrong: 'rgba(255,255,255,0.10)',
   surface: 'rgba(255,255,255,0.02)',
-  surfaceRaised: 'rgba(10,15,31,0.92)',
+  surfaceRaised: 'rgba(16,22,43,0.92)',
 };
 
 // ── Hooks ────────────────────────────────────────────────────────────────────

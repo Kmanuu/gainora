@@ -1,5 +1,8 @@
 .landing-page {
-  background: #050816;
+  /* Tras DESIGN_AUDIT.md (2026-05-22) las 5 visiones acordaron suavizar el
+     fondo cinematográfico negro hacia un navy menos intimidante. La sensación
+     pasa de "Vercel keynote" a "Stripe pricing serio". */
+  background: #0A0F1F;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   color: #F5F7FA;
   min-height: 100vh;
@@ -7,8 +10,17 @@
   font-feature-settings: 'ss01' on, 'cv11' on;
 }
 
+/* Newsreader serif para H1 grandes — añade carácter "publicación financiera
+   seria" sin volver atrás al tech sans del producto. Sólo aplica a H1
+   directos dentro de la landing, no a títulos de sección. */
+.landing-page h1 {
+  font-family: 'Newsreader', 'Charter', 'Georgia', serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
 .landing-page::-webkit-scrollbar { width: 4px; }
-.landing-page::-webkit-scrollbar-track { background: #050816; }
+.landing-page::-webkit-scrollbar-track { background: #0A0F1F; }
 .landing-page::-webkit-scrollbar-thumb { background: rgba(10,132,255,.2); border-radius: 2px; }
 .landing-page::-webkit-scrollbar-thumb:hover { background: rgba(10,132,255,.4); }
 
