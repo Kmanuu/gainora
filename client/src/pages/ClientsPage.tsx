@@ -177,8 +177,10 @@ export default function ClientsPage() {
     }
     const ok = await confirm({
       title: 'Eliminar cliente',
-      message: `Se eliminará "${c.name}" definitivamente.`,
-      confirmText: 'Eliminar',
+      message:
+        `Se eliminará "${c.name}" de tu lista de clientes. ` +
+        'Si el cliente tiene facturas con valor fiscal, la operación se bloqueará automáticamente — la trazabilidad ante la AEAT prevalece sobre la limpieza visual.',
+      confirmText: 'Eliminar cliente',
       variant: 'danger',
     });
     if (!ok) return;

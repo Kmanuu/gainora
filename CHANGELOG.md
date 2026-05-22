@@ -6,6 +6,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Unreleased]
 
+### Sesión 2026-05-22 — Sesión 6 + Sesión 7 del roadmap maestro + bonus
+
+- **A0.5 (P0 Diego)** — `client/src/pages/PricingPage.tsx`: nueva página pública `/pricing` con 4 planes (Free, Essential 9,90€, Pro 19,90€ ⭐, Max 49,90€), tachados psicológicos permanentes estilo Holded, toggle mensual/anual con −20%, tabla feature gating completa, FAQ y CTA final. Ruta `/pricing` pública en el router. Link desde la landing.
+- **A0.4 polish (P0 Adriana)** — `client/src/components/DemoActiveBanner.tsx`: banner permanente sticky en AppLayout cuando hay datos demo cargados. CTAs "Ver en Ajustes" y "Borrar datos demo" con `useConfirm`. Reacciona al evento `gainora:demo-changed` emitido por SettingsPage y OnboardingWizard.
+- **A0.3 polish (P0 Adriana / Apple)** — `server/src/services/tenantSettings.ts`: función pura `mergeTenantSettings` extraída del controller con 12 tests propios. `OnboardingContext` ahora persiste `onboardingDoneAt` en `tenant.settings` (sobrevive a cambio de navegador) en lugar de sólo localStorage.
+- **A0.7 UI (P0 Elena)** — `Model390Section.tsx` y `Model349Section.tsx`: secciones nuevas en ReportsPage para el cierre anual de IVA (390) y operaciones intracomunitarias del trimestre (349). Backend ya estaba en PR #33.
+- **G0.1 (Apple)** — `taxSummaryService.ts`: eliminado `| string` del enum `InvoiceStatus`, ahora cerrado y verificado por TS.
+- **V0.1 expandido (Adriana / Elena)** — `client.controller.ts`: `deleteClient` bloquea explícitamente si hay facturas o proyectos asociados, con mensaje humano sobre por qué (trazabilidad fiscal). Microcopy del confirm en `ClientsPage` reescrito.
+
+Tests: 261 → **289 verde** (+28 — 12 server tenantSettings + 16 client pricing).
+
 ### Añadido
 
 - **2026-05-21** — `src/services/taxSummaryService.ts`: cálculo puro de los modelos 303 y 130 extraído del controller. Acepta datos ya cargados, no toca Prisma, 100% testeable.

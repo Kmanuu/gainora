@@ -85,7 +85,15 @@ export async function deleteClient(req: Request, res: Response) {
 
   const existing = await prisma.client.findUnique({
     where: { id: id as string, tenantId },
-    include: { _count: { select: { contracts: true } } },
+    include: {
+      _count: {
+        select: {
+          contracts: true,
+          invoices: true,
+          projects: true,
+        },
+      },
+    },
   });
 
   if (!existing) {
@@ -96,6 +104,30 @@ export async function deleteClient(req: Request, res: Response) {
     throw new AppError(
       409,
       'No se puede eliminar un cliente con contratos asociados. Cancela primero los contratos.',
+    );
+  }
+
+  // Las facturas conservan valor fiscal: no las queremos borrar en cascada.
+  // Si el cliente tiene facturas emitidas (o anuladas, que también tienen
+  // hash Verifactu encadenado), bloqueamos el delete con mensaje claro
+  // para que el usuario decida (archivar el cliente vs. borrar todas las
+  // facturas a mano — lo segundo lo desaconsejamos explícitamente).
+  if (existing._count.invoices > 0) {
+    throw new AppError(
+      409,
+      `No se puede eliminar: el cliente tiene ${existing._count.invoices} factura${
+        existing._count.invoices !== 1 ? 's' : ''
+      } emitida${existing._count.invoices !== 1 ? 's' : ''} con valor fiscal. ` +
+        'Las facturas no se pueden borrar sin perder trazabilidad ante la AEAT.',
+    );
+  }
+
+  if (existing._count.projects > 0) {
+    throw new AppError(
+      409,
+      `No se puede eliminar: el cliente tiene ${existing._count.projects} proyecto${
+        existing._count.projects !== 1 ? 's' : ''
+      } asociado${existing._count.projects !== 1 ? 's' : ''}.`,
     );
   }
 
