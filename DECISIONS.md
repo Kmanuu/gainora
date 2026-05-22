@@ -5,6 +5,44 @@
 
 ---
 
+## 2026-05-22 — Política de rollback de migraciones de Prisma (V1.2)
+
+**Decidido:** Prisma Migrate no soporta DOWN scripts nativamente — el rollback se hace generando una nueva migración inversa, no ejecutando un "down" automático. Política Gainora:
+
+1. **Toda migration que pueda perder datos o romper schema en producción** debe llevar **`-- ROLLBACK:`** como comentario al final del `.sql`, con el SQL inverso explícito. Ejemplo:
+   ```sql
+   ALTER TABLE invoices ADD COLUMN previous_hash VARCHAR(64);
+   -- ROLLBACK:
+   -- ALTER TABLE invoices DROP COLUMN previous_hash;
+   ```
+2. **Pre-deploy, siempre se ejecuta el plan de migration en staging** con un dump real de producción + se valida el rollback aplicando el `-- ROLLBACK:` y volviendo a aplicar la migration. El script `scripts/verify-migration-down.sh` automatiza este flujo (a desarrollar en próxima sesión).
+3. **El recovery operativo** ante una migration que rompe producción es:
+   - `pg_dump` automático nocturno (V1.1, ya implementado).
+   - Aplicar `-- ROLLBACK:` SQL manualmente desde `psql` con autorización del CEO.
+   - Crear inmediatamente una nueva migration "fix-XXX" con el estado deseado.
+4. **NUNCA se mergea una migration sin haberla probado en local + staging.** En esta etapa pre-producción el flujo es: branch local → `prisma migrate dev` → tests → merge.
+
+**Razón:** Marcus exige rollback validado antes de cobrar a usuarios reales. Sin esto, una migration con bug puede tirar la app sin opción de revertir limpio. Los `-- ROLLBACK:` documentados garantizan que el operador (CEO + Claude) conoce el inverso aunque pasen 6 meses.
+
+**How to apply:** A partir de hoy, todas las migrations nuevas llevan `-- ROLLBACK:` obligatorio. Las 13 migrations existentes se documentan retrospectivamente en `MIGRATIONS.md` cuando se aborde V1.2 código.
+
+---
+
+## 2026-05-22 — Sesión maratón Sesiones 6+7+M0.2+A1.8
+
+**Decidido:** En una sola sesión (12:30 → 13:50, 80 min) se abrieron 4 PRs simultáneas que cubren:
+
+- Sesión 6+7 + bonus (PR #36): pricing pública, banner demo, modelos 390/349 UI, enum cerrado, delete cliente robusto.
+- A1.8 (PR #37): asistente IA con Gemini Flash + contexto 303/130 real.
+- V0.1 expand (PR #38): microcopy fiscal en delete gasto.
+- M0.2 (PR #39): Snap-Gasto con Gemini Vision.
+
+**Razón:** Sesión autónoma con goal "no parar". Resultado: 4 features grandes vendibles en lugar de 1, manteniendo tests verde en cada commit y disciplina `claude/*` branch + PR.
+
+**How to apply:** El CEO mergea las PRs en este orden para minimizar conflictos: #36 primero, después #37 (resolver conflicto trivial en AppLayout), #38 independiente, #39 después de #37 (env.ts compartido).
+
+---
+
 ## 2026-05-20 — Stack de IA
 
 **Decidido:** Gemini Flash free tier (1M tokens/día) + Groq Llama 3.1 70B + Ollama local en desarrollo.
