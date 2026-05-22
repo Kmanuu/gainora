@@ -35,6 +35,7 @@ import { api } from '@/lib/api';
 import { useToast } from '@/components/ui/Toast';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
+import { DEMO_CHANGED_EVENT } from '@/components/DemoActiveBanner';
 
 type Persona = 'solo' | 'anchor' | 'trying';
 
@@ -118,11 +119,13 @@ export default function OnboardingWizard() {
         // y queremos cargar la demo aunque la cuenta tenga datos previos.
         await api.post('/v1/demo/seed?force=1', {});
         setDemoSeeded(true);
+        window.dispatchEvent(new Event(DEMO_CHANGED_EVENT));
       } catch (e: unknown) {
         const msg = e instanceof Error ? e.message : 'Error desconocido';
         if (/datos demo cargados/i.test(msg)) {
           // Ya estaban cargados de una sesión previa: lo tratamos como éxito.
           setDemoSeeded(true);
+          window.dispatchEvent(new Event(DEMO_CHANGED_EVENT));
         } else {
           setDemoSeeded(false);
           setSeedError(msg);

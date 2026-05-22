@@ -1816,6 +1816,24 @@ const PricingSection = () => {
             <div style={{ color: BRAND.textFaint, fontSize: 12, marginTop: 16 }}>
               Sin tarjeta · 30 días · Cancela cuando quieras
             </div>
+            <button
+              type="button"
+              onClick={() => navigate('/pricing')}
+              style={{
+                marginTop: 22,
+                background: 'transparent',
+                border: 'none',
+                color: BRAND.primary,
+                fontSize: 14,
+                fontWeight: 600,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+              }}
+            >
+              Ver los 4 planes y comparativa →
+            </button>
           </div>
         </FadeUp>
       </div>

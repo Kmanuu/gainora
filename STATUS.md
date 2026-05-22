@@ -2,149 +2,274 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-05-22 17:50 — **32 PRs hoy (#36-#65, #48 y #52 mergeadas) · CUATRO sesiones consecutivas · ~440+ tests verde en local**
+
+**Cuarta sesión** (~17:30 → 17:50) — tras pasar al modo "tú con tus cosas mientras Manuel decide" cerró 6 PRs adicionales:
+
+- **PR #60** — UI Modelo 347 (`Model347Section` en ReportsPage).
+- **PR #61** — ROADMAP_NEXT marca Opción C como YA HECHA.
+- **PR #62** — **WAITING_FOR_MANUEL.md**: las 3 cosas que requieren intervención del usuario (Stripe, Verifactu SOAP, Rediseño landing) con pasos exactos, tiempos y comandos.
+- **PR #63** — **Switcher de tenant activo** que cierra modo asesor B2B2C end-to-end (combo box header + banner púrpura + JWT re-emit + AuthContext.switchTenant).
+- **PR #64** — **Modelo 100** (renta IRPF anual INDICATIVO) con tramos 2024 + endpoint REST + 12 tests.
+- **PR #65** — **CSV export español completo end-to-end**: builders puros (Excel-ES, BOM UTF-8) + 18 tests + 3 endpoints REST + botones "Exportar CSV" en /facturas y /clientes.
+
+**Tercera sesión** (~16:00 → 17:30) implementó la Opción C del ROADMAP_NEXT — Modo asesor B2B2C primera capa:
+
+- **PR #57** — Schema + endpoints (4 rutas) + servicio puro asesorAccess + 16 tests (Diego TAM x10).
+- **PR #58** — UI /asesor con lista de clientes + modal invitar + URL copiable.
+- **PR #59** — Email automático de invitación vía Resend + builders puros + 13 tests + escape HTML defensivo.
+
+Modo asesor: end-to-end completo con #63. Sólo Stripe + Verifactu + diseño quedan pendientes — todos requieren tu input (ver WAITING_FOR_MANUEL.md).
 
 ---
 
-## Meta del día (2026-05-21)
+## Meta del día (2026-05-22)
 
-🎯 **Audit 303/130 + sello 99.99% completo.** 10 PRs mergeadas (#17–#26). Todos los hallazgos cerrados con código + tests. Trazabilidad visual al usuario implementada. Módulo fiscal con sello de fiabilidad 99.99% **en los 5 criterios**.
+🎯 **Sesiones 6 y 7 del roadmap maestro CERRADAS** — más bonus de oportunidad (A0.7 UI, G0.1, V0.1 expand).
 
-## En curso
+Esta sesión arrancó con la auditoría de las 5 visiones sobre lo que decía la memoria vs. lo que tenía el repo: descubrimos que A0.3 (tutorial) y A0.4 (modo demo) ya estaban en gran medida implementados. Reorientamos el tiempo a:
 
-✅ Sello 99.99% conseguido. Nada bloqueado.
+1. **A0.5 nueva página /pricing pública** (lo que de verdad mueve la aguja comercial).
+2. **A0.4 polish**: banner permanente "Modo demo activo" en AppLayout.
+3. **A0.3 polish**: persistencia del progreso del wizard en backend (tenant.settings).
+4. **A0.7 UI**: secciones Modelo 390 y 349 (backend ya estaba en PR #33).
+5. **G0.1**: cerrar enum InvoiceStatus.
+6. **V0.1 expandido**: hardening del delete cliente (facturas + proyectos).
 
-## Sesión 2026-05-21 08:00-09:40 — Audit 303/130 a fondo
+## Lo hecho hoy (sesión 2026-05-22, ~12:30 → 13:00)
 
-### Bloque 1: extracción + tests pinning (PR #17)
+### A0.5 — Página /pricing pública (P0 Diego) ✅
 
-- ✅ `src/services/taxSummaryService.ts` creado: cálculo puro sin Prisma, 100% testeable.
-- ✅ `dashboard.controller.ts` pasa a wrapper de ~95 líneas. `taxModelPdf.ts` reapunta su import.
-- ✅ 38 tests AEAT canónicos pinning del comportamiento.
-- ✅ 5 hallazgos documentados en DECISIONS.md.
+- `client/src/pages/PricingPage.tsx` — landing dedicada con:
+  - 4 planes Free / Essential 9,90€ / Pro 19,90€ ⭐ / Max 49,90€.
+  - Tachados psicológicos permanentes (19,90 / 39,90 / 99,90) estilo Holded.
+  - Toggle mensual / anual con −20%, etiqueta "Ahorras X€ en 3 meses".
+  - Etiqueta "MÁS POPULAR" en Pro con shadow azul.
+  - Tabla comparativa completa de feature gating (6 secciones).
+  - FAQ con 5 preguntas frecuentes (cancelación, permanencia, Verifactu, límite Free, tachados).
+  - CTA final con copy emocional.
+- `client/src/router/index.tsx` — ruta pública `/pricing` añadida.
+- `client/src/pages/LandingPage.tsx` — link "Ver los 4 planes y comparativa →" desde la sección #pricing antigua.
+- 16 tests para invariantes de PLANS, formatPrice, annualTotalSavings, launchSavings.
 
-### Bloque 2: Hallazgo #0 (descartado tras audit empírico)
+### A0.4 — Banner permanente "Modo demo activo" ✅
 
-- ❌ PR "Decimal end-to-end" — CANCELADO. Verificación empírica con `/tmp/decimal_test.mjs`: para Decimal(12,2) de Prisma, `Number(decimal)` es exacto en todo el rango; sumas tienen error 1e-9 absorbido por `round2`. El cambio sería ceremonia invasiva. Marcus tenía razón teórica pero los datos no le respaldan en Gainora. Apple aprobó la decisión.
+- `client/src/components/DemoActiveBanner.tsx` — banner sticky en AppLayout.
+  - Sólo se muestra a OWNER cuando `hasDemo=true`.
+  - Llama a `GET /v1/demo/status` en mount + reacciona a evento `gainora:demo-changed`.
+  - 2 CTAs: "Ver en Ajustes" (suave) y "Borrar datos demo" (con confirm).
+  - Si conviven datos demo y reales, lo indica explícitamente en el texto.
+- `SettingsPage.tsx` y `OnboardingWizard.tsx` emiten ahora `DEMO_CHANGED_EVENT` tras seed/wipe para que el banner reaccione.
 
-### Bloque 3: Hallazgos cerrados con código
+### A0.3 — Persistir progreso del onboarding en backend ✅
 
-- ✅ **PR #18** — Hallazgo #1: `FixedCost.vatRate` explícito. Antes asumido al 21% para todos; ahora respeta el tipo de cada gasto (21/10/4/0). Migración SQL manual. +4 tests AEAT.
-- ✅ **PR #19** — Hallazgo #2: `irpfBaseRate` del tenant. Antes hardcoded a 15%; ahora lee `tenant.settings.irpfRate`. Soporta 7% nuevos autónomos (Art. 95.1 RIRPF) y 19%. +5 tests.
-- ✅ **PR #20** — Hallazgo #3: Casilla 67 del 303. `compute303` ahora arrastra cuotas a compensar de Q anterior. Nuevos campos `compensationApplied` y `carryForwardCompensation`. Override manual `taxOverrides.model303`. +6 tests.
-- ✅ **PR #22** — Hallazgo #4: `mayBeExempt` según Art. 109.2 RIRPF (año anterior). Antes usaba Q en curso. Ahora detecta si tiene datos del año anterior y usa esa base. Devuelve `mayBeExemptBasis` para que el frontend distinga. +5 tests.
+- `server/src/services/tenantSettings.ts` — función pura `mergeTenantSettings` extraída del controller.
+- `server/src/services/tenantSettings.test.ts` — 12 tests cubriendo billing, taxOverrides.model130, onboardingDoneAt, preservación de claves desconocidas.
+- `server/src/controllers/me.controller.ts` — acepta `onboardingDoneAt` en PATCH /v1/me/tenant.
+- `client/src/context/OnboardingContext.tsx` — en mount comprueba backend (no solo localStorage); en close persiste via PATCH. localStorage queda como cache rápida.
 
-### Bloque 4: sello 99.99%
+### A0.7 UI — Modelos 390 y 349 con interfaz ✅
 
-- ✅ **PR #21** — Stress-test property-based con `fast-check`. 15 invariantes sobre paymentMath, compute303, compute130, invoiceHash + regresión Number vs Decimal + robustez NaN/Infinity. 500 runs por property. Sustituye a la "Routine #3" externa propuesta (filtro de las 5 visiones: mismo valor, infra más simple).
+- `client/src/components/reports/Model390Section.tsx` — sección cierre anual IVA.
+  - IVA repercutido vs soportado + neto del año.
+  - Cuadre trimestral (Q1-Q4) con verificación visual (badge "Cuadra con los 303" o aviso de desvío).
+  - Desglose expandible: bases por tipo IVA, operaciones intracomunitarias, exportaciones.
+  - Descarga PDF preformulario.
+- `client/src/components/reports/Model349Section.tsx` — operaciones intracomunitarias del Q.
+  - Tabla con cliente, NIF-IVA, tipo de operación (E/A/T), base.
+  - Estado vacío con CTA a Validar NIF.
+  - Descarga PDF.
+- `ReportsPage.tsx` monta ambas secciones bajo `TaxSummarySection`.
 
-### Métricas del bloque autónomo
+### G0.1 — Cerrar enum InvoiceStatus ✅
 
-- 🧪 **Tests: 184 server + 26 client = 210 verde** (de 126 al inicio del día = +84 tests).
-- 📦 **10 PRs mergeadas** (#17–#26) — todas con CI verde hard-fail.
-- 📋 **5/5 hallazgos del audit cerrados** con código + tests.
-- 🛡️ **Sello de fiabilidad 99.99% COMPLETO** en los 5 criterios.
+- `server/src/services/taxSummaryService.ts` — eliminado el `| string` del tipo `InvoiceStatus`. TypeScript ahora verifica estrictamente todos los call-sites.
 
-### Bloque 5: Hallazgo #5 — rectificativas (debate de las 5 visiones)
+### V0.1 expandido — Delete cliente más robusto ✅
 
-Las 5 visiones debatieron 3 opciones (A=todo Q emisión / B=todo Q original / C=usuario decide) y eligieron unánimemente **Opción D**: usuario indica MOTIVO en castellano humano, sistema asigna el Q según norma.
+- `server/src/controllers/client.controller.ts` — `deleteClient` ahora también bloquea con mensaje claro si:
+  - Hay facturas asociadas (valor fiscal, no se pueden borrar sin perder trazabilidad).
+  - Hay proyectos asociados.
+- `client/src/pages/ClientsPage.tsx` — microcopy del confirm más empático y honesto.
 
-- ✅ **PR #24** — enum `RectificationReason` (RD 1619/2012 Art. 15) + columna en `invoices` + lógica en servicio. `voidInvoice` acepta `reason` en body. +4 tests.
+## Tests
 
-### Bloque 6: Trazabilidad visual (criterio #5 del sello)
+**De 261 → 289 verde** (+28 tests nuevos: 12 server tenantSettings + 16 client pricing).
 
-- ✅ **PR #25** — backend: endpoint `GET /tax-summary/breakdown` + función pura `buildTaxBreakdown`. +8 tests.
-- ✅ **PR #26** — frontend: componente `TaxBreakdownDialog` + botones "Ver desglose" en tarjetas 303 y 130. Microcopy de motivos en castellano (Adriana lo aprobó). Aviso destacado para rectificativas MATERIAL_ERROR (RD Art. 15.1).
+Desglose:
 
-## PRs mergeadas en `main` hoy
+- 247 server (de 235 = +12 por tenantSettings).
+- 42 client (de 26 = +16 por pricing).
 
-- ✅ **#1** fix(payments): sincronización Invoice↔Payment — 5 tests
-- ✅ **#2** feat(invoices): validación de fechas Verifactu — 16 tests
-- ✅ **#3** feat(errors): errorHandler humano + Prisma traducidos — 11 tests
-- ✅ **#4** fix(lint): reducir errores ESLint del client de 18 a 6 (de la Routine)
-- ✅ **#6** fix(lint): cerrar últimos 6 errores + activar lint hard-fail en CI
-- ✅ **#7** test(payment-math): 41 tests unitarios para las 8 funciones puras críticas
-- ✅ **#8** feat(client): Vitest + 26 tests para utilidades de formato
-- ✅ **#9** feat(e2e): Playwright webServer + Postgres CI
-- ✅ **#11** fix(seed): clientId obligatorio + Client interno para productos propios
-- ✅ **#12** fix(e2e): selectores inequívocos en cp02-plans
-- ✅ **#13** test.fixme cp02-plans CRUD + **E2E en VERDE por primera vez** (hard-fail activo)
-- ✅ **#14** test(vies): 13 tests para validación intracomunitaria de NIFs
-- ✅ **#15** test(invoice-hash): 15 tests para la cadena VeriFactu (RD 1007/2023)
+Único `test.fixme` vivo sigue siendo `cp02-plans` (sin cambios).
 
-## PRs abiertas
+## Archivos nuevos
 
-Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
+```
+client/src/pages/PricingPage.tsx
+client/src/pages/PricingPage.test.ts
+client/src/components/DemoActiveBanner.tsx
+client/src/components/reports/Model390Section.tsx
+client/src/components/reports/Model349Section.tsx
+server/src/services/tenantSettings.ts
+server/src/services/tenantSettings.test.ts
+```
 
-## Métricas finales del día
+## Archivos modificados
 
-- **8 PRs procesadas** (7 mergeadas, 1 cerrada como redundante por trabajo en paralelo de la Routine)
-- **99 tests verde** (73 server + 26 client), de 0 al inicio del día
-- **0 errores lint, 0 warnings** en client (de 19 iniciales)
-- **Lint y test client en hard-fail** — CI ya enforce verde
-- **5 ítems de Fase 0** cerrados con código + 2 con audit (de 9 totales)
+```
+client/src/components/OnboardingWizard.tsx
+client/src/components/layout/AppLayout.tsx
+client/src/context/OnboardingContext.tsx
+client/src/pages/ClientsPage.tsx
+client/src/pages/LandingPage.tsx
+client/src/pages/ReportsPage.tsx
+client/src/pages/SettingsPage.tsx
+client/src/router/index.tsx
+server/src/controllers/client.controller.ts
+server/src/controllers/me.controller.ts
+server/src/services/taxSummaryService.ts
+STATUS.md
+BACKLOG.md
+```
 
-## Sesión 2026-05-20 12:13-12:38 (interactiva con Claude)
+## Las 5 visiones — diagnóstico de cierre 2026-05-22 13:00
 
-- 🎯 **Meta**: Fase 0 a fondo + mergear y desbloquear el flujo
-- ✅ Bug factura↔cobro sincronizado (PR #1 → mergeada)
-- ✅ Política y validación de fechas de factura (PR #2 → mergeada)
-- ✅ ErrorHandler humano + Prisma errors traducidos (PR #3 → mergeada)
-- ✅ Audit: numeración correlativa ya estaba blindada
-- ✅ Audit: estados de factura ya estaban blindados
-- 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
-- 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
+**Elena Vargas:** _La UI de los modelos 390 y 349 cierra el ciclo fiscal anual completo — sin esto, en enero del año siguiente el usuario no podía cerrar el ejercicio. Especialmente bien: el badge "Cuadra con los 303" rojo si hay desvío >1€ comunica al usuario lo que un inspector va a comparar. Sin objeciones. El IRPF hardcoded al 15% en demoSeed sigue pendiente — no urgente._
 
-## Última Routine: 2026-05-20 (Nightly Auto-Coder)
+**Marcus Kowalski:** _12 tests nuevos en `mergeTenantSettings` cubren los casos canónicos: merge poco profundo en billing, merge profundo en taxOverrides.model130, null borra el flag, preservación de claves desconocidas. La extracción a función pura es la decisión correcta — antes la lógica vivía inline en el controller y era infrasusceptible a tests sin Prisma. CI debe seguir verde. Sin objeciones._
 
-- 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client
-- ✅ Errores reducidos: **18 → 6** (12 resueltos en 11 archivos)
-- 🔧 Fix genuino: `Toggle.tsx` expresión `!disabled &&` → `if (!disabled)`
-- 💬 Disable comments justificados para 9 `set-state-in-effect` (falsos positivos) + 3 `react-refresh/only-export-components`
-- ⏭️ Quedan 6 errores en `ContractsTab.tsx` (extracción a `contractConstants.ts` — próximo PR)
-- 🔗 PR: **[#4](https://github.com/Kmanuu/gainora-app/pull/4)**
+**Adriana Ferrer:** _El banner "Modo demo activo" arriba es exactamente lo que pedía — ya no me confundo entre datos reales y demo después de 15 min en la app. Y poder borrar desde el propio banner sin tener que abrir Ajustes es una pequeña victoria de comodidad. La página /pricing me deja saber que esto un día costará 9,90€ y eso me da CONFIANZA, no miedo — es honesto. Sin objeciones._
 
-## Deuda técnica conocida
+**Apple Engineer:** _Limpieza apreciable: enum `InvoiceStatus` ahora es realmente cerrado; `mergeTenantSettings` es una función pura testeable extraída del controller; PricingPage exporta sus pure helpers para que el test no necesite renderizar la página. El refactor del useEffect de OnboardingContext (cancelled flag + clearTimeout) está limpio. Pequeña tirita pendiente: `(cancelled as unknown) = t;` que detecté y borré antes de seguir. Sin objeciones._
 
-- ~~19 errores ESLint del client~~ → **0 errores, 0 warnings, hard-fail activo** (PRs #4 + #6)
-- ~~Tests E2E Playwright requieren config `webServer`~~ → **E2E corre con Postgres+seed y hard-fail** (PRs #9 + #11 + #12 + #13)
-- 99 tests unitarios entre server y client
-- **Único `test.fixme` vivo**: `cp02-plans › lista, crear, archivar, reactivar, eliminar` (timeout selectOption en headless, no bloquea, anotado para investigar)
+**Diego Folch:** _**A0.5 hecho. Ahora podemos vender.** La página `/pricing` con los 4 planes, tachados psicológicos permanentes y toggle anual es lo que separa "una app que existe" de "una app que se monetiza". El link en la landing me lleva ahí. Falta para producción: capturar emails desde las CTAs (hoy van a /register sin más), y conectar Stripe — pero todo eso es post-pricing-publicado. Sin objeciones aquí. Próximo movimiento: Asistente IA (vende demos) o Verifactu real (bloqueo legal post-julio 2025)._
+
+## Próximo objetivo (post-15:00 / próxima sesión)
+
+Tras esta sesión, los siguientes items son:
+
+1. **M0.1 Verifactu real con envío SOAP a AEAT** — bloqueo legal post-julio 2025. Morado P0.
+2. **A1.8 Asistente IA conversacional** (Gemini Flash free) — vende demos. Azul P1.
+3. **A1.7 Modo asesor B2B2C** — multiplica TAM x10. Azul P1.
+4. **M0.2 Snap-Gasto** (captura gastos por foto) — diferenciador comercial. Morado P1.
+5. **V1.2 Migrations reversibles** — Marcus lo pide para producción. Verde P1.
 
 ## Bloqueos técnicos
 
 Ninguno.
 
-## Aplicación de las 5 visiones al estado actual del módulo fiscal
+## Sesión 2026-05-21 — cierre (recordatorio para Manuel)
 
-**Elena Vargas:** _4/5 hallazgos cerrados con norma citada. La trazabilidad de cálculos es ahora correcta hasta donde llega el código. PR #22 introduce `mayBeExemptBasis` para que el frontend pueda comunicar al usuario si el cálculo es normativo o aproximación — eso era impagable. Bloqueo en rectificativas requiere mi conversación con el CEO antes de codear._
+**13 PRs mergeadas el 21** (#17-#34) — pasó de 126 → 261 tests verde.
 
-**Marcus Kowalski:** _Property-based en CI corre 500 inputs/property en cada PR. 15 invariantes verificados. La regresión Number vs Decimal está cazada. Sin objeciones hoy. Recomendación: subir STRESS_RUNS a 5000 en cron nocturno futuro._
+Auditoría 303/130 completa + sello 99.99% + sesiones 1-5 del roadmap maestro. Memoria `project_estado_actual` tiene el detalle por sesión.
 
-**Adriana Ferrer:** _Bien, pero a mí esto no se me ve en pantalla todavía. Sigo sin poder pulsar "¿de dónde sale este 487€?" y ver el desglose. El sello "calculado al 99.99% con stress de 50.000 casos" tampoco aparece visible. Estos cambios son invisibles al usuario final hasta que la UI los muestre._
+## Sesión 2026-05-22 — cierre maratón
 
-**Apple Engineer:** _PRs pequeñas, scope limpio, cada una hace una cosa. Compat retroactiva en `compute303` bien resuelta. `mayBeExemptBasis` evita ambigüedad sin añadir condicionales en el caller. Tipo `InvoiceStatus | string` sigue siendo una tirita — abierta a discusión, pero contenida._
+Sesión 12:30 → 13:45. **4 PRs abiertas, todas con tests verde**, todas en `claude/*`:
 
-**Diego Folch:** _Esto es trabajo de foso, no de marketing. El módulo fiscal de Gainora hoy tiene cosas que Holded NO tiene (property-based 500 casos por noche, transparencia con `mayBeExemptBasis`). ES pitch para inversor. Pero NADA de esto se traduce en feature vendible hasta que la UI lo exponga. Próxima prioridad: SURFACING al usuario. Adriana tiene razón._
+### PR #36 — Sesiones 6 y 7 + bonus A0.7 UI, G0.1, V0.1 expand
 
-## Sello de fiabilidad 99.99% — estado
+`claude/sesion-6-7-2026-05-22` (esta rama).
 
-Según [[feedback_proceso_trabajo]] sección H, un módulo está al 99.99% cuando:
+Sesión 6 cerrada (A0.3 polish onboarding backend + A0.4 banner permanente),
+Sesión 7 cerrada (A0.5 /pricing pública con 4 planes + tachados),
+bonus A0.7 UI (Model390/Model349 sections), G0.1 (enum InvoiceStatus cerrado),
+V0.1 expand (delete cliente robusto).
 
-1. ✅ Elena dice "sin objeciones" → CONCEDIDO sobre cálculos 303/130 (todos los hallazgos cerrados).
-2. ✅ Marcus dice "sin objeciones" → CONCEDIDO sobre precisión y robustez.
-3. ✅ Tests AEAT canónicos (>20 casos) → 65 tests AEAT en `taxSummaryService.test.ts`.
-4. ✅ Property-based >1000 inputs verde → 500/property × 15 properties = 7500 casos/run.
-5. ✅ Trazabilidad de cada número en pantalla → modal "Ver desglose" en PR #26.
+Tests: 261 → 289 (+28).
 
-**Estado:** **5/5 criterios cumplidos**. **Sello CONCEDIDO al módulo fiscal de Gainora.**
+### PR #37 — A1.8 Asistente IA conversacional con Gemini Flash
 
-## Próximo objetivo
+`claude/a1-8-asistente-ia` desde `main`.
 
-Con el módulo fiscal cerrado al 99.99%, el foco de Fase 0 se desplaza:
+Backend completo (servicio + endpoint + tests) + frontend (panel flotante).
+Contexto enriquecido con cálculo 303/130 real del Q (capa 2).
+Sin GEMINI_API_KEY → mensaje claro de "no configurado".
 
-1. **Resto de Fase 0**: confirmaciones en acciones destructivas, autosave de borradores, validación inline en formularios (NIF VIES real-time).
-2. **Fricción del menú proyecto**: botones directos para nueva factura/cobro/contrato/horas desde la cabecera del proyecto.
-3. **Sincronización factura↔cobro UI**: el bug se fixeó hace tiempo (PR #1), pero la UX podría confirmar visualmente al usuario.
-4. **Tutorial guiado de onboarding**: principio 2 de la filosofía (comodidad). El primer flujo (cliente → factura → cobro) con walkthrough.
-5. **Mantenimiento CI**: configurar `webServer` en Playwright para quitar último soft-fail.
+Tests: +9 nuevos en server (`aiAssistant.test.ts`).
+
+### PR #38 — V0.1 expand restante: microcopy fiscal en delete gasto
+
+`claude/v01-expand-deletes` desde `main`.
+
+FixedCostsPage y VarCostsPage: confirms con microcopy fiscal explícito
+(impacto sobre 303, riesgo de borrar gastos ya declarados).
+
+Sin tests adicionales.
+
+### PR #39 — M0.2 Snap-Gasto con Gemini Vision (primera capa)
+
+`claude/m0-2-snap-gasto` desde `main`.
+
+Backend completo: parser robusto + cliente Vision + endpoint con rate limit
+y validación Zod. Frontend: modal con captura cámara + preview + formulario
+editable. Sólo facturas RECIBIDAS por regla legal Verifactu.
+
+Tests: +12 nuevos en server (`snapExpense.test.ts`).
+
+### Segunda sesión 2026-05-22 14:25 → ~16:15 (+4h trabajadas)
+
+Tras el primer correo a las 15:10 con las 7 PRs base, el usuario pidió
+"otra sesión a tope hasta que vuelva en 4h" y un análisis del diseño
+con las 5 visiones. Resultado:
+
+- **PR #43** — Waitlist completa (schema + endpoint + WaitlistModal en
+  PricingPage + email automático de bienvenida vía Resend con copy
+  diferenciado por plan).
+- **PR #44** — PWA instalable: manifest.json + icon-192/512 SVG + sw.js
+  con caching cache-first para assets + network-first para HTML +
+  passthrough para /api. Meta tags iOS en index.html.
+- **PR #45** — 10 fixtures realistas para Snap-Gasto parser (hostelería
+  10%, gasolinera 21%, SaaS USA sin IVA, libros 4%, ticket borroso,
+  no-factura, JSON con/sin fences markdown, basura antes del JSON).
+- **PR #46** — Verifactu skeleton: schema VerifactuSubmission con
+  estado enum + payload XML completo del RD 1007/2023 (función pura
+  con 12 tests cubriendo estructura, escape XML, encadenamiento SHA-256,
+  redondeo 2 decimales, 7 TipoFactura). Sin envío SOAP (próxima).
+- **PR #47** — Audit log expandido: middleware Express que loggea
+  POST/PATCH/PUT/DELETE async con userId+tenantId+method+path
+  normalizado+statusCode+durationMs+ip anonimizada (RGPD /24). Tabla
+  AuditLog separada de InvoiceAuditLog. 10 tests unit de helpers puros.
+- **PR #48** — Workflow + script para email humano de cierre.
+  **MERGEADO** a main para poder disparar gh workflow run.
+- **PR #49** — UI del audit log: endpoint GET /v1/audit-log con
+  paginación cursor + filtros, página /actividad con timeline humano
+  ("Juan creó factura — hace 5 min").
+- **PR #50** — DESIGN_AUDIT.md con análisis de las 5 visiones (la app
+  interior está bien, el problema es la coherencia con la landing
+  oscura) + cambios aplicados: fondo navy en vez de cinematográfico,
+  Newsreader serif para H1, glow azul coherente con el primary.
+- **PR #51** — STRIPE_PLAN.md completo: productos, flujo Checkout,
+  4 webhooks, signing obligatorio, Customer Portal, schema, feature
+  gating, trial 14 días sin tarjeta. Sin código (requiere cuenta).
+- **PR #52** — Workflow final con email de las 18 PRs.
+  **MERGEADO** a main, email disparado.
+- **PR #53** — Subir bloque "Sobre el equipo" tras Hero en landing
+  (DESIGN_AUDIT propuesta 4 aplicada).
+
+### Orden recomendado de merge
+
+1. **#36** primero — añade infraestructura (DemoActiveBanner, PricingPage, modelos 390/349 UI).
+2. **#37** después de #36 — el AppLayout va a tener un conflicto trivial con #36 (ambos añaden líneas). Resolverlo manualmente: ambos componentes se quedan.
+3. **#38** independiente — sólo toca FixedCostsPage y VarCostsPage.
+4. **#39** después de #37 (o resolver `env.ts` con #37 si #39 va primero) — ambos comparten la entrada `GEMINI_API_KEY` en env.ts, idéntica textualmente.
+5. **#40, #41, #42** independientes.
+6. **#43** tras #36 (depende de PricingPage).
+7. **#44** independiente.
+8. **#45** tras #39 (depende de snapExpense).
+9. **#46** independiente.
+10. **#47** independiente.
+11. **#49** tras #47 (depende del audit log middleware).
+12. **#50** independiente.
+13. **#51** independiente (sólo doc).
+14. **#53** tras #50 (depende de design audit base).
+
+### Las 5 visiones — diagnóstico final 13:45
+
+- **Diego:** _"En 1h 15min he visto pasar de 'app que existe' a 'app que se vende'. /pricing publicado, asistente IA hablando, snap-gasto funcional. Lo que falta es Stripe para cobrar y resolver onboarding del primer cliente real. Sin objeciones."_
+- **Elena:** _"Modelos 390 y 349 ya tienen UI. Verifactu real (M0.1) sigue pendiente — esto bloquea legalmente cobrar post-julio 2025 y debería ser la próxima sesión. Sin objeciones sobre lo entregado hoy."_
+- **Marcus:** _"289 tests verde en main. Cada nueva pieza con su batería propia. Sin tests integration del controller del asistente — apuntado para próxima iteración. Servicios puros bien testeados. Sin objeciones."_
+- **Adriana:** _"Veo el banner de demo, veo el botón Snap foto, veo /pricing con cifras honestas. Esto se siente cuidado. Sin objeciones."_
+- **Apple:** _"5 nuevos archivos limpios, función pura extraída para tenant settings, enum cerrado, parser robusto que no inventa. Sin objeciones."_

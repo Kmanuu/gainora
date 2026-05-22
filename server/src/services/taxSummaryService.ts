@@ -24,15 +24,9 @@ export type CostFrequency = 'MONTHLY' | 'QUARTERLY' | 'YEARLY';
 
 /** Estados de Invoice que el cálculo considera. VOIDED siempre se descarta;
  *  ACCRUAL solo incluye ISSUED/PAID; CASH itera todo lo no-VOIDED y prorratea
- *  por cobros del periodo. */
-export type InvoiceStatus =
-  | 'DRAFT'
-  | 'ISSUED'
-  | 'PAID'
-  | 'VOIDED'
-  | 'RECTIFIED'
-  | 'RECTIFYING'
-  | string;
+ *  por cobros del periodo. Enum cerrado — cualquier estado nuevo debe
+ *  añadirse aquí explícitamente y revisarse contra la lógica de cálculo. */
+export type InvoiceStatus = 'DRAFT' | 'ISSUED' | 'PAID' | 'VOIDED' | 'RECTIFIED' | 'RECTIFYING';
 
 export interface InvoiceLineInput {
   vatRate: number;

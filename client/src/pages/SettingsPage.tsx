@@ -26,6 +26,7 @@ import Modal from '@/components/ui/Modal';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import HelpTooltip from '@/components/ui/HelpTooltip';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
+import { DEMO_CHANGED_EVENT } from '@/components/DemoActiveBanner';
 import { usePermissions } from '@/hooks/useCan';
 import type { CostingMode, TenantBillingProfile } from '@/types';
 
@@ -947,6 +948,7 @@ function DemoDataSection() {
       await api.post('/v1/demo/seed?force=1', {});
       toast('success', 'Datos demo cargados. Echa un vistazo al dashboard.');
       await refresh();
+      window.dispatchEvent(new Event(DEMO_CHANGED_EVENT));
     } catch (e: unknown) {
       toast('error', e instanceof Error ? e.message : 'No se pudo cargar la demo');
     } finally {
@@ -968,6 +970,7 @@ function DemoDataSection() {
       const r = await api.delete<{ removed: number }>('/v1/demo/wipe');
       toast('success', `Datos demo borrados (${r.removed} registros).`);
       await refresh();
+      window.dispatchEvent(new Event(DEMO_CHANGED_EVENT));
     } catch (e: unknown) {
       toast('error', e instanceof Error ? e.message : 'No se pudo borrar la demo');
     } finally {

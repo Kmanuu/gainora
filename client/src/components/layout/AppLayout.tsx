@@ -11,6 +11,7 @@ import BottomNav from './BottomNav';
 import FloatingHelpButton from './FloatingHelpButton';
 import OnboardingWizard from '@/components/OnboardingWizard';
 import CommandPalette from '@/components/ui/CommandPalette';
+import DemoActiveBanner from '@/components/DemoActiveBanner';
 
 interface AppLayoutProps {
   children?: ReactNode;
@@ -32,6 +33,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
           'pb-[calc(56px+env(safe-area-inset-bottom))] lg:pb-0',
         ].join(' ')}
       >
+        <DemoActiveBanner />
         {children ?? <Outlet />}
       </main>
 
