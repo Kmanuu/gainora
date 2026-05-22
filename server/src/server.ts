@@ -6,6 +6,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { healthHandler, livenessHandler } from './lib/health.js';
 import { initSentry } from './lib/sentry.js';
 import { apiLimiter } from './middleware/rateLimit.js';
+import { auditLogMiddleware } from './middleware/auditLog.js';
 import authRoutes from './routes/auth.routes.js';
 import fixedCostRoutes from './routes/fixedCost.routes.js';
 import projectRoutes from './routes/project.routes.js';
@@ -24,6 +25,7 @@ import adminRoutes from './routes/admin.routes.js';
 import teamRoutes from './routes/team.routes.js';
 import viesRoutes from './routes/vies.routes.js';
 import fiscalCalendarRoutes from './routes/fiscalCalendar.routes.js';
+import auditLogRoutes from './routes/auditLog.routes.js';
 import { startRollPaymentsCron } from './jobs/rollPaymentsCron.js';
 
 // V1.7 — Sentry observability. No hace nada si SENTRY_DSN no está en env.
@@ -44,6 +46,10 @@ app.use(express.json());
 // específicos (login/signup/recovery) usan limiters más estrictos.
 app.use('/api/v1', apiLimiter);
 
+// V1.3 — Audit log de writes (POST/PATCH/PUT/DELETE). Inserción asíncrona
+// que NO bloquea la respuesta. Aplica a TODAS las rutas /api/v1/*.
+app.use('/api/v1', auditLogMiddleware);
+
 // --- Rutas ---
 app.use('/api/auth', authRoutes);
 app.use('/api/v1/fixed-costs', fixedCostRoutes);
@@ -63,6 +69,7 @@ app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/team', teamRoutes);
 app.use('/api/v1/vies', viesRoutes);
 app.use('/api/v1/fiscal-calendar', fiscalCalendarRoutes);
+app.use('/api/v1/audit-log', auditLogRoutes);
 
 // V0.5 — Healthcheck: /api/health revisa DB + migrations (503 si algo falla).
 // /api/health/live es liveness simple (siempre 200 si el proceso responde).

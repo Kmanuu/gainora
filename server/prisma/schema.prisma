@@ -587,3 +587,41 @@ model IdempotencyKey {
   @@index([expiresAt])
   @@map("idempotency_keys")
 }
+
+/// Audit log genérico de operaciones de escritura sobre la API (V1.3).
+/// Marcus: "cuando un cliente reclame, hay que poder demostrar qué pasó".
+/// NO confundir con InvoiceAuditLog: aquél es específico para la cadena
+/// VeriFactu de facturas, este es general (cualquier POST/PATCH/DELETE).
+///
+/// El middleware `auditLog` registra cada write con: usuario que lo hizo,
+/// tenant, método HTTP, ruta, status code, duración. Sin guardar el body
+/// completo por defecto (PII risk) — sólo claves de identificación.
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String?  @map("tenant_id") @db.Uuid
+  userId      String?  @map("user_id") @db.Uuid
+  /// Método HTTP: 'POST' | 'PATCH' | 'PUT' | 'DELETE'.
+  method      String
+  /// Ruta normalizada (sin query string ni IDs concretos: '/v1/clients/:id').
+  path        String
+  /// Status code devuelto al cliente.
+  statusCode  Int      @map("status_code")
+  /// Duración en milisegundos del handler.
+  durationMs  Int      @map("duration_ms")
+  /// IP del cliente (anónima en producción para RGPD: truncada a /24 IPv4).
+  ip          String?
+  /// User-Agent (truncado a 200 chars).
+  userAgent   String?  @map("user_agent")
+  /// Resource ID afectado (si está en la ruta como :id). Permite buscar
+  /// historial de un objeto concreto.
+  resourceId  String?  @map("resource_id")
+  /// Para errores: mensaje resumen (sin stack trace). Null en éxito.
+  errorMessage String? @map("error_message")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, createdAt])
+  @@index([userId, createdAt])
+  @@index([resourceId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
