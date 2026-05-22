@@ -2,9 +2,15 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-22 16:50 — **22 PRs hoy (#36-#55, #48 y #52 mergeadas para workflows email) · día COMPLETO con dos sesiones consecutivas · ~380+ tests verde en local**
+**Última actualización:** 2026-05-22 17:30 — **26 PRs hoy (#36-#59, #48 y #52 mergeadas) · TRES sesiones consecutivas · ~400+ tests verde en local**
 
-PRs nuevas tras las anteriores #43-#53: **#54** ROADMAP_NEXT.md (mapa priorizado para próxima sesión con 4 opciones grandes A/B/C/D) y **#55** Modelo 347 anual de operaciones >3.005,06€ (Elena P0, +16 tests).
+**Tercera sesión** (~16:00 → 17:30) implementó la **Opción C del ROADMAP_NEXT — Modo asesor B2B2C completo**:
+
+- **PR #57** — Schema + endpoints (4 rutas) + servicio puro asesorAccess + 16 tests (Diego TAM x10).
+- **PR #58** — UI /asesor con lista de clientes + modal invitar + URL copiable.
+- **PR #59** — Email automático de invitación vía Resend + builders puros + 13 tests + escape HTML defensivo.
+
+El flujo completo: el ASESOR invita por email → cliente recibe URL personalizada → cliente OWNER acepta con email match → AsesorTenantAccess marca acceso activo → asesor lista sus clientes desde /asesor. Sólo falta el switcher de tenant activo en el header (próxima iteración — requiere lifting state).
 
 ---
 
