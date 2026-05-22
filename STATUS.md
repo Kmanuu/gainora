@@ -102,7 +102,7 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - ✅ Audit inicial: deuda técnica del setup ya completada (PRs #4-#13) — marcada en BACKLOG.md
 - ✅ **ClientsPage.tsx**: sustituye `formError` único por `fieldErrors` por campo — nombre obligatorio bajo el campo, email con regex, NIF/CIF formato español (NIF/NIE/CIF) para régimen NACIONAL
 - 🧪 **261 tests verde** (235 server + 26 client) — build limpio
-- 🔗 PR: **[#TBD](https://github.com/Kmanuu/gainora-app)** (rama `claude/auto-2026-05-22-1`)
+- 🔗 PR: **[#66](https://github.com/Kmanuu/gainora-app/pull/66)** (rama `claude/auto-2026-05-22-1`)
 
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
