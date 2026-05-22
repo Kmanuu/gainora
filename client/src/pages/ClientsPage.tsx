@@ -85,7 +85,8 @@ export default function ClientsPage() {
   const [editTarget, setEditTarget] = useState<Client | null>(null);
   const [form, setForm] = useState<ClientFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof ClientFormState, string>>>({});
+  const [saveError, setSaveError] = useState('');
 
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const canWrite = useCan('client:write');
@@ -114,14 +115,16 @@ export default function ClientsPage() {
   function openCreate() {
     setEditTarget(null);
     setForm(EMPTY_FORM);
-    setFormError('');
+    setFieldErrors({});
+    setSaveError('');
     setModalOpen(true);
   }
 
   function openEdit(c: Client) {
     setEditTarget(c);
     setForm(clientToForm(c));
-    setFormError('');
+    setFieldErrors({});
+    setSaveError('');
     setModalOpen(true);
     setMenuOpen(null);
   }
@@ -129,17 +132,37 @@ export default function ClientsPage() {
   function handleField<K extends keyof ClientFormState>(field: K) {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       setForm((prev) => ({ ...prev, [field]: e.target.value }));
-      setFormError('');
+      setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
+      setSaveError('');
     };
   }
 
-  async function handleSave() {
+  function validateForm(): Partial<Record<keyof ClientFormState, string>> {
+    const errors: Partial<Record<keyof ClientFormState, string>> = {};
     if (!form.name.trim()) {
-      setFormError('El nombre del cliente es obligatorio');
+      errors.name = 'El nombre es obligatorio';
+    }
+    if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      errors.email = 'Formato de email no válido';
+    }
+    if (form.taxId.trim() && form.taxRegime === 'NATIONAL') {
+      const nif = form.taxId.trim().toUpperCase();
+      const validNif = /^(\d{8}[A-Z]|[XYZ]\d{7}[A-Z]|[A-HJNPQRSUVW]\d{7}[0-9A-J])$/.test(nif);
+      if (!validNif) {
+        errors.taxId = 'Formato NIF/CIF no válido (ej. 12345678Z, B12345678)';
+      }
+    }
+    return errors;
+  }
+
+  async function handleSave() {
+    const errors = validateForm();
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
       return;
     }
     setSaving(true);
-    setFormError('');
+    setSaveError('');
     try {
       const payload = {
         name: form.name.trim(),
@@ -160,7 +183,7 @@ export default function ClientsPage() {
       setModalOpen(false);
       load(true);
     } catch (e: unknown) {
-      setFormError(e instanceof Error ? e.message : 'Error al guardar');
+      setSaveError(e instanceof Error ? e.message : 'Error al guardar');
     } finally {
       setSaving(false);
     }
@@ -332,10 +355,33 @@ export default function ClientsPage() {
         }
       >
         <div className="space-y-3">
-          <Input label="Nombre *" type="text" value={form.name} onChange={handleField('name')} />
-          <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
+          <Input
+            label="Nombre *"
+            type="text"
+            value={form.name}
+            onChange={handleField('name')}
+            error={fieldErrors.name}
+          />
+          <Input
+            label="NIF / CIF"
+            type="text"
+            value={form.taxId}
+            onChange={handleField('taxId')}
+            hint={
+              form.taxRegime !== 'NATIONAL'
+                ? 'NIF del país de origen (no se valida formato extranjero).'
+                : 'Necesario para facturación legal.'
+            }
+            error={fieldErrors.taxId}
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Input label="Email" type="email" value={form.email} onChange={handleField('email')} />
+            <Input
+              label="Email"
+              type="email"
+              value={form.email}
+              onChange={handleField('email')}
+              error={fieldErrors.email}
+            />
             <Input label="Teléfono" type="tel" value={form.phone} onChange={handleField('phone')} />
           </div>
           <Textarea
@@ -391,10 +437,10 @@ export default function ClientsPage() {
             </div>
           </div>
 
-          {formError && (
+          {saveError && (
             <div className="flex items-center gap-2 px-3 py-2.5 rounded-[10px] bg-[var(--color-red-subtle)] border border-[rgba(255,69,58,0.20)]">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-red)] shrink-0" />
-              <p className="text-[13px] text-[#D93025] dark:text-[#FF6961]">{formError}</p>
+              <p className="text-[13px] text-[#D93025] dark:text-[#FF6961]">{saveError}</p>
             </div>
           )}
         </div>
