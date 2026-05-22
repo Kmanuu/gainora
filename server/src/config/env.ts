@@ -12,6 +12,10 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(16),
   JWT_EXPIRES_IN: z.string().default('15m'),
   REFRESH_TOKEN_EXPIRES_IN: z.string().default('7d'),
+  /** API key de Google Gemini (free tier 1500 req/día). Opcional: si no
+   *  está, el endpoint /v1/ai/ask responde con instrucciones de cómo
+   *  configurarla en lugar de llamar a la red. */
+  GEMINI_API_KEY: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
