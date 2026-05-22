@@ -587,3 +587,40 @@ model IdempotencyKey {
   @@index([expiresAt])
   @@map("idempotency_keys")
 }
+
+/// Registro del envío Verifactu (RD 1007/2023) por cada factura.
+/// El payload XML generado y, cuando llegue la integración SOAP real, el
+/// estado de la respuesta AEAT (validada / rechazada / pendiente).
+///
+/// M0.1 primera capa: schema + payload builder, SIN envío real todavía.
+/// El envío SOAP requiere certificado FNMT del autónomo, queue dedicada
+/// para reintentos, gestión de respuestas — trabajo de iteración siguiente.
+model VerifactuSubmission {
+  id              String          @id @default(uuid()) @db.Uuid
+  tenantId        String          @map("tenant_id") @db.Uuid
+  invoiceId       String          @map("invoice_id") @db.Uuid
+  status          VerifactuStatus @default(PENDING)
+  payloadXml      String          @map("payload_xml") @db.Text
+  payloadHash     String          @map("payload_hash") @db.VarChar(64)
+  responseXml     String?         @map("response_xml") @db.Text
+  rejectionReason String?         @map("rejection_reason")
+  attempts        Int             @default(0)
+  lastAttemptAt   DateTime?       @map("last_attempt_at")
+  submittedAt     DateTime?       @map("submitted_at")
+  validatedAt     DateTime?       @map("validated_at")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  @@unique([invoiceId])
+  @@index([tenantId, status])
+  @@index([invoiceId])
+  @@map("verifactu_submissions")
+}
+
+enum VerifactuStatus {
+  PENDING
+  SUBMITTED
+  VALIDATED
+  REJECTED
+  ERROR
+}
