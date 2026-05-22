@@ -6,6 +6,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { healthHandler, livenessHandler } from './lib/health.js';
 import { initSentry } from './lib/sentry.js';
 import { apiLimiter } from './middleware/rateLimit.js';
+import { auditLogMiddleware } from './middleware/auditLog.js';
 import authRoutes from './routes/auth.routes.js';
 import fixedCostRoutes from './routes/fixedCost.routes.js';
 import projectRoutes from './routes/project.routes.js';
@@ -43,6 +44,10 @@ app.use(express.json());
 // V0.6 — Rate limit por usuario autenticado en TODA la API. Endpoints
 // específicos (login/signup/recovery) usan limiters más estrictos.
 app.use('/api/v1', apiLimiter);
+
+// V1.3 — Audit log de writes (POST/PATCH/PUT/DELETE). Inserción asíncrona
+// que NO bloquea la respuesta. Aplica a TODAS las rutas /api/v1/*.
+app.use('/api/v1', auditLogMiddleware);
 
 // --- Rutas ---
 app.use('/api/auth', authRoutes);
