@@ -1,7 +1,7 @@
 # Backlog Gainora
 
 > Lista priorizada viva, sincronizada con la **fuente única de verdad** `project_roadmap_master`.
-> Actualizado: 2026-05-22.
+> Actualizado: 2026-05-22 13:15.
 
 **Filosofía**: ver [DECISIONS.md](./DECISIONS.md) y la memoria `feedback_filosofia`.
 **Principio 0:** perfeccionar lo simple antes que añadir lo ambicioso.
@@ -17,14 +17,14 @@
 
 ## ✅ COMPLETADO — Sello 99.99% módulo fiscal (2026-05-21)
 
-PRs #17-#26 cerraron auditoría 303/130 y consiguieron los 5 criterios del sello.
+PRs #17–#26 cerraron auditoría 303/130 y consiguieron los 5 criterios del sello.
 
 ---
 
-## ✅ COMPLETADO — Sesión 1-5 del roadmap (2026-05-21)
+## ✅ COMPLETADO — Sesiones 1-5 del roadmap (2026-05-21)
 
 - ✅ **V1.8** — Calendario fiscal con avisos automáticos (PR #28).
-- ✅ **V0.1** — Confirmaciones acción destructiva: motivo rectificativa (PR #28). Pendiente extender a delete cliente/gasto/contrato.
+- ✅ **V0.1** — Confirmaciones acción destructiva: motivo rectificativa (PR #28). Extendido el 2026-05-22 a delete cliente.
 - ✅ **V0.2** — Autosave borradores (PR #29).
 - ✅ **V0.3** — Defaults inteligentes en formularios (PR #29).
 - ✅ **A0.2** — Idempotency keys (PR #30).
@@ -38,64 +38,51 @@ PRs #17-#26 cerraron auditoría 303/130 y consiguieron los 5 criterios del sello
 
 ---
 
-## 🟢 SESIÓN 6 EN CURSO (2026-05-22)
+## ✅ COMPLETADO — Sesión 6 (2026-05-22, branch claude/sesion-6-7-2026-05-22)
 
-### ✅ A0.3 — Tutorial guiado interactivo (mayormente hecho)
-
-- ✅ Wizard 4 pasos estilo Apple en `OnboardingWizard.tsx`.
-- ✅ Personas (solo / anchor / trying) con defaults razonados.
-- ✅ Primer cliente+proyecto+contrato o demo seed.
-- ✅ "Repetir tutorial" en Sidebar, FloatingHelpButton, HelpPage.
-- 🟡 **PENDIENTE polish (esta sesión)**: persistir progreso en `tenant.settings.onboardingDoneAt`. Hoy es `localStorage`.
-
-### ✅ A0.4 — Modo demo con datos ficticios borrables (mayormente hecho)
-
-- ✅ Backend `seedDemo` + `wipeDemo` + `countDemoArtifacts`.
-- ✅ Serie `DEMO` separada para facturas demo (no contamina numeración real).
-- ✅ Permisos `tenant:demo` solo OWNER.
-- ✅ Sección "Datos demo" en SettingsPage con confirms en castellano humano.
-- ✅ `DemoBadge` en CobrosPage, FixedCostsPage, ProjectsPage, ClientsPage, InvoicesPage.
-- 🟡 **PENDIENTE (esta sesión)**: banner permanente "Modo demo activo" en AppLayout cuando `hasDemo=true`, con CTA directa a wipe.
+- ✅ **A0.3** — Tutorial guiado interactivo. Wizard ya estaba; añadido polish: persistencia de `onboardingDoneAt` en `tenant.settings` (no solo localStorage). El wizard ya no reaparece al cambiar de navegador.
+- ✅ **A0.4** — Modo demo con datos ficticios borrables. Backend ya estaba; añadido banner permanente **"Modo demo activo"** en AppLayout con CTAs directos (`ver en Ajustes` y `borrar datos demo`).
 
 ---
 
-## 🔵 SESIÓN 7 EN CURSO (2026-05-22) — la pieza comercial
+## ✅ COMPLETADO — Sesión 7 (2026-05-22, mismo branch) — la pieza comercial
 
-### 🟡 A0.5 — Página /pricing pública (P0 Diego) — EN CURSO
-
-Landing dedicada `/pricing`:
-
-- 4 planes: Free / Essential 9,90€ / Pro 19,90€ / Max 49,90€.
-- Tachados psicológicos permanentes (19,90 / 39,90 / 99,90) estilo Holded.
-- Toggle mensual/anual con -20% en anual.
-- Etiqueta "MÁS POPULAR" en Pro.
-- Tabla completa de feature gating según `project_pricing.md`.
-- Mensajes "Ahorras X€" en absoluto al lado de cada precio.
-- CTA por plan que va a /register con plan preseleccionado.
-- Stripe NO en esta iteración; CTAs van a registro o formulario de espera.
-
-Sin pricing publicado, Gainora no es vendible. Diego: "P0 absoluta".
+- ✅ **A0.5** — Página `/pricing` pública con 4 planes (Free / Essential 9,90€ / Pro 19,90€ ⭐ / Max 49,90€), tachados psicológicos permanentes, toggle mensual/anual −20%, etiqueta "MÁS POPULAR", tabla feature gating, FAQ y CTA. Diego: P0 cerrada.
 
 ---
 
-## 🟢 PRÓXIMA SESIÓN (post 22-mayo)
+## ✅ COMPLETADO — Bonus 2026-05-22
 
-### Lo más caliente — extraer de `project_roadmap_master`
+- ✅ **A0.7 UI** — Modelos 390 y 349 con interfaz (`Model390Section.tsx`, `Model349Section.tsx` en `ReportsPage`). Backend ya estaba en PR #33.
+- ✅ **G0.1** — Cerrar enum `InvoiceStatus` (eliminado `| string`). TS ahora valida estrictamente.
+- ✅ **V0.1 expandido** — `deleteClient` bloquea con mensaje claro si hay facturas (valor fiscal) o proyectos asociados. Microcopy del confirm reescrito.
+- ✅ **Refactor** — `mergeTenantSettings` extraído como función pura con 12 tests.
 
-- 🔵 **A0.7 UI** — Modelos 390 y 349 con interfaz (backend en PR #33).
-- 🟣 **M0.1** — Verifactu REAL con envío SOAP a AEAT (RD 1007/2023). Bloqueo legal post-julio 2025.
-- 🔵 **A1.8** — Asistente IA conversacional (Gemini Flash free). Vende demos.
-- 🔵 **A1.7** — Modo asesor B2B2C. Multiplica TAM x10.
-- 🟣 **M0.2** — Snap-Gasto (captura gastos por foto con IA). Diferenciador comercial fuerte.
+---
+
+## 🟢 PRÓXIMA SESIÓN (post 2026-05-22)
+
+### Bloqueos legales / comerciales urgentes
+
+- 🟣 **M0.1** — Verifactu REAL con envío SOAP a AEAT (RD 1007/2023). Bloqueo legal post-julio 2025. P0.
+- 🔵 **A1.8** — Asistente IA conversacional (Gemini Flash free). Vende demos. P1.
+- 🔵 **A1.7** — Modo asesor B2B2C. Multiplica TAM x10. P1.
+- 🟣 **M0.2** — Snap-Gasto (captura gastos por foto con IA). Diferenciador comercial fuerte. P1.
 
 ### Polish y robustez pendientes
 
-- 🟢 **V0.1 expandido** — confirmaciones en delete cliente/gasto/contrato (no solo rectificativa).
+- 🟢 **V0.1 expandido restante** — confirmaciones también para delete gasto fijo/variable, anular contrato. Hoy 2026-05-22 quedaron polish del confirm — los confirmDialog ya existen pero microcopy genérico.
 - 🟢 **V1.2** — Migrations reversibles (DOWN en todas).
 - 🟢 **V1.3** — Audit log expandido con userId+diff.
 - 🟢 **V1.4** — Encriptación at-rest NIF/IBAN con pgcrypto.
-- 🩶 **G0.1** — Quitar `| string` del enum `InvoiceStatus`.
 - 🩶 **G1.5** — Catalogar `Error 500` visibles al usuario y reemplazar.
+- 🩶 **G1.1** — Texto del botón "Crear factura" → "Nueva factura" + revisar microcopy CTAs primarios.
+
+### Pre-producción
+
+- 🔵 **Stripe integration** para suscripciones reales (post-pricing publicado).
+- 🔵 **Capturar email en `/pricing` CTAs** (waiting list) hasta que Stripe esté.
+- 🟢 IRPF hardcoded a 15% en `demoSeed.ts:540` → leer del `tenant.settings.irpfRate` (Elena).
 
 ---
 
