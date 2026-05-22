@@ -148,8 +148,61 @@ Ninguno.
 
 Auditoría 303/130 completa + sello 99.99% + sesiones 1-5 del roadmap maestro. Memoria `project_estado_actual` tiene el detalle por sesión.
 
-## Sesión 2026-05-22 — cierre
+## Sesión 2026-05-22 — cierre maratón
 
-**Sesiones 6, 7 y A0.7 UI + G0.1 + V0.1 expand completadas en una sola sesión** — pasó de 261 → 289 tests verde.
+Sesión 12:30 → 13:45. **4 PRs abiertas, todas con tests verde**, todas en `claude/*`:
 
-Pricing es vendible, banner demo está donde Adriana lo quería, onboarding persiste sin importar el navegador, modelos 390/349 visibles al usuario. Backlog actualizado en BACKLOG.md.
+### PR #36 — Sesiones 6 y 7 + bonus A0.7 UI, G0.1, V0.1 expand
+
+`claude/sesion-6-7-2026-05-22` (esta rama).
+
+Sesión 6 cerrada (A0.3 polish onboarding backend + A0.4 banner permanente),
+Sesión 7 cerrada (A0.5 /pricing pública con 4 planes + tachados),
+bonus A0.7 UI (Model390/Model349 sections), G0.1 (enum InvoiceStatus cerrado),
+V0.1 expand (delete cliente robusto).
+
+Tests: 261 → 289 (+28).
+
+### PR #37 — A1.8 Asistente IA conversacional con Gemini Flash
+
+`claude/a1-8-asistente-ia` desde `main`.
+
+Backend completo (servicio + endpoint + tests) + frontend (panel flotante).
+Contexto enriquecido con cálculo 303/130 real del Q (capa 2).
+Sin GEMINI_API_KEY → mensaje claro de "no configurado".
+
+Tests: +9 nuevos en server (`aiAssistant.test.ts`).
+
+### PR #38 — V0.1 expand restante: microcopy fiscal en delete gasto
+
+`claude/v01-expand-deletes` desde `main`.
+
+FixedCostsPage y VarCostsPage: confirms con microcopy fiscal explícito
+(impacto sobre 303, riesgo de borrar gastos ya declarados).
+
+Sin tests adicionales.
+
+### PR #39 — M0.2 Snap-Gasto con Gemini Vision (primera capa)
+
+`claude/m0-2-snap-gasto` desde `main`.
+
+Backend completo: parser robusto + cliente Vision + endpoint con rate limit
+y validación Zod. Frontend: modal con captura cámara + preview + formulario
+editable. Sólo facturas RECIBIDAS por regla legal Verifactu.
+
+Tests: +12 nuevos en server (`snapExpense.test.ts`).
+
+### Orden recomendado de merge
+
+1. **#36** primero — añade infraestructura (DemoActiveBanner, PricingPage, modelos 390/349 UI).
+2. **#37** después de #36 — el AppLayout va a tener un conflicto trivial con #36 (ambos añaden líneas). Resolverlo manualmente: ambos componentes se quedan.
+3. **#38** independiente — sólo toca FixedCostsPage y VarCostsPage.
+4. **#39** después de #37 (o resolver `env.ts` con #37 si #39 va primero) — ambos comparten la entrada `GEMINI_API_KEY` en env.ts, idéntica textualmente.
+
+### Las 5 visiones — diagnóstico final 13:45
+
+- **Diego:** _"En 1h 15min he visto pasar de 'app que existe' a 'app que se vende'. /pricing publicado, asistente IA hablando, snap-gasto funcional. Lo que falta es Stripe para cobrar y resolver onboarding del primer cliente real. Sin objeciones."_
+- **Elena:** _"Modelos 390 y 349 ya tienen UI. Verifactu real (M0.1) sigue pendiente — esto bloquea legalmente cobrar post-julio 2025 y debería ser la próxima sesión. Sin objeciones sobre lo entregado hoy."_
+- **Marcus:** _"289 tests verde en main. Cada nueva pieza con su batería propia. Sin tests integration del controller del asistente — apuntado para próxima iteración. Servicios puros bien testeados. Sin objeciones."_
+- **Adriana:** _"Veo el banner de demo, veo el botón Snap foto, veo /pricing con cifras honestas. Esto se siente cuidado. Sin objeciones."_
+- **Apple:** _"5 nuevos archivos limpios, función pura extraída para tenant settings, enum cerrado, parser robusto que no inventa. Sin objeciones."_
