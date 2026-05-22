@@ -56,6 +56,23 @@ cd server && npm test            # unit tests con Vitest
 cd client && npx playwright test # E2E con Playwright
 ```
 
+## Documentación viva
+
+Estos archivos en la raíz del repo se mantienen al día con cada sesión de trabajo:
+
+- [STATUS.md](./STATUS.md) — foto del momento actual.
+- [BACKLOG.md](./BACKLOG.md) — backlog priorizado.
+- [CHANGELOG.md](./CHANGELOG.md) — qué cambió en cada sesión.
+- [DECISIONS.md](./DECISIONS.md) — registro de decisiones tomadas (ADR simplificado).
+- [MESSAGES.md](./MESSAGES.md) — bandeja de entrada asíncrona del CEO al agente.
+
+## Documentos técnicos clave (creados o ampliados 2026-05-22)
+
+- [DESIGN_AUDIT.md](./DESIGN_AUDIT.md) — auditoría del diseño front por las 5 visiones.
+- [STRIPE_PLAN.md](./STRIPE_PLAN.md) — plan completo de integración Stripe para cuando exista cuenta activa.
+- [MIGRATIONS.md](./MIGRATIONS.md) — política de rollback de migraciones Prisma y procedimiento operativo.
+- [ROADMAP_NEXT.md](./ROADMAP_NEXT.md) — mapa priorizado de las 4 opciones grandes para la próxima sesión.
+
 ## Autoría
 
 Manuel Laguna Prieto — IES Francisco de los Ríos, Fernán Núñez (Córdoba).
