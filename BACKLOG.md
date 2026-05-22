@@ -1,7 +1,7 @@
 # Backlog Gainora
 
 > Lista priorizada viva, sincronizada con la **fuente única de verdad** `project_roadmap_master`.
-> Actualizado: 2026-05-22 13:15.
+> Actualizado: 2026-05-22 17:20.
 
 **Filosofía**: ver [DECISIONS.md](./DECISIONS.md) y la memoria `feedback_filosofia`.
 **Principio 0:** perfeccionar lo simple antes que añadir lo ambicioso.
@@ -51,12 +51,34 @@ PRs #17–#26 cerraron auditoría 303/130 y consiguieron los 5 criterios del sel
 
 ---
 
-## ✅ COMPLETADO — Bonus 2026-05-22
+## ✅ COMPLETADO — Bonus primera sesión (PRs #36-#42)
 
-- ✅ **A0.7 UI** — Modelos 390 y 349 con interfaz (`Model390Section.tsx`, `Model349Section.tsx` en `ReportsPage`). Backend ya estaba en PR #33.
-- ✅ **G0.1** — Cerrar enum `InvoiceStatus` (eliminado `| string`). TS ahora valida estrictamente.
-- ✅ **V0.1 expandido** — `deleteClient` bloquea con mensaje claro si hay facturas (valor fiscal) o proyectos asociados. Microcopy del confirm reescrito.
-- ✅ **Refactor** — `mergeTenantSettings` extraído como función pura con 12 tests.
+- ✅ **A0.7 UI** — Modelos 390 y 349 con interfaz (`Model390Section.tsx`, `Model349Section.tsx` en `ReportsPage`).
+- ✅ **G0.1** — Cerrar enum `InvoiceStatus` (eliminado `| string`).
+- ✅ **V0.1 expandido** — `deleteClient` bloquea con mensaje claro.
+- ✅ **A1.8** — Asistente IA conversacional con Gemini Flash (PR #37, 3 capas).
+- ✅ **V0.1 microcopy** — Confirms fiscales en delete coste fijo/variable (PR #38).
+- ✅ **M0.2** — Snap-Gasto con Gemini Vision (PR #39, 12 tests).
+- ✅ **V1.2 docs** — Política rollback migrations + script (PRs #40 y #42).
+- ✅ **G1.1** — Microcopy "Nuevo X" + greeting cultural España (PR #41).
+
+---
+
+## ✅ COMPLETADO — Segunda sesión 2026-05-22 14:25 → 17:15 (PRs #43-#56)
+
+- ✅ **Waitlist** — Schema + endpoint + WaitlistModal + email automático Resend (PR #43).
+- ✅ **PWA** — manifest, sw.js, icons, meta tags iOS. Instalable en móvil (PR #44).
+- ✅ **Snap-Gasto fixtures** — 10 tests realistas adicionales (PR #45).
+- ✅ **M0.1 Verifactu skeleton** — schema + payload XML con 12 tests (PR #46). Falta envío SOAP.
+- ✅ **V1.3 Audit log middleware** — registro async de writes (PR #47, 10 tests).
+- ✅ **V1.3 UI Audit log** — página `/actividad` para OWNER (PR #49).
+- ✅ **DESIGN_AUDIT** — auditoría 5 visiones + tweaks landing (PR #50).
+- ✅ **DESIGN_AUDIT propuesta 4** — "Sobre el equipo" tras Hero (PR #53).
+- ✅ **STRIPE_PLAN.md** — plan completo sin código (PR #51).
+- ✅ **ROADMAP_NEXT.md** — 4 opciones grandes A/B/C/D (PR #54).
+- ✅ **A1.5 Modelo 347** — backend + endpoint + 16 tests (PR #55).
+- ✅ **README** — índice de docs (PR #56).
+- ✅ **Workflows email** — dos cierres humanos enviados a Manuel (PRs #48 y #52 mergeadas).
 
 ---
 
