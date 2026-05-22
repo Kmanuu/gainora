@@ -6,7 +6,73 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Unreleased]
 
-### Sesión 2026-05-22 — Sesión 6 + Sesión 7 del roadmap maestro + bonus
+### Sesión 2026-05-22 — sesión maratón con 7 PRs simultáneas
+
+Sesión 12:30 → 14:10 (100 minutos efectivos). Todas las PRs en ramas `claude/*`, tests verde local en cada commit.
+
+#### PR #36 (esta rama) — Sesiones 6 y 7 + bonus
+
+- **A0.5** /pricing pública con 4 planes y tachados psicológicos.
+- **A0.4** banner "Modo demo activo" en AppLayout.
+- **A0.3** persistir onboarding en `tenant.settings`.
+- **A0.7 UI** secciones Model390 y Model349 (backend ya en PR #33).
+- **G0.1** enum `InvoiceStatus` cerrado.
+- **V0.1 expand** delete cliente robusto con mensaje fiscal.
+
+#### PR #37 — A1.8 Asistente IA conversacional (3 capas)
+
+- Backend `services/aiAssistant.ts` + endpoint `POST /v1/ai/ask` + rate limit dedicado.
+- Frontend `AssistantPanel.tsx` con botón flotante en AppLayout.
+- Capa 2: contexto enriquecido con cálculo 303/130 real del Q.
+- Capa 3: system prompt con conocimientos AEAT base (plazos, IRPF 7%/15%, Art. 109.2, Verifactu RD 1007/2023).
+- `GET /v1/ai/status` para detectar capacidades activas.
+
+#### PR #38 — V0.1 expand microcopy
+
+- Confirms de delete coste fijo / variable con copy fiscal explícito sobre impacto en 303.
+
+#### PR #39 — M0.2 Snap-Gasto con Gemini Vision
+
+- Backend `services/snapExpense.ts` con parser robusto.
+- Endpoint `POST /v1/snap-expense` con auth + Zod + rate limit.
+- Frontend `SnapExpenseDialog.tsx` con captura cámara móvil + preview + formulario editable.
+- Sólo facturas RECIBIDAS por regla legal Verifactu.
+
+#### PR #40 — V1.2 Política de rollback de migrations (docs)
+
+- `DECISIONS.md` con política permanente y entrada de sesión maratón.
+- `MIGRATIONS.md` con guía operativa, patrón `-- ROLLBACK:` obligatorio, inventario de las 13 migrations pendientes de retrofit.
+
+#### PR #41 — G1.1 microcopy consistencia + greeting cultural
+
+- `IssuesPanel`: actionLabel "Crear inconveniente" → "Nuevo inconveniente".
+- `format.greeting()` ajusta cortes a convención española (14h / 21h).
+- +6 tests con `vi.useFakeTimers()`.
+
+#### PR #42 — V1.2 código: verify-migration-down.sh
+
+- Script bash que aplica `-- ROLLBACK:`, re-aplica la migration up, compara schema. Marcus aprobado.
+
+### Tests del día
+
+261 → **289 verde** (+28) en `main` tras mergear todo:
+
+- +12 server `tenantSettings.test.ts` (PR #36).
+- +9 server `aiAssistant.test.ts` (PR #37).
+- +12 server `snapExpense.test.ts` (PR #39).
+- +6 client `format.test.ts` greeting (PR #41).
+- +16 client `PricingPage.test.ts` (PR #36).
+- +1 server `aiAssistant.test.ts` knowledge base (PR #37 capa 3).
+
+### Las 5 visiones — diagnóstico final
+
+- **Diego:** _de "app que existe" a "app que se vende" en 100 minutos. Pricing publicado + asistente IA + snap-gasto + UI fiscal completa. Falta Stripe y M0.1 Verifactu real para producción._
+- **Marcus:** _289 tests verde. Funciones puras, dep injection, política de rollback documentada + script. Sin objeciones._
+- **Elena:** _UI de 390/349 cierra el ciclo anual. System prompt del asistente cita normativa correcta. Falta M0.1 Verifactu real envío SOAP._
+- **Apple:** _Cada feature limpia, sin sobre-ingeniería, tipos cerrados, helpers extraídos. Sin objeciones._
+- **Adriana:** _Banner demo + /pricing honesto + snap-gasto + microcopy fiscal en deletes. Esto se siente cuidado. Sin objeciones._
+
+### Antes de la sesión maratón
 
 - **A0.5 (P0 Diego)** — `client/src/pages/PricingPage.tsx`: nueva página pública `/pricing` con 4 planes (Free, Essential 9,90€, Pro 19,90€ ⭐, Max 49,90€), tachados psicológicos permanentes estilo Holded, toggle mensual/anual con −20%, tabla feature gating completa, FAQ y CTA final. Ruta `/pricing` pública en el router. Link desde la landing.
 - **A0.4 polish (P0 Adriana)** — `client/src/components/DemoActiveBanner.tsx`: banner permanente sticky en AppLayout cuando hay datos demo cargados. CTAs "Ver en Ajustes" y "Borrar datos demo" con `useConfirm`. Reacciona al evento `gainora:demo-changed` emitido por SettingsPage y OnboardingWizard.
