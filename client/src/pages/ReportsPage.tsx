@@ -24,6 +24,9 @@ import Button from '@/components/ui/Button';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import { useToast } from '@/components/ui/Toast';
 import TaxSummarySection from '@/components/reports/TaxSummarySection';
+import Model390Section from '@/components/reports/Model390Section';
+import Model349Section from '@/components/reports/Model349Section';
+import Model347Section from '@/components/reports/Model347Section';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -446,8 +449,21 @@ export default function ReportsPage() {
         </div>
       </Card>
 
-      {/* Resumen fiscal del trimestre */}
+      {/* Resumen fiscal del trimestre — 303 y 130 */}
       <TaxSummarySection />
+
+      {/* Modelo 349 — intracomunitarias del trimestre en curso por defecto.
+          El usuario puede cambiarlo desde la propia sección si lo necesita. */}
+      <Model349Section
+        year={new Date().getFullYear()}
+        quarter={(Math.floor(new Date().getMonth() / 3) + 1) as 1 | 2 | 3 | 4}
+      />
+
+      {/* Modelo 390 — cierre anual del año en curso. */}
+      <Model390Section />
+
+      {/* Modelo 347 — operaciones anuales con terceros > 3.005,06€. */}
+      <Model347Section year={new Date().getFullYear()} />
     </div>
   );
 }

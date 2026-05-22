@@ -19,6 +19,7 @@ import type { ReactNode } from 'react';
 // autenticados.
 const LandingPage = lazy(() => import('@/pages/LandingPage'));
 const LegalPage = lazy(() => import('@/pages/LegalPage'));
+const PricingPage = lazy(() => import('@/pages/PricingPage'));
 const ProjectsPage = lazy(() => import('@/pages/ProjectsPage'));
 const HorasPage = lazy(() => import('@/pages/HorasPage'));
 const FixedCostsPage = lazy(() => import('@/pages/FixedCostsPage'));
@@ -87,6 +88,17 @@ export const router = createBrowserRouter([
           <LandingPage />
         </L>
       </RequireGuest>
+    ),
+  },
+
+  // Página pública de pricing — accesible logueado o no.
+  // Una URL canónica para campañas, ads y compartir con inversores.
+  {
+    path: '/pricing',
+    element: (
+      <L>
+        <PricingPage />
+      </L>
     ),
   },
 

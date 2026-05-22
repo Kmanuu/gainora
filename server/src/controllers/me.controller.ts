@@ -3,9 +3,11 @@
 // ============================================================================
 
 import { Request, Response } from 'express';
+import { Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import prisma from '../lib/prisma.js';
 import { AppError } from '../middleware/errorHandler.js';
+import { mergeTenantSettings, type TenantSettings } from '../services/tenantSettings.js';
 
 // ---------------------------------------------------------------------------
 // GET /api/v1/me — Devuelve usuario + tenant del token
@@ -65,36 +67,21 @@ export async function updateTenant(req: Request, res: Response) {
     taxId,
     billing,
     taxOverrides,
+    onboardingDoneAt,
   } = req.body;
 
-  // Merge de settings: solo sobreescribimos `billing` y `taxOverrides`
-  // cuando vienen en el body. El merge es PROFUNDO para taxOverrides:
-  // si llega { model130: { 2026: { 1: 250 } } }, se fusiona con lo
-  // existente en lugar de reemplazar todo el árbol.
-  let mergedSettings: any | undefined;
-  if (billing !== undefined || taxOverrides !== undefined) {
+  // Merge de settings: ver `services/tenantSettings.ts` para la política.
+  let mergedSettings: TenantSettings | undefined;
+  if (billing !== undefined || taxOverrides !== undefined || onboardingDoneAt !== undefined) {
     const current = await prisma.tenant.findUnique({
       where: { id: tenantId },
       select: { settings: true },
     });
-    const settings = (current?.settings ?? {}) as Record<string, any>;
-    mergedSettings = { ...settings };
-    if (billing !== undefined) {
-      mergedSettings.billing = { ...(settings.billing ?? {}), ...billing };
-    }
-    if (taxOverrides !== undefined) {
-      const prev = (settings.taxOverrides ?? {}) as Record<string, any>;
-      const merged: Record<string, any> = { ...prev };
-      if (taxOverrides.model130) {
-        const prev130 = (prev.model130 ?? {}) as Record<string, any>;
-        const next130: Record<string, any> = { ...prev130 };
-        for (const [year, qs] of Object.entries(taxOverrides.model130)) {
-          next130[year] = { ...(prev130[year] ?? {}), ...(qs as Record<string, number>) };
-        }
-        merged.model130 = next130;
-      }
-      mergedSettings.taxOverrides = merged;
-    }
+    mergedSettings = mergeTenantSettings(current?.settings as TenantSettings | null, {
+      billing,
+      taxOverrides,
+      onboardingDoneAt,
+    });
   }
 
   const updated = await prisma.tenant.update({
@@ -107,7 +94,9 @@ export async function updateTenant(req: Request, res: Response) {
       ...(costingMode !== undefined && { costingMode }),
       ...(reliabilityMinHours !== undefined && { reliabilityMinHours }),
       ...(taxCriterion !== undefined && { taxCriterion }),
-      ...(mergedSettings !== undefined && { settings: mergedSettings }),
+      ...(mergedSettings !== undefined && {
+        settings: mergedSettings as Prisma.InputJsonValue,
+      }),
     },
     select: {
       id: true,
