@@ -5,7 +5,7 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { requireAuth } from '../middleware/auth.js';
-import { postAsk } from '../controllers/ai.controller.js';
+import { postAsk, getStatus } from '../controllers/ai.controller.js';
 
 const router = Router();
 
@@ -19,6 +19,10 @@ const aiLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: { message: 'Demasiadas preguntas seguidas. Espera unos segundos.' } },
 });
+
+// Status es sólo de lectura y sin rate limit dedicado — el limiter global
+// del API ya protege contra abuso. Devuelve el mismo dato a cualquier usuario.
+router.get('/status', requireAuth, getStatus);
 
 router.post('/ask', requireAuth, aiLimiter, postAsk);
 

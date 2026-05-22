@@ -9,9 +9,25 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
 import prisma from '../lib/prisma.js';
+import { env } from '../config/env.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { ask, type AssistantMessage, type TenantContextSummary } from '../services/aiAssistant.js';
 import { computeTaxSummary } from './dashboard.controller.js';
+
+// GET /v1/ai/status — capacidades IA activas en este server.
+// El frontend lo lee para mostrar el botón con badge "configurado" o un
+// aviso "pídeselo al admin" en lugar de descubrirlo al primer click.
+export async function getStatus(_req: Request, res: Response) {
+  const configured = Boolean(env.GEMINI_API_KEY);
+  res.json({
+    success: true,
+    capabilities: {
+      assistant: configured, // A1.8
+      snapExpense: configured, // M0.2 (misma key Gemini)
+    },
+    needsConfig: configured ? [] : ['GEMINI_API_KEY'],
+  });
+}
 
 const askSchema = z.object({
   question: z.string().min(1).max(2_000),
