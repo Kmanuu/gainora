@@ -2,7 +2,9 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-22 16:15 — **20 PRs abiertas (#36-#53, #48 y #52 mergeadas) · día COMPLETO con dos sesiones consecutivas · ~360+ tests verde en local**
+**Última actualización:** 2026-05-22 16:50 — **22 PRs hoy (#36-#55, #48 y #52 mergeadas para workflows email) · día COMPLETO con dos sesiones consecutivas · ~380+ tests verde en local**
+
+PRs nuevas tras las anteriores #43-#53: **#54** ROADMAP_NEXT.md (mapa priorizado para próxima sesión con 4 opciones grandes A/B/C/D) y **#55** Modelo 347 anual de operaciones >3.005,06€ (Elena P0, +16 tests).
 
 ---
 
