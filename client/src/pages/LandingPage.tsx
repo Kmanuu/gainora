@@ -4,13 +4,17 @@ import { GainoraWordmark } from '@/components/brand/GainoraLogo';
 import './LandingPage.css';
 
 // ── Brand tokens ─────────────────────────────────────────────────────────────
+// Tras la auditoría de las 5 visiones (DESIGN_AUDIT.md, 2026-05-22):
+// suavizamos el fondo oscuro y reducimos el peso del indigo para que la
+// landing pública sea menos "tech-bro startup" y más "producto fiscal serio".
+// El indigo queda en accent (sólo para combos puntuales — botones, hover).
 const BRAND = {
-  bg: '#050816',
-  bgElevated: '#0A0F1F',
+  bg: '#0A0F1F', // Era #050816 — menos cinematográfico, más navy.
+  bgElevated: '#10162B',
   primary: '#0A84FF', // Apple blue, mismo del producto
   primaryHover: '#409CFF',
-  accent: '#5E5CE6', // Apple indigo
-  glow: '#00D4FF',
+  accent: '#5E5CE6', // Apple indigo — uso restringido, no en H1.
+  glow: '#0A84FF', // Era #00D4FF cyan — coherencia con el primary.
   success: '#30D158',
   warn: '#FF9F0A',
   text: '#F5F7FA',
@@ -20,7 +24,7 @@ const BRAND = {
   border: 'rgba(255,255,255,0.06)',
   borderStrong: 'rgba(255,255,255,0.10)',
   surface: 'rgba(255,255,255,0.02)',
-  surfaceRaised: 'rgba(10,15,31,0.92)',
+  surfaceRaised: 'rgba(16,22,43,0.92)',
 };
 
 // ── Hooks ────────────────────────────────────────────────────────────────────
@@ -1823,45 +1827,55 @@ const PricingSection = () => {
   );
 };
 
-// ── Section: Creator + Footer ────────────────────────────────────────────────
-const CreatorAndFooter = () => {
+// ── Section: Creator (separado del footer tras DESIGN_AUDIT.md 2026-05-22) ──
+// Diego + Adriana: "la confianza la da la persona, no la tecnología".
+// Esta sección sube ahora justo después del Hero para que el visitante
+// vea el rostro humano detrás antes de entrar en producto técnico.
+const CreatorSection = () => {
   const navigate = useNavigate();
   return (
+    <section
+      id="about"
+      style={{
+        padding: '80px 24px',
+        position: 'relative',
+        textAlign: 'center',
+        overflow: 'hidden',
+      }}
+    >
+      <FadeUp style={{ position: 'relative', zIndex: 2, maxWidth: 620, margin: '0 auto' }}>
+        <Pill>Sobre el equipo</Pill>
+        <h2
+          style={{
+            fontSize: 'clamp(28px, 3.8vw, 44px)',
+            fontWeight: 700,
+            letterSpacing: '-.025em',
+            marginBottom: 20,
+            lineHeight: 1.15,
+          }}
+        >
+          Construido por un autónomo,
+          <br />
+          para autónomos.
+        </h2>
+        <p style={{ color: BRAND.textMuted, fontSize: 16, lineHeight: 1.75, marginBottom: 28 }}>
+          Gainora es un proyecto independiente, sin capital riesgo ni equipo de marketing. Once
+          sprints de refactor y un objetivo claro: que cualquier autónomo entienda cuánto vale su
+          hora y llegue al gestor con todo cuadrado.
+        </p>
+        <Btn onClick={() => navigate('/register')}>
+          Probar la app <Ic n="arrow" c={BRAND.text} s={15} />
+        </Btn>
+      </FadeUp>
+    </section>
+  );
+};
+
+// ── Section: Footer (extraído de CreatorAndFooter) ───────────────────────────
+const Footer = () => {
+  return (
     <>
-      <section
-        id="about"
-        style={{
-          padding: '100px 24px',
-          position: 'relative',
-          textAlign: 'center',
-          overflow: 'hidden',
-        }}
-      >
-        <FadeUp style={{ position: 'relative', zIndex: 2, maxWidth: 620, margin: '0 auto' }}>
-          <Pill>Sobre el equipo</Pill>
-          <h2
-            style={{
-              fontSize: 'clamp(28px, 3.8vw, 48px)',
-              fontWeight: 800,
-              letterSpacing: '-.03em',
-              marginBottom: 22,
-              lineHeight: 1.1,
-            }}
-          >
-            Construido por un autónomo,
-            <br />
-            para autónomos.
-          </h2>
-          <p style={{ color: BRAND.textMuted, fontSize: 16, lineHeight: 1.8, marginBottom: 36 }}>
-            Gainora es un proyecto independiente, sin capital riesgo ni equipo de marketing. Once
-            sprints de refactor y un objetivo claro: que cualquier autónomo entienda cuánto vale su
-            hora y llegue al gestor con todo cuadrado.
-          </p>
-          <Btn onClick={() => navigate('/register')}>
-            Probar la app <Ic n="arrow" c={BRAND.text} s={15} />
-          </Btn>
-        </FadeUp>
-      </section>
+      <></>
 
       <footer
         style={{
@@ -2008,11 +2022,12 @@ export default function LandingPage() {
     <div className="landing-page">
       <Navbar />
       <Hero />
+      <CreatorSection />
       <TrustStrip />
       <FlowSection />
       <FiscalSection />
       <PricingSection />
-      <CreatorAndFooter />
+      <Footer />
     </div>
   );
 }
