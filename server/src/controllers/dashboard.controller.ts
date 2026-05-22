@@ -26,6 +26,7 @@ import {
   buildTaxBreakdown,
   buildAnnualSummary390,
   buildModel349,
+  buildModel100,
   computeIncome,
   type TaxSummaryData,
   type TaxCriterion,
@@ -1066,6 +1067,88 @@ export async function getModel349(req: Request, res: Response, next: NextFunctio
       })),
     }));
     const data = buildModel349({ year, quarter, criterion, invoices });
+    res.json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// ===========================================================================
+// GET /api/v1/dashboard/tax-summary/100?year=YYYY  (Modelo 100 INDICATIVO)
+// ===========================================================================
+// Elena: "GOLPE EN LA MESA". Cálculo simplificado de la renta IRPF
+// anual con tramos progresivos 2024. NO sustituye el borrador real
+// de la AEAT — bandera isIndicative obligatoria en el output.
+export async function getModel100(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const tenantId = req.user!.tenantId;
+    const yearStr = String(req.query.year ?? new Date().getFullYear());
+    const year = parseInt(yearStr, 10);
+    if (!Number.isFinite(year)) {
+      res.status(400).json({ error: { message: 'Año inválido' } });
+      return;
+    }
+    const yearStart = new Date(Date.UTC(year, 0, 1));
+    const yearEnd = new Date(Date.UTC(year + 1, 0, 1));
+
+    const [tenant, invoicesRaw, fixedCostsRaw, varCostsRaw] = await Promise.all([
+      prisma.tenant.findUnique({
+        where: { id: tenantId },
+        select: { settings: true },
+      }),
+      prisma.invoice.findMany({
+        where: {
+          tenantId,
+          status: { in: ['ISSUED', 'PAID'] },
+          issueDate: { gte: yearStart, lt: yearEnd },
+        },
+      }),
+      prisma.fixedCost.findMany({ where: { tenantId, isActive: true } }),
+      prisma.variableCost.findMany({
+        where: { tenantId, date: { gte: yearStart, lt: yearEnd } },
+      }),
+    ]);
+
+    // Ingresos netos del año (subtotalNet — sin IVA).
+    const netIncome = invoicesRaw.reduce((sum, inv) => sum + Number(inv.subtotalNet), 0);
+    // IRPF retenido en todas las facturas.
+    const irpfWithheld = invoicesRaw.reduce((sum, inv) => sum + Number(inv.totalIrpf), 0);
+
+    // Gastos deducibles: variableCosts del año + 12 meses de fixedCosts.
+    // (Simplificación: no proratemos por periodos parciales del año.)
+    const variableExpenses = varCostsRaw.reduce(
+      (sum, vc) => sum + Number(vc.amount) * (vc.quantity == null ? 1 : Number(vc.quantity)),
+      0,
+    );
+    const fixedExpensesAnnual = fixedCostsRaw.reduce((sum, fc) => {
+      const monthly =
+        fc.frequency === 'YEARLY'
+          ? Number(fc.amount) / 12
+          : fc.frequency === 'QUARTERLY'
+            ? Number(fc.amount) / 3
+            : Number(fc.amount);
+      return sum + monthly * 12;
+    }, 0);
+    const deductibleExpenses = variableExpenses + fixedExpensesAnnual;
+
+    // Pagos fraccionados del 130 ya presentados (taxOverrides.model130).
+    const settingsObj = (tenant?.settings ?? {}) as Record<string, unknown>;
+    const taxOverrides = (settingsObj.taxOverrides ?? {}) as {
+      model130?: Record<string, Record<string, number>>;
+    };
+    const overridesYear = taxOverrides.model130?.[String(year)] ?? {};
+    const previousQuarterlyPayments = Object.values(overridesYear).reduce(
+      (sum, v) => sum + (typeof v === 'number' && v > 0 ? v : 0),
+      0,
+    );
+
+    const data = buildModel100({
+      year,
+      netIncome,
+      deductibleExpenses,
+      irpfWithheld,
+      previousQuarterlyPayments,
+    });
     res.json({ success: true, data });
   } catch (error) {
     next(error);
