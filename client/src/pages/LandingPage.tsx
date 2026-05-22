@@ -1827,45 +1827,55 @@ const PricingSection = () => {
   );
 };
 
-// ── Section: Creator + Footer ────────────────────────────────────────────────
-const CreatorAndFooter = () => {
+// ── Section: Creator (separado del footer tras DESIGN_AUDIT.md 2026-05-22) ──
+// Diego + Adriana: "la confianza la da la persona, no la tecnología".
+// Esta sección sube ahora justo después del Hero para que el visitante
+// vea el rostro humano detrás antes de entrar en producto técnico.
+const CreatorSection = () => {
   const navigate = useNavigate();
   return (
+    <section
+      id="about"
+      style={{
+        padding: '80px 24px',
+        position: 'relative',
+        textAlign: 'center',
+        overflow: 'hidden',
+      }}
+    >
+      <FadeUp style={{ position: 'relative', zIndex: 2, maxWidth: 620, margin: '0 auto' }}>
+        <Pill>Sobre el equipo</Pill>
+        <h2
+          style={{
+            fontSize: 'clamp(28px, 3.8vw, 44px)',
+            fontWeight: 700,
+            letterSpacing: '-.025em',
+            marginBottom: 20,
+            lineHeight: 1.15,
+          }}
+        >
+          Construido por un autónomo,
+          <br />
+          para autónomos.
+        </h2>
+        <p style={{ color: BRAND.textMuted, fontSize: 16, lineHeight: 1.75, marginBottom: 28 }}>
+          Gainora es un proyecto independiente, sin capital riesgo ni equipo de marketing. Once
+          sprints de refactor y un objetivo claro: que cualquier autónomo entienda cuánto vale su
+          hora y llegue al gestor con todo cuadrado.
+        </p>
+        <Btn onClick={() => navigate('/register')}>
+          Probar la app <Ic n="arrow" c={BRAND.text} s={15} />
+        </Btn>
+      </FadeUp>
+    </section>
+  );
+};
+
+// ── Section: Footer (extraído de CreatorAndFooter) ───────────────────────────
+const Footer = () => {
+  return (
     <>
-      <section
-        id="about"
-        style={{
-          padding: '100px 24px',
-          position: 'relative',
-          textAlign: 'center',
-          overflow: 'hidden',
-        }}
-      >
-        <FadeUp style={{ position: 'relative', zIndex: 2, maxWidth: 620, margin: '0 auto' }}>
-          <Pill>Sobre el equipo</Pill>
-          <h2
-            style={{
-              fontSize: 'clamp(28px, 3.8vw, 48px)',
-              fontWeight: 800,
-              letterSpacing: '-.03em',
-              marginBottom: 22,
-              lineHeight: 1.1,
-            }}
-          >
-            Construido por un autónomo,
-            <br />
-            para autónomos.
-          </h2>
-          <p style={{ color: BRAND.textMuted, fontSize: 16, lineHeight: 1.8, marginBottom: 36 }}>
-            Gainora es un proyecto independiente, sin capital riesgo ni equipo de marketing. Once
-            sprints de refactor y un objetivo claro: que cualquier autónomo entienda cuánto vale su
-            hora y llegue al gestor con todo cuadrado.
-          </p>
-          <Btn onClick={() => navigate('/register')}>
-            Probar la app <Ic n="arrow" c={BRAND.text} s={15} />
-          </Btn>
-        </FadeUp>
-      </section>
+      <></>
 
       <footer
         style={{
@@ -2012,11 +2022,12 @@ export default function LandingPage() {
     <div className="landing-page">
       <Navbar />
       <Hero />
+      <CreatorSection />
       <TrustStrip />
       <FlowSection />
       <FiscalSection />
       <PricingSection />
-      <CreatorAndFooter />
+      <Footer />
     </div>
   );
 }
