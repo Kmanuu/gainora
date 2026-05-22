@@ -587,3 +587,29 @@ model IdempotencyKey {
   @@index([expiresAt])
   @@map("idempotency_keys")
 }
+
+/// Lista de espera de usuarios interesados en planes de pago de Gainora.
+/// Captura email + plan deseado desde la página /pricing pública.
+/// Sirve hasta que Stripe Checkout esté integrado — cuando llegue, migramos
+/// estos emails al flujo de checkout real y notificamos a la lista.
+///
+/// No vinculado a Tenant porque el usuario aún no se ha registrado.
+model WaitlistSubscription {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String
+  /// Plan al que apuntaba el click: 'essential' / 'pro' / 'max'. Permite
+  /// ordenar por intención de compra cuando contactemos.
+  plan      String
+  /// Ciclo deseado: 'monthly' / 'annual'.
+  cycle     String?
+  /// Para analítica: de qué URL venía. UTM, referrer, etc.
+  source    String?
+  notes     String?
+  /// Si ya fue invitada al beta de pago.
+  notified  Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([email, plan])
+  @@index([createdAt])
+  @@map("waitlist_subscriptions")
+}
