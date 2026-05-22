@@ -63,10 +63,12 @@ export function fmtCurrency(n: number, decimals = 2) {
   return `${fmt(n, decimals)} €`;
 }
 
-/** Devuelve saludo según la hora */
+/** Devuelve saludo según la hora.
+ *  Convención española: tarde empieza tras la comida (14h), noche tras la
+ *  cena (21h). Antes el corte era 13/20, sonaba algo rígido. */
 export function greeting() {
   const h = new Date().getHours();
-  if (h < 13) return 'Buenos días';
-  if (h < 20) return 'Buenas tardes';
+  if (h < 14) return 'Buenos días';
+  if (h < 21) return 'Buenas tardes';
   return 'Buenas noches';
 }

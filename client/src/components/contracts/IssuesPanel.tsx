@@ -166,7 +166,7 @@ export default function IssuesPanel({ contractId }: { contractId: string }) {
           icon={<AlertOctagon className="w-7 h-7 text-[var(--color-blue)]" strokeWidth={1.6} />}
           title="Sin inconvenientes"
           description="Cuando algo no salga como esperabas (avería, reclamación, soporte adicional...) crea un ticket aquí. Las horas y costes que registres se imputarán al inconveniente, no al contrato general."
-          actionLabel="Crear inconveniente"
+          actionLabel="Nuevo inconveniente"
           actionIcon={<Plus className="w-4 h-4" />}
           onAction={openCreate}
         />
