@@ -11,6 +11,7 @@ import { z } from 'zod';
 import prisma from '../lib/prisma.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { ask, type AssistantMessage, type TenantContextSummary } from '../services/aiAssistant.js';
+import { computeTaxSummary } from './dashboard.controller.js';
 
 const askSchema = z.object({
   question: z.string().min(1).max(2_000),
@@ -62,7 +63,10 @@ async function buildContextForTenant(tenantId: string): Promise<TenantContextSum
 
   // Agregados del año en curso. Evitamos cargar facturas individuales para
   // no acabar mandando NIFs y emails de terceros al modelo en el contexto.
-  const [issuedAgg, pendingAgg] = await Promise.all([
+  // El cálculo fiscal del Q en curso lo delegamos en `computeTaxSummary` —
+  // misma función que sirve al dashboard, así el asistente ve EXACTAMENTE
+  // lo mismo que el usuario abre en pantalla.
+  const [issuedAgg, pendingAgg, taxSummary] = await Promise.all([
     prisma.invoice.aggregate({
       where: {
         tenantId,
@@ -82,7 +86,15 @@ async function buildContextForTenant(tenantId: string): Promise<TenantContextSum
       _count: true,
       _sum: { totalGross: true },
     }),
+    // computeTaxSummary lanza si no hay tenant (lo verificamos arriba).
+    // Si por alguna razón fallara (datos inconsistentes), tratamos como
+    // contexto degradado en lugar de tumbar la respuesta al usuario.
+    computeTaxSummary(tenantId, year, quarter).catch(() => null),
   ]);
+
+  const model303Result = taxSummary?.model303.result ?? 0;
+  const model303Status = taxSummary?.model303.status ?? 'TO_PAY';
+  const model130Estimate = taxSummary?.model130.estimate ?? 0;
 
   return {
     tenantName: tenant.name,
@@ -93,15 +105,11 @@ async function buildContextForTenant(tenantId: string): Promise<TenantContextSum
       pendingCollections: pendingAgg._count,
       pendingCollectionsAmount: Number(pendingAgg._sum.totalGross ?? 0),
     },
-    // Para la primera capa NO calculamos el 303 / 130 a la pregunta —
-    // sería caro y bloqueante. Devolvemos valores neutros y el modelo,
-    // si necesita la cifra exacta, indicará al usuario que abra el módulo
-    // fiscal. Iteración 2 puede inyectar el cálculo real.
     taxCurrent: {
       quarter,
-      model303Result: 0,
-      model303Status: 'TO_PAY',
-      model130Estimate: 0,
+      model303Result,
+      model303Status,
+      model130Estimate,
     },
     upcomingDeadlines: nextDeadlinesPlaceholder(quarter, year),
   };
