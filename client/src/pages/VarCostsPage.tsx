@@ -16,13 +16,13 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import { api } from '@/lib/api';
-import { exportCsv } from '@/lib/csv';
 import { fmt, fmtCurrency, fmtDate, toNum } from '@/lib/format';
 import { partBreakdown } from '@/lib/profitability';
 import type { VarCost, Project } from '@/types';
 import Card from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
+import CsvExportButton from '@/components/export/CsvExportButton';
 import Modal from '@/components/ui/Modal';
 import Input from '@/components/ui/Input';
 import Select from '@/components/ui/Select';
@@ -268,32 +268,10 @@ export default function VarCostsPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {costs.length > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              icon={<Download className="w-4 h-4" strokeWidth={2} />}
-              onClick={() => {
-                const prefix = tenant?.name
-                  ? `${tenant.name.toLowerCase().replace(/\s+/g, '-')}-`
-                  : '';
-                exportCsv(
-                  `${prefix}costes-variables-gainora`,
-                  [
-                    { header: 'Nombre', value: (c: VarCost) => c.name },
-                    { header: 'Importe', value: (c: VarCost) => c.amount },
-                    { header: 'Fecha', value: (c: VarCost) => c.date.slice(0, 10) },
-                    { header: 'Proyecto', value: (c: VarCost) => c.project?.name ?? '' },
-                    { header: 'Categoría', value: (c: VarCost) => c.category ?? '' },
-                  ],
-                  filteredCosts,
-                );
-                toast('success', `${filteredCosts.length} costes exportados`);
-              }}
-            >
-              <span className="hidden sm:inline">Exportar</span>
-            </Button>
-          )}
+          <CsvExportButton
+            endpoint="/v1/variable-costs/export.csv"
+            defaultFilename="gainora-gastos.csv"
+          />
           <Button
             variant="primary"
             icon={<Plus className="w-4 h-4" strokeWidth={2.5} />}
