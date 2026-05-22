@@ -90,7 +90,27 @@ Contasimple parcial).
 
 ---
 
-### Opción C: Modo asesor B2B2C (3-4 días) — Diego vota también C
+### ~~Opción C: Modo asesor B2B2C~~ — **YA HECHO (tercera sesión 2026-05-22)**
+
+**Implementado en PRs #57 + #58 + #59 tras la sesión 14:25 → 17:15.** El
+modo asesor B2B2C ya está completo a falta del switcher de tenant activo
+(que requiere lifting state en AuthContext y JWT re-emit; ~1h adicional
+en una próxima sesión).
+
+Entregables:
+
+- Schema + 4 endpoints + 16 tests del servicio puro (PR #57).
+- Página /asesor con lista de clientes + modal invitar + URL copiable (PR #58).
+- Email automático de invitación vía Resend con escape HTML defensivo (PR #59).
+
+El flujo end-to-end funciona: el ASESOR invita por email → cliente
+recibe URL personalizada → cliente OWNER acepta con email match →
+AsesorTenantAccess marca acceso activo → asesor lista sus clientes desde
+/asesor. Sólo falta el switcher de tenant activo en el header.
+
+---
+
+### Opción C original (referencia histórica): Modo asesor B2B2C (3-4 días) — Diego vota también C
 
 **Por qué primero**: multiplica TAM x10. Asesorías fiscales gestionan
 10-200 clientes cada una. Si una asesoría usa Gainora, son 10-200
@@ -168,7 +188,10 @@ intimidación. Mejor conversión.
 - **Apple**: lo que sea, una cosa a la vez. No empezar dos y dejarlas
   a medias.
 
-## Mi recomendación (síntesis)
+## Mi recomendación tras la sesión maratón (síntesis actualizada)
+
+Como **C ya está hecho** (tercera sesión 2026-05-22), las opciones reales
+quedan en 3: A, B, D.
 
 **A (Stripe) si tienes 1.5 días y puedes crear la cuenta Stripe esta
 semana.** Es lo más rápido de validar (pagas tú mismo con
