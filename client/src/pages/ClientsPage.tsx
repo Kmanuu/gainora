@@ -32,6 +32,7 @@ import DemoBadge from '@/components/ui/DemoBadge';
 import { useToast } from '@/components/ui/Toast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { useCan } from '@/hooks/useCan';
+import { validateSpanishNif } from '@/lib/nif';
 
 // ---------------------------------------------------------------------------
 // Formulario
@@ -86,6 +87,7 @@ export default function ClientsPage() {
   const [form, setForm] = useState<ClientFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [taxIdError, setTaxIdError] = useState('');
 
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const canWrite = useCan('client:write');
@@ -115,6 +117,7 @@ export default function ClientsPage() {
     setEditTarget(null);
     setForm(EMPTY_FORM);
     setFormError('');
+    setTaxIdError('');
     setModalOpen(true);
   }
 
@@ -122,6 +125,7 @@ export default function ClientsPage() {
     setEditTarget(c);
     setForm(clientToForm(c));
     setFormError('');
+    setTaxIdError('');
     setModalOpen(true);
     setMenuOpen(null);
   }
@@ -133,10 +137,37 @@ export default function ClientsPage() {
     };
   }
 
+  function handleTaxIdChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const v = e.target.value;
+    setForm((prev) => ({ ...prev, taxId: v }));
+    setFormError('');
+    const trimmed = v.trim();
+    if (!trimmed) {
+      setTaxIdError('');
+    } else if (trimmed.length >= 9 && form.taxRegime === 'NATIONAL') {
+      setTaxIdError(validateSpanishNif(trimmed) ?? '');
+    } else {
+      setTaxIdError('');
+    }
+  }
+
+  function handleTaxIdBlur() {
+    if (form.taxId.trim() && form.taxRegime === 'NATIONAL') {
+      setTaxIdError(validateSpanishNif(form.taxId) ?? '');
+    }
+  }
+
   async function handleSave() {
     if (!form.name.trim()) {
       setFormError('El nombre del cliente es obligatorio');
       return;
+    }
+    if (form.taxId.trim() && form.taxRegime === 'NATIONAL') {
+      const err = validateSpanishNif(form.taxId);
+      if (err) {
+        setTaxIdError(err);
+        return;
+      }
     }
     setSaving(true);
     setFormError('');
@@ -333,7 +364,14 @@ export default function ClientsPage() {
       >
         <div className="space-y-3">
           <Input label="Nombre *" type="text" value={form.name} onChange={handleField('name')} />
-          <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
+          <Input
+            label="NIF / CIF"
+            type="text"
+            value={form.taxId}
+            onChange={handleTaxIdChange}
+            onBlur={handleTaxIdBlur}
+            error={taxIdError || undefined}
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Email" type="email" value={form.email} onChange={handleField('email')} />
             <Input label="Teléfono" type="tel" value={form.phone} onChange={handleField('phone')} />
@@ -348,9 +386,11 @@ export default function ClientsPage() {
           <Select
             label="Régimen fiscal"
             value={form.taxRegime}
-            onChange={(e) =>
-              setForm((p) => ({ ...p, taxRegime: e.target.value as ClientFormState['taxRegime'] }))
-            }
+            onChange={(e) => {
+              const newRegime = e.target.value as ClientFormState['taxRegime'];
+              setForm((p) => ({ ...p, taxRegime: newRegime }));
+              if (newRegime !== 'NATIONAL') setTaxIdError('');
+            }}
             options={[
               { value: 'NATIONAL', label: 'Nacional (España) — IVA estándar' },
               { value: 'EU_INTRA', label: 'Intracomunitario (UE) — IVA 0% art. 25 LIVA' },
