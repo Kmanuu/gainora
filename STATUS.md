@@ -2,7 +2,19 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-05-23 20:10 — **280 tests verde · validación inline NIF/CIF implementada · Fase 0 casi completa**
+
+---
+
+## Última Routine: 2026-05-23 (Nightly Auto-Coder)
+
+- **Tarea**: Validación inline de NIF/CIF en formulario de clientes (Fase 0)
+- ✅ `client/src/lib/nif.ts` — función pura `validateSpanishNif` (DNI, NIE, CIF, algoritmo AEAT RD 1065/2007)
+- ✅ `client/src/lib/nif.test.ts` — 19 tests unitarios: DNI/NIE/CIF válidos e inválidos, case-insensitive, espacios
+- ✅ `ClientsPage.tsx` — validación en tiempo real al escribir (≥9 chars) y al perder foco; solo régimen NATIONAL; bloquea guardado si NIF incorrecto
+- 🧪 **Tests: 235 server + 45 client = 280 verde** (+19 nuevos)
+- 🔗 PR: *(abierta — pendiente de merge por Manuel)*
+- ⏭️ Siguiente en Fase 0: `Autosave de borradores` (verificar si ya está en PR #29) y botones directos en menú proyecto (Fase 1)
 
 ---
 
