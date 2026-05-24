@@ -42,17 +42,17 @@ Antes que NADA del roadmap ambicioso.
 - [x] ~~Surfacing UI: "ver desglose" del 303/130~~ → PRs #25 (backend) + #26 (frontend)
 - [x] ~~**Sello de fiabilidad 99.99%** sobre el módulo fiscal~~ → **CONCEDIDO** 2026-05-21 (5/5 criterios)
 - [x] ~~Mensajes de error humanos~~ → PR #3 (errorHandler + traducción Prisma + referencias correlables)
-- [ ] Validación inline en formularios mientras se escribe
-- [ ] Autosave de borradores
-- [ ] Confirmaciones en acciones destructivas
+- [x] ~~Validación inline en formularios mientras se escribe~~ → NIF/CIF inline en ClientsPage (Routine 2026-05-24)
+- [x] ~~Autosave de borradores~~ → PR #29 (`useDraftPersistence` + `DraftStatusIndicator`)
+- [x] ~~Confirmaciones en acciones destructivas~~ → `useConfirm` en todas las páginas (sesión 2026-05-21)
 
 ### Deuda técnica del setup (a sacar de soft-fail)
 
-- [ ] Arreglar los 19 errores ESLint del client (unused-vars, setState in effect, react-refresh)
-- [ ] Configurar `webServer` en `playwright.config.ts` para que E2E arranque server+client en CI
-- [ ] Añadir Vitest config al client (tests unitarios) + primeros tests
-- [ ] Quitar `continue-on-error` del job de lint cuando estén los 0 errores
-- [ ] Quitar `continue-on-error` del job de E2E cuando los tests pasen
+- [x] ~~Arreglar los 19 errores ESLint del client~~ → PRs #4 + #6 (0 errores, hard-fail activo)
+- [x] ~~Configurar `webServer` en `playwright.config.ts`~~ → PR #9 (E2E corre en CI con seed)
+- [x] ~~Añadir Vitest config al client (tests unitarios) + primeros tests~~ → PR #8 (41 tests)
+- [x] ~~Quitar `continue-on-error` del job de lint~~ → resuelto en sesión 2026-05-21 (hard-fail)
+- [ ] Quitar `continue-on-error` del job de E2E (aún hay un `test.fixme` en cp02-plans)
 
 ---
 

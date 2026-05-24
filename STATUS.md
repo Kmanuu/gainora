@@ -95,6 +95,14 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
 - 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
 
+## Última Routine: 2026-05-24 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Validación inline NIF/CIF en formulario de cliente (Fase 0)
+- ✅ `validateSpanishTaxId()` añadido a `format.ts`: algoritmo completo AEAT (DNI/NIE/CIF)
+- ✅ `ClientsPage.tsx` — campo NIF muestra error inline al perder foco (onBlur), se limpia al editar
+- 🧪 +15 tests en `format.test.ts` → **total: 235 server + 41 client = 276 verde**
+- 🔗 PR: pendiente de apertura (ver abajo)
+
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
 - 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client
