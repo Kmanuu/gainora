@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { fmt, fmtDuration, fmtHours, fmtTimer, toNum, fmtCurrency } from './format';
+import { fmt, fmtDuration, fmtHours, fmtTimer, toNum, fmtCurrency, validateSpanishTaxId } from './format';
 
 // ============================================================================
 // fmt — locale es-ES
@@ -140,5 +140,79 @@ describe('fmtCurrency', () => {
 
   it('0 → "0,00 €"', () => {
     expect(fmtCurrency(0)).toBe('0,00 €');
+  });
+});
+
+// ============================================================================
+// validateSpanishTaxId — DNI / NIE / CIF
+// ============================================================================
+describe('validateSpanishTaxId', () => {
+  // Vacío y espacios
+  it('vacío → null (campo opcional)', () => {
+    expect(validateSpanishTaxId('')).toBeNull();
+    expect(validateSpanishTaxId('   ')).toBeNull();
+  });
+
+  // DNI válido: 12345678Z (12345678 % 23 = 14, letra[14] = 'Z')
+  it('DNI válido → null', () => {
+    expect(validateSpanishTaxId('12345678Z')).toBeNull();
+  });
+
+  it('DNI válido en minúsculas → null (insensible a mayúsculas)', () => {
+    expect(validateSpanishTaxId('12345678z')).toBeNull();
+  });
+
+  it('DNI válido con espacios → null (limpieza automática)', () => {
+    expect(validateSpanishTaxId(' 12345678Z ')).toBeNull();
+  });
+
+  it('DNI con letra de control incorrecta → error', () => {
+    expect(validateSpanishTaxId('12345678A')).not.toBeNull();
+  });
+
+  // NIE válido: X1234567L (01234567 % 23 = 19, letra[19] = 'L')
+  it('NIE válido (X) → null', () => {
+    expect(validateSpanishTaxId('X1234567L')).toBeNull();
+  });
+
+  it('NIE con letra de control incorrecta → error', () => {
+    expect(validateSpanishTaxId('X1234567A')).not.toBeNull();
+  });
+
+  // CIF válido: B12345674 (control digit = 4, tipo B = dígito)
+  // sumOdd = 1×2 + 3×2 + 5×2-9 + 7×2-9 = 2+6+1+5 = 14
+  // sumEven = 2+4+6 = 12 → total=26 → units=6 → control=4
+  it('CIF válido (tipo B, dígito) → null', () => {
+    expect(validateSpanishTaxId('B12345674')).toBeNull();
+  });
+
+  it('CIF válido con guión → null (limpieza automática)', () => {
+    expect(validateSpanishTaxId('B-12345674')).toBeNull();
+  });
+
+  it('CIF con dígito de control incorrecto → error', () => {
+    expect(validateSpanishTaxId('B12345671')).not.toBeNull();
+  });
+
+  // NIFs extranjeros — no se validan localmente
+  it('NIF intracomunitario extranjero (FR) → null', () => {
+    expect(validateSpanishTaxId('FR12345678901')).toBeNull();
+  });
+
+  it('NIF intracomunitario extranjero (DE) → null', () => {
+    expect(validateSpanishTaxId('DE123456789')).toBeNull();
+  });
+
+  it('NIF intracomunitario extranjero (PT) → null', () => {
+    expect(validateSpanishTaxId('PT501509960')).toBeNull();
+  });
+
+  // Formatos no reconocidos
+  it('9 dígitos sin letra de control → error con hint', () => {
+    expect(validateSpanishTaxId('123456789')).not.toBeNull();
+  });
+
+  it('solo 8 números sin letra → error', () => {
+    expect(validateSpanishTaxId('12345678')).not.toBeNull();
   });
 });
