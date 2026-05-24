@@ -101,7 +101,7 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - ✅ `validateSpanishTaxId()` añadido a `format.ts`: algoritmo completo AEAT (DNI/NIE/CIF)
 - ✅ `ClientsPage.tsx` — campo NIF muestra error inline al perder foco (onBlur), se limpia al editar
 - 🧪 +15 tests en `format.test.ts` → **total: 235 server + 41 client = 276 verde**
-- 🔗 PR: pendiente de apertura (ver abajo)
+- 🔗 PR: **[#68](https://github.com/Kmanuu/gainora-app/pull/68)**
 
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
