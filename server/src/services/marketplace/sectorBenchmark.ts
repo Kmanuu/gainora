@@ -101,8 +101,11 @@ export function compareUserToBucket(input: CompareUserInput): UserBenchmark {
 
   // Percentil aproximado del usuario
   let percentile = 50;
-  if (myAnnualIncome <= bucket.p25AnnualIncome) percentile = 25;
-  else if (myAnnualIncome <= bucket.medianAnnualIncome) {
+  if (myAnnualIncome <= bucket.p25AnnualIncome) {
+    // Dentro del bottom 25% — calcular dónde dentro
+    const ratio = bucket.p25AnnualIncome > 0 ? myAnnualIncome / bucket.p25AnnualIncome : 1;
+    percentile = Math.max(1, Math.round(25 * ratio));
+  } else if (myAnnualIncome <= bucket.medianAnnualIncome) {
     const ratio =
       (myAnnualIncome - bucket.p25AnnualIncome) /
       Math.max(1, bucket.medianAnnualIncome - bucket.p25AnnualIncome);
