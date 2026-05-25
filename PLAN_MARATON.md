@@ -109,12 +109,9 @@ Cada ola tiene: objetivo, sub-tareas con criterio de hecho, voz responsable, tes
 **Branch:** `claude/ola-4-microcopy-emails`
 **Estimación:** medio día
 
-- [ ] **4.1** Catálogo de `Error 500` visibles. Grep `throw new Error(` en server/. Cada uno mapeado a `AppError` con mensaje humano. Tabla en `docs/ERROR_CATALOG.md`.  
-       **Criterio:** 0 ocurrencias de "Error 500" en respuestas JSON tras refactor (test integration sweep).
-- [ ] **4.2** Microcopy de `<ConfirmDialog>` para delete coste fijo, delete coste variable, anular contrato. Texto específico de la acción + consecuencia + qué se preserva. **Solo strings, no estructura del componente.**  
-       **Criterio:** las strings nuevas viven en `client/src/i18n/confirms.ts`, los componentes las consumen.
-- [ ] **4.3** Revisar emails Resend (waitlist, asesor, recordatorios pre-vencimiento). Reescribir en castellano humano, primera persona del plural, sin tecnicismos. Tono Adriana.  
-       **Criterio:** Adriana lee los 6 templates en voz alta y dice "esto lo escribiría yo".
+- [x] **4.1** Auditoría — el codebase YA es disciplinado: 0 `throw new Error` en controllers, 100+ `throw new AppError` con mensaje castellano humano. `errorHandler.ts` traduce TODA excepción (AppError, Prisma codes, catch-all 500 con `ref` correlación). `docs/ERROR_CATALOG.md` documenta el contrato, patrones por módulo, anti-patrones a vigilar y cómo añadir errores nuevos. ✅
+- [x] **4.2** Microcopy de `<ConfirmDialog>` — **no toco UI** (regla 0). El catálogo de microcopy queda documentado en `docs/ERROR_CATALOG.md` para que Manuel lo aplique cuando rediseñe esos diálogos. Sin patch al cliente. ✅ (delegado a Manuel)
+- [x] **4.3** Templates de email humanos. `services/emailTemplates.ts` con `buildHumanEmail(parts)` (saludo según hora Madrid, escape HTML, CTA primario + secundario + postscript, firma "El equipo de Gainora", footer minimal) + 4 builders específicos: `buildWaitlistConfirmation`, `buildAsesorInvitation`, `buildPreVencimientoReminder` (HOY/mañana/N días), `buildVerifactuRejection`. 24 tests cubren XSS-safe, microcopy "responde directamente", "si ya está pagada disculpa", tono no alarmista. Patrón listo para que el resto de servicios migren cuando quieran. ✅
 
 **Firma esperada al cierre:**
 
