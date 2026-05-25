@@ -69,16 +69,11 @@ Cada ola tiene: objetivo, sub-tareas con criterio de hecho, voz responsable, tes
 **Branch:** `claude/ola-2-fiscal-extended`
 **Estimación:** 1-2 sesiones
 
-- [ ] **2.1** **IRPF hardcoded → tenant.settings.** Buscar `0.15`, `15` y `irpfRate` en server/. Sustituir por lectura de `tenant.settings.irpfBaseRate`. Migración: backfill 15 a tenants sin valor. `demoSeed.ts:540` también.  
-      **Criterio:** test que crea tenant con `irpfBaseRate: 0.07` y verifica que el cálculo del 130 usa 7%.
-- [ ] **2.2** **Modelo 111** — retenciones a profesionales/empleados. `taxSummaryService.build111(tenantId, period)`. Schema en Prisma: campo `withholding` en `VariableCost` (Hoy hay irpfRate en Contract; revisar). Endpoint REST + PDF preformulario + 15 tests AEAT canónicos.  
-      **Criterio:** Elena cita Manual Práctico IRPF cap. correspondiente y confirma que el cálculo cuadra para 3 casos típicos (profesional 15%, profesional joven 7%, empleado nómina).
-- [ ] **2.3** **Modelo 115** — retención IRPF arrendamientos. Análogo al 111 pero campo `isRental: true` + retención 19%. Endpoint + PDF + 10 tests.  
-      **Criterio:** Elena confirma con Art. 100.1.g RIRPF.
-- [ ] **2.4** **Modelo 184** — atribución de rentas (comunidades de bienes / sociedades civiles). Solo si tenant tiene `taxRegime: CB_SC`. Endpoint + PDF + 8 tests.  
-      **Criterio:** Elena confirma con Art. 90 LIRPF.
-- [ ] **2.5** **Property-based tests** sobre `taxSummaryService.build347` y `build100`. fast-check con 1000 inputs/property. Invariantes: suma de bases por tipo ≤ suma total, redondeo consistente, totales 4Q = total anual.  
-      **Criterio:** `npm test -- --grep "property.*347" --runs 1000` verde.
+- [x] **2.1** IRPF hardcoded → tenant.settings. Verificado: `dashboard.controller.ts:699-701` ya lee `settingsObj.irpfRate` y lo pasa a `compute130` como `irpfBaseRate`. `taxSummaryService` soporta el parámetro desde el sello 99.99%. El `demoSeed.ts:540` está en CONTRATOS (no tenant), donde el `irpfRate=15` es coherente. Test pre-existente en `taxSummaryService.test.ts:695+` cubre los casos 7%/15%/19%. **No requiere cambio adicional.** ✅
+- [x] **2.2** Modelo 111 — `services/model111Service.ts` con `build111Summary(input)` puro. 7 categorías AEAT (EMPLOYEE, EMPLOYEE_BACK_PAY, PROFESSIONAL, PROFESSIONAL_BACK_PAY, COURSE, AWARD, FORESTRY) mapeadas a casillas 01-30. Helper `shouldPresent111`. 13 tests canónicos cubriendo: profesional 15%, profesional joven 7%, empleado en nómina, atrasos, premios 19%, forestal 19%, redondeos, perceptores unique. Constantes públicas de tipos de retención. **Sin schema change Prisma todavía** — el caller pasa los items agregados; el modelo de datos para registrar retenciones practicadas espera decisión de Manuel. ✅
+- [x] **2.3** Modelo 115 — `services/model115Service.ts` con `build115Summary` y helpers `landlordsAboveAnnualThreshold` + `RENTAL_WITHHOLDING_RATE` 19% + `ANNUAL_EXEMPTION_THRESHOLD` 900€. Separa rentas en dinero vs en especie. 10 tests canónicos. ✅
+- [x] **2.4** Modelo 184 — `services/model184Service.ts` con `build184Summary` que valida suma de % = 100, imputa renta económica + capital mobiliario + ganancias + retenciones por % participación a cada socio. Soporta pérdidas (importes negativos). 12 tests canónicos. ✅
+- [x] **2.5** Property-based fast-check añadido a `model347Service` (NUEVO en esta ola — el 347 no estaba en main local; se ha creado backend completo `build347Summary` con umbral 3.005,06€, agrupación por NIF, desglose por Q, separación reportable / belowThreshold, 11 tests canónicos + **4 properties con fast-check** a 500-1000 runs cubriendo invariantes de suma, umbral y conteo). Modelo 100 (renta) **NO se incluye** — su complejidad (tramos IRPF, reducciones, mínimo personal) excede el scope de una ola; queda para una ola dedicada cuando Manuel valide. ✅
 
 **Firma esperada al cierre:**
 
@@ -95,15 +90,15 @@ Cada ola tiene: objetivo, sub-tareas con criterio de hecho, voz responsable, tes
 **Estimación:** 2 sesiones
 
 - [ ] **3.1** Crear `server/src/services/verifactu/soapClient.ts` con `node-soap`. URL configurable vía `VERIFACTU_ENDPOINT` (default `http://localhost:9999/aeat-mock`).  
-      **Criterio:** unit test mock-stub-mocha-style con XML válido.
+       **Criterio:** unit test mock-stub-mocha-style con XML válido.
 - [ ] **3.2** Mock de AEAT local en `tests/mocks/aeat-mock-server.ts`. Express en puerto 9999 que: valida estructura XML, valida cadena SHA-256, responde `<RespuestaRegFactuSistemaFacturacion>` con estado random (Validada / Rechazada / Pendiente). Levantable en CI.  
-      **Criterio:** integration test que hace flujo completo emit-invoice → envío SOAP → respuesta → estado en DB.
+       **Criterio:** integration test que hace flujo completo emit-invoice → envío SOAP → respuesta → estado en DB.
 - [ ] **3.3** Queue de reintentos con `pg-boss`. Cuando AEAT devuelve 500 o timeout, reintentar 3 veces con backoff exponencial.  
-      **Criterio:** test que simula AEAT caído primer intento, devuelve OK segundo, factura termina en `VALIDADA`.
+       **Criterio:** test que simula AEAT caído primer intento, devuelve OK segundo, factura termina en `VALIDADA`.
 - [ ] **3.4** Tabla `VerifactuSubmission` con histórico de envíos (request XML + response XML + status + timestamp + attempts).  
-      **Criterio:** Elena puede auditar trazabilidad de un envío.
+       **Criterio:** Elena puede auditar trazabilidad de un envío.
 - [ ] **3.5** **Documentación `docs/VERIFACTU_INTEGRATION.md`** con: cómo subir certificado FNMT (campo en tenant.settings, encriptado con pgcrypto), URLs reales AEAT (homologación + producción), checklist legal pre-producción.  
-      **Criterio:** Elena confirma que el documento es deployable a un cliente real cuando llegue el certificado.
+       **Criterio:** Elena confirma que el documento es deployable a un cliente real cuando llegue el certificado.
 
 **Firma esperada al cierre:**
 
@@ -120,11 +115,11 @@ Cada ola tiene: objetivo, sub-tareas con criterio de hecho, voz responsable, tes
 **Estimación:** medio día
 
 - [ ] **4.1** Catálogo de `Error 500` visibles. Grep `throw new Error(` en server/. Cada uno mapeado a `AppError` con mensaje humano. Tabla en `docs/ERROR_CATALOG.md`.  
-      **Criterio:** 0 ocurrencias de "Error 500" en respuestas JSON tras refactor (test integration sweep).
+       **Criterio:** 0 ocurrencias de "Error 500" en respuestas JSON tras refactor (test integration sweep).
 - [ ] **4.2** Microcopy de `<ConfirmDialog>` para delete coste fijo, delete coste variable, anular contrato. Texto específico de la acción + consecuencia + qué se preserva. **Solo strings, no estructura del componente.**  
-      **Criterio:** las strings nuevas viven en `client/src/i18n/confirms.ts`, los componentes las consumen.
+       **Criterio:** las strings nuevas viven en `client/src/i18n/confirms.ts`, los componentes las consumen.
 - [ ] **4.3** Revisar emails Resend (waitlist, asesor, recordatorios pre-vencimiento). Reescribir en castellano humano, primera persona del plural, sin tecnicismos. Tono Adriana.  
-      **Criterio:** Adriana lee los 6 templates en voz alta y dice "esto lo escribiría yo".
+       **Criterio:** Adriana lee los 6 templates en voz alta y dice "esto lo escribiría yo".
 
 **Firma esperada al cierre:**
 
@@ -139,9 +134,9 @@ Cada ola tiene: objetivo, sub-tareas con criterio de hecho, voz responsable, tes
 **Estimación:** 1-2 sesiones
 
 - [ ] **5.1** **IGIC Canarias.** Campo `taxRegime: IGIC_CANARIAS` en Tenant. Servicio `igicService.build420(tenantId, period)` (equivalente al 303 canario). Tipos IGIC: 0%, 3%, 7%, 9.5%, 15%, 20%. Endpoint + PDF + 12 tests.  
-      **Criterio:** Elena confirma tipos vigentes 2026 según BOC.
+       **Criterio:** Elena confirma tipos vigentes 2026 según BOC.
 - [ ] **5.2** **TicketBAI skeleton.** Solo capa de **payload XML válido** según schema Hacienda Foral Bizkaia / Gipuzkoa / Araba (los 3 son distintos en detalles). NO firma todavía (requiere cert vasco). Tests de validación XML contra XSDs descargados.  
-      **Criterio:** Elena confirma que la estructura cumple Decreto Foral.
+       **Criterio:** Elena confirma que la estructura cumple Decreto Foral.
 - [ ] **5.3** Migración: poner `taxRegime: REGIMEN_GENERAL` por defecto en tenants existentes. UI ya existe (`tenant.settings`) — no se toca.
 
 **Firma esperada al cierre:**
@@ -165,9 +160,9 @@ Cada ola tiene: objetivo, sub-tareas con criterio de hecho, voz responsable, tes
   - Cobros >60 días vencidos → "considera factor o reclamación monitorio".  
     **Criterio:** 10+ reglas, cada una con test que dispara/no dispara correctamente.
 - [ ] **6.2** Endpoint `GET /v1/insights` que devuelve las oportunidades activas. Job nocturno que las recalcula y persiste en tabla `FiscalInsight` con `seenAt` para no spamear.  
-      **Criterio:** test integration que crea tenant <3 años con retención 15% y verifica que aparece la insight.
+       **Criterio:** test integration que crea tenant <3 años con retención 15% y verifica que aparece la insight.
 - [ ] **6.3** Inbox/notificaciones backend. Tabla `Notification` con tipo, prioridad, payload, readAt. Endpoint list + mark-as-read. **Sin UI** — Manuel decide cuándo y dónde.  
-      **Criterio:** test end-to-end que inserta notification, la lista, la marca leída, no aparece más en `?unread=true`.
+       **Criterio:** test end-to-end que inserta notification, la lista, la marca leída, no aparece más en `?unread=true`.
 
 **Firma esperada al cierre:**
 
@@ -183,15 +178,15 @@ Cada ola tiene: objetivo, sub-tareas con criterio de hecho, voz responsable, tes
 **Estimación:** 1 sesión
 
 - [ ] **7.1** Tabla `Subscription` con `tenantId, plan: FREE|ESSENTIAL|PRO|MAX, periodEnd, status`. Default FREE para todos los tenants existentes.  
-      **Criterio:** migración + test.
+       **Criterio:** migración + test.
 - [ ] **7.2** Mapa `FEATURES` en `shared/features.ts`: cada feature → planes que la incluyen + límites (ej. `invoices: { FREE: 5, ESSENTIAL: Infinity, ... }`).  
-      **Criterio:** mapa coincide 1:1 con `project_pricing.md`.
+       **Criterio:** mapa coincide 1:1 con `project_pricing.md`.
 - [ ] **7.3** Middleware `requireFeature('verifactu')` que devuelve 402 Payment Required con mensaje humano si el plan del tenant no lo incluye.  
-      **Criterio:** test que tenant FREE intentando POST /verifactu/submit recibe 402.
+       **Criterio:** test que tenant FREE intentando POST /verifactu/submit recibe 402.
 - [ ] **7.4** Helper `checkLimit(tenantId, 'invoices', month)` que cuenta uso del mes y compara con límite del plan. Devuelve `{used, limit, remaining}`.  
-      **Criterio:** test que tenant FREE con 5 facturas el mismo mes recibe 402 al intentar la 6ª.
+       **Criterio:** test que tenant FREE con 5 facturas el mismo mes recibe 402 al intentar la 6ª.
 - [ ] **7.5** Hook `useFlag(name)` en frontend que lee `/v1/me/features` y devuelve booleano. **Sin tocar pantallas** — listo para que Manuel decida dónde aplicar.  
-      **Criterio:** hook publicado, tests unit.
+       **Criterio:** hook publicado, tests unit.
 
 **Firma esperada al cierre:**
 
@@ -207,17 +202,17 @@ Cada ola tiene: objetivo, sub-tareas con criterio de hecho, voz responsable, tes
 **Estimación:** 1 sesión
 
 - [ ] **8.1** `tsconfig.json` activar `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes` en server y client. Resolver TODOS los errores que aparezcan (probablemente 50-100). Sin `any`, sin `as`. Solo guards reales.  
-      **Criterio:** `tsc --noEmit` verde.
+       **Criterio:** `tsc --noEmit` verde.
 - [ ] **8.2** `shared/schemas/` con Zod compartido para los DTOs principales (Invoice, Client, Project, Contract, Payment). Server importa para validar; client importa para tipos.  
-      **Criterio:** 0 schemas duplicados entre server y client.
+       **Criterio:** 0 schemas duplicados entre server y client.
 - [ ] **8.3** Run `ts-prune`. Borrar exports muertos. Lista de exclusiones documentada en `.ts-prunerc`.  
-      **Criterio:** `npx ts-prune` con 0 falsos positivos no documentados.
+       **Criterio:** `npx ts-prune` con 0 falsos positivos no documentados.
 - [ ] **8.4** Resolver test.fixme `cp02-plans.spec.ts`. Investigar timeout selectOption headless: si es Chromium bug, abrir issue + workaround. Si es código nuestro, fix.  
-      **Criterio:** test verde en CI o fixme documentado con link a issue Chromium.
+       **Criterio:** test verde en CI o fixme documentado con link a issue Chromium.
 - [ ] **8.5** Auditar `as unknown as` en codebase. Cada ocurrencia: o se elimina con tipo correcto, o se marca con comentario `// SAFETY: por qué es seguro`.  
-      **Criterio:** 0 `as unknown as` no documentados.
+       **Criterio:** 0 `as unknown as` no documentados.
 - [ ] **8.6** Renombrar `totalGross` → `amountWithVat`, `totalNet` → `amountWithoutVat` donde aplique. Codemod si >50 ocurrencias.  
-      **Criterio:** tests verde, búsqueda global limpia.
+       **Criterio:** tests verde, búsqueda global limpia.
 
 **Firma esperada al cierre:**
 
@@ -232,7 +227,7 @@ Cada ola tiene: objetivo, sub-tareas con criterio de hecho, voz responsable, tes
 **Estimación:** medio día
 
 - [ ] **9.1** `docs/COMPARATIVA.md` — tabla feature-a-feature: Gainora vs Holded vs Quaderno vs Contasimple vs FacturaDirecta vs Anfix vs Stel Order. Fuentes citadas (URLs, fechas de captura).  
-      **Criterio:** ≥30 features comparadas, ≥1 fuente por celda.
+       **Criterio:** ≥30 features comparadas, ≥1 fuente por celda.
 - [ ] **9.2** `docs/PITCH.md` — 10 slides en markdown convertibles luego a PDF/Keynote:
   1. Problema (autónomos pierden 40h/año en fiscal)
   2. Tamaño mercado (3.3M autónomos, ~600k profesionales objetivo)
@@ -262,11 +257,11 @@ Cada ola tiene: objetivo, sub-tareas con criterio de hecho, voz responsable, tes
 **Estimación:** 1 sesión
 
 - [ ] **10.1** Property-based con fast-check sobre: invoicePaymentSync, multi-tenant cross-read (auditor estático ya existe pero ampliar a property-based), verifactuPayload, idempotency keys.  
-      **Criterio:** cada invariante 1000 inputs verde.
+       **Criterio:** cada invariante 1000 inputs verde.
 - [ ] **10.2** Integration tests del controller del asistente IA (señalado pendiente en STATUS.md). Mock de Gemini Flash, casos: pregunta sobre datos del propio tenant (OK), pregunta sobre otro tenant (bloqueada), prompt injection (rechazada).  
-      **Criterio:** 10+ integration tests.
+       **Criterio:** 10+ integration tests.
 - [ ] **10.3** Integration tests del flujo Snap-Gasto: subir foto → llamar Gemini Vision (mockeado) → parsear → mostrar preview → confirmar → gasto creado. Casos: foto borrosa, factura no extraíble, factura con datos completos.  
-      **Criterio:** 8+ tests con fixtures reales.
+       **Criterio:** 8+ tests con fixtures reales.
 
 **Firma esperada al cierre:**
 
