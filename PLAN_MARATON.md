@@ -209,9 +209,9 @@ Cada ola tiene: objetivo, sub-tareas con criterio de hecho, voz responsable, tes
 **Branch:** `claude/ola-9-comercial-docs`
 **Estimación:** medio día
 
-- [ ] **9.1** `docs/COMPARATIVA.md` — tabla feature-a-feature: Gainora vs Holded vs Quaderno vs Contasimple vs FacturaDirecta vs Anfix vs Stel Order. Fuentes citadas (URLs, fechas de captura).  
+- [x] **9.1** `docs/COMPARATIVA.md` — tabla feature-a-feature: Gainora vs Holded vs Quaderno vs Contasimple vs FacturaDirecta vs Anfix vs Stel Order. Fuentes citadas (URLs, fechas de captura).  
        **Criterio:** ≥30 features comparadas, ≥1 fuente por celda.
-- [ ] **9.2** `docs/PITCH.md` — 10 slides en markdown convertibles luego a PDF/Keynote:
+- [x] **9.2** `docs/PITCH.md` — 10 slides en markdown convertibles luego a PDF/Keynote:
   1. Problema (autónomos pierden 40h/año en fiscal)
   2. Tamaño mercado (3.3M autónomos, ~600k profesionales objetivo)
   3. Solución (Gainora + 1 frase de cada visión)
@@ -223,8 +223,8 @@ Cada ola tiene: objetivo, sub-tareas con criterio de hecho, voz responsable, tes
   9. Equipo (Manuel + las 5 visiones permanentes como advisor board)
   10. Ask (qué pide Gainora — claras opciones: angel 100k / pre-seed 500k / compra estratégica)  
       **Criterio:** Diego dice "se sostiene en frío".
-- [ ] **9.3** `docs/ONEPAGER.md` — 1 página, formato A4 cuando se exporte. Logo + tagline + 3 features estrella + métrica + ask + contacto.
-- [ ] **9.4** `docs/DEMO_SCRIPT.md` — guion de 5 minutos para la expo: 0:00 problema, 0:30 onboarding, 1:30 Snap-Gasto, 2:30 trimestre cerrado, 3:30 modo asesor, 4:30 oportunidades fiscales, 5:00 ask.
+- [x] **9.3** `docs/ONEPAGER.md` — 1 página, formato A4 cuando se exporte. Logo + tagline + 3 features estrella + métrica + ask + contacto.
+- [x] **9.4** `docs/DEMO_SCRIPT.md` — guion de 5 minutos para la expo: 0:00 problema, 0:30 onboarding, 1:30 Snap-Gasto, 2:30 trimestre cerrado, 3:30 modo asesor, 4:30 oportunidades fiscales, 5:00 ask.
 
 **Firma esperada al cierre:**
 
@@ -239,11 +239,11 @@ Cada ola tiene: objetivo, sub-tareas con criterio de hecho, voz responsable, tes
 **Branch:** `claude/ola-10-tests-extra`
 **Estimación:** 1 sesión
 
-- [ ] **10.1** Property-based con fast-check sobre: invoicePaymentSync, multi-tenant cross-read (auditor estático ya existe pero ampliar a property-based), verifactuPayload, idempotency keys.  
+- [x] **10.1** Property-based con fast-check sobre: invoicePaymentSync, multi-tenant cross-read (auditor estático ya existe pero ampliar a property-based), verifactuPayload, idempotency keys.  
        **Criterio:** cada invariante 1000 inputs verde.
-- [ ] **10.2** Integration tests del controller del asistente IA (señalado pendiente en STATUS.md). Mock de Gemini Flash, casos: pregunta sobre datos del propio tenant (OK), pregunta sobre otro tenant (bloqueada), prompt injection (rechazada).  
+- [ ] **10.2** ⏭️ DEFERIDO — controller del asistente IA (PR #37) no llegó a `main` local; los tests dependerían de código no presente. Cuando Manuel mergee la PR, esta tarea se reactiva. Integration tests del controller del asistente IA (señalado pendiente en STATUS.md). Mock de Gemini Flash, casos: pregunta sobre datos del propio tenant (OK), pregunta sobre otro tenant (bloqueada), prompt injection (rechazada).  
        **Criterio:** 10+ integration tests.
-- [ ] **10.3** Integration tests del flujo Snap-Gasto: subir foto → llamar Gemini Vision (mockeado) → parsear → mostrar preview → confirmar → gasto creado. Casos: foto borrosa, factura no extraíble, factura con datos completos.  
+- [ ] **10.3** ⏭️ DEFERIDO — Snap-Gasto (PR #39) tampoco en `main` local. Mismo bloqueo. Integration tests del flujo Snap-Gasto: subir foto → llamar Gemini Vision (mockeado) → parsear → mostrar preview → confirmar → gasto creado. Casos: foto borrosa, factura no extraíble, factura con datos completos.  
        **Criterio:** 8+ tests con fixtures reales.
 
 **Firma esperada al cierre:**
