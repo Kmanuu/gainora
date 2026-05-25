@@ -21,7 +21,7 @@ describe('purgeExpiredIdempotencyKeys', () => {
     const after = Date.now();
 
     expect(deleteExpired).toHaveBeenCalledTimes(1);
-    const arg = deleteExpired.mock.calls[0]![0] as Date;
+    const arg = (deleteExpired.mock.calls as unknown as [Date][])[0]![0];
     expect(arg.getTime()).toBeGreaterThanOrEqual(before);
     expect(arg.getTime()).toBeLessThanOrEqual(after);
   });

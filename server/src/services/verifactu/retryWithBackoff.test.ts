@@ -86,9 +86,10 @@ describe('retryWithBackoff', () => {
       }),
     ).rejects.toThrow(RetryExhaustedError);
     expect(sleep).toHaveBeenCalledTimes(3); // 4 attempts → 3 sleeps
-    expect(sleep.mock.calls[0]![0]).toBe(1000);
-    expect(sleep.mock.calls[1]![0]).toBe(2000);
-    expect(sleep.mock.calls[2]![0]).toBe(4000);
+    const calls = sleep.mock.calls as unknown as [number][];
+    expect(calls[0]![0]).toBe(1000);
+    expect(calls[1]![0]).toBe(2000);
+    expect(calls[2]![0]).toBe(4000);
   });
 
   it('expone número de intento al callback', async () => {
