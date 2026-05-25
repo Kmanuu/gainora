@@ -32,6 +32,7 @@ import DemoBadge from '@/components/ui/DemoBadge';
 import { useToast } from '@/components/ui/Toast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { useCan } from '@/hooks/useCan';
+import { validateSpanishTaxId } from '@/lib/taxIdValidation';
 
 // ---------------------------------------------------------------------------
 // Formulario
@@ -86,6 +87,7 @@ export default function ClientsPage() {
   const [form, setForm] = useState<ClientFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [taxIdError, setTaxIdError] = useState('');
 
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const canWrite = useCan('client:write');
@@ -115,6 +117,7 @@ export default function ClientsPage() {
     setEditTarget(null);
     setForm(EMPTY_FORM);
     setFormError('');
+    setTaxIdError('');
     setModalOpen(true);
   }
 
@@ -122,6 +125,7 @@ export default function ClientsPage() {
     setEditTarget(c);
     setForm(clientToForm(c));
     setFormError('');
+    setTaxIdError('');
     setModalOpen(true);
     setMenuOpen(null);
   }
@@ -130,12 +134,18 @@ export default function ClientsPage() {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       setForm((prev) => ({ ...prev, [field]: e.target.value }));
       setFormError('');
+      if (field === 'taxId') setTaxIdError('');
     };
   }
 
   async function handleSave() {
     if (!form.name.trim()) {
       setFormError('El nombre del cliente es obligatorio');
+      return;
+    }
+    const taxErr = validateSpanishTaxId(form.taxId);
+    if (taxErr) {
+      setTaxIdError(taxErr);
       return;
     }
     setSaving(true);
@@ -333,7 +343,15 @@ export default function ClientsPage() {
       >
         <div className="space-y-3">
           <Input label="Nombre *" type="text" value={form.name} onChange={handleField('name')} />
-          <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
+          <Input
+            label="NIF / CIF"
+            type="text"
+            value={form.taxId}
+            onChange={handleField('taxId')}
+            onBlur={() => setTaxIdError(validateSpanishTaxId(form.taxId) ?? '')}
+            error={taxIdError || undefined}
+            hint={taxIdError ? undefined : 'Opcional · NIF, NIE o CIF español'}
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Email" type="email" value={form.email} onChange={handleField('email')} />
             <Input label="Teléfono" type="tel" value={form.phone} onChange={handleField('phone')} />
