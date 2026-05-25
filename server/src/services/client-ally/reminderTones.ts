@@ -56,7 +56,7 @@ function overdue(input: ReminderInput): ReminderEmail {
   switch (input.tone) {
     case 'friendly':
       return {
-        subject: `Pequeño recordatorio sobre la factura ${input.invoiceLabel}`,
+        subject: `Pequeño recordatorio sobre la factura ${input.invoiceLabel} (${days} días de retraso)`,
         body: `Hola ${input.clientFirstName},\n\nSoy ${input.emisorFirstName}. Quizás se te pasó: la factura ${input.invoiceLabel} (${fmt(input.amount)}€) venció hace ${days} días. No pasa nada — si la has pagado, ignora este mensaje. Si necesitas hablar de plazos, respóndeme directamente.\n\n${input.portalUrl ? `Ver factura: ${input.portalUrl}\n\n` : ''}Un saludo,\n${input.emisorFirstName}`,
       };
     case 'formal':
