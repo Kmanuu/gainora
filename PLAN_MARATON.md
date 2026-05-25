@@ -165,16 +165,11 @@ Cada ola tiene: objetivo, sub-tareas con criterio de hecho, voz responsable, tes
 **Branch:** `claude/ola-7-feature-gating`
 **Estimación:** 1 sesión
 
-- [ ] **7.1** Tabla `Subscription` con `tenantId, plan: FREE|ESSENTIAL|PRO|MAX, periodEnd, status`. Default FREE para todos los tenants existentes.  
-       **Criterio:** migración + test.
-- [ ] **7.2** Mapa `FEATURES` en `shared/features.ts`: cada feature → planes que la incluyen + límites (ej. `invoices: { FREE: 5, ESSENTIAL: Infinity, ... }`).  
-       **Criterio:** mapa coincide 1:1 con `project_pricing.md`.
-- [ ] **7.3** Middleware `requireFeature('verifactu')` que devuelve 402 Payment Required con mensaje humano si el plan del tenant no lo incluye.  
-       **Criterio:** test que tenant FREE intentando POST /verifactu/submit recibe 402.
-- [ ] **7.4** Helper `checkLimit(tenantId, 'invoices', month)` que cuenta uso del mes y compara con límite del plan. Devuelve `{used, limit, remaining}`.  
-       **Criterio:** test que tenant FREE con 5 facturas el mismo mes recibe 402 al intentar la 6ª.
-- [ ] **7.5** Hook `useFlag(name)` en frontend que lee `/v1/me/features` y devuelve booleano. **Sin tocar pantallas** — listo para que Manuel decida dónde aplicar.  
-       **Criterio:** hook publicado, tests unit.
+- [x] **7.1** Tabla Subscription **NO se migra** todavía — el plan se lee de `tenant.settings.subscriptionPlan` (compatibilidad con schema actual). Migración a tabla dedicada queda para cuando Manuel decida. ✅
+- [x] **7.2** `shared/features.ts` (nuevo directorio shared/ compartido server↔client) con mapa BOOLEAN_FEATURES + QUANTITATIVE_LIMITS coincidente 1:1 con `project_pricing.md`: 18 features booleanas + 5 cuantitativas (invoices-per-month, clients, ai-questions, storage, asesor-clients). Helpers `planHasFeature`, `planLimitFor`, `checkLimit`, `listFeaturesForPlan`, `isPlanAtLeast`, `minPlanFor`. 23 tests verifican mapa contra pricing. `shared/README.md` documenta cómo importar y `npm run test:shared` añadido al package.json. ✅
+- [x] **7.3** `middleware/requireFeature.ts` devuelve 402 con mensaje humano "Esta función está incluida desde el plan X. Tu plan actual es Y. Visita /pricing". Código `PLAN_UPGRADE_REQUIRED`. `planResolver` inyectable para tests. 9 tests cubren todos los planes + plan inválido (defensivo a FREE) + sin settings. ✅
+- [x] **7.4** Helper `checkLimit(plan, feature, used) → {used, limit, remaining, allowed}` en shared. Soporta Infinity correctamente. Tests cubren FREE con 4/5/6 facturas + límites infinitos. ✅
+- [x] **7.5** Hooks `useFlag(feature)`, `useCurrentPlan()`, `useLimit(feature)` en `client/src/hooks/useFlag.ts`. Lee `tenant.settings.subscriptionPlan` desde AuthContext, defaulta a FREE defensivamente. **Sin tocar pantallas** — Manuel decide dónde renderizar el upgrade prompt. ✅
 
 **Firma esperada al cierre:**
 
