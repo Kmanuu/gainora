@@ -5,7 +5,7 @@ import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { healthHandler, livenessHandler } from './lib/health.js';
 import { initSentry } from './lib/sentry.js';
-import { apiLimiter } from './middleware/rateLimit.js';
+import { apiLimiter, tenantWriteLimiter } from './middleware/rateLimit.js';
 import authRoutes from './routes/auth.routes.js';
 import fixedCostRoutes from './routes/fixedCost.routes.js';
 import projectRoutes from './routes/project.routes.js';
@@ -25,6 +25,7 @@ import teamRoutes from './routes/team.routes.js';
 import viesRoutes from './routes/vies.routes.js';
 import fiscalCalendarRoutes from './routes/fiscalCalendar.routes.js';
 import { startRollPaymentsCron } from './jobs/rollPaymentsCron.js';
+import { startIdempotencyCleanupCron } from './jobs/idempotencyCleanupCron.js';
 
 // V1.7 — Sentry observability. No hace nada si SENTRY_DSN no está en env.
 initSentry();
@@ -43,6 +44,11 @@ app.use(express.json());
 // V0.6 — Rate limit por usuario autenticado en TODA la API. Endpoints
 // específicos (login/signup/recovery) usan limiters más estrictos.
 app.use('/api/v1', apiLimiter);
+// PLAN_MARATON ola 1 — tenantWriteLimiter complementa el apiLimiter para
+// poner tope por tenant en escrituras. Aplica después del auth middleware
+// vía req.user.tenantId, así que el orden importa: este limiter se
+// engancha aquí pero `skip()` ignora requests sin tenantId.
+app.use('/api/v1', tenantWriteLimiter);
 
 // --- Rutas ---
 app.use('/api/auth', authRoutes);
@@ -74,4 +80,5 @@ app.use(errorHandler);
 app.listen(env.PORT, '0.0.0.0', () => {
   console.log(`Gainora API running on http://0.0.0.0:${env.PORT}`);
   startRollPaymentsCron();
+  startIdempotencyCleanupCron();
 });

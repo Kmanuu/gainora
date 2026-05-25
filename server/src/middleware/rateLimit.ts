@@ -84,3 +84,39 @@ export const apiLimiter = rateLimit({
     return ipKeyGenerator(req.ip ?? 'anon');
   },
 });
+
+/**
+ * Límite por TENANT en endpoints write (POST/PATCH/PUT/DELETE).
+ *
+ * El apiLimiter aplica por usuario. Pero un tenant grande (asesoría con
+ * 50 usuarios) podría generar 30.000 req / 15 min sumando todos. Para
+ * proteger la base, ponemos un tope por tenant en writes — la operación
+ * costosa real es persistir, no leer.
+ *
+ * Límite: 2000 writes / 15 min por tenant. Una asesoría normal hace 200-300.
+ * Solo se contabilizan writes; los GETs siguen rigiéndose por el apiLimiter.
+ */
+export const tenantWriteLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 2000,
+  message: {
+    error: {
+      message:
+        'Tu equipo ha hecho demasiadas operaciones en poco tiempo. Espera un par de minutos antes de seguir.',
+      code: 'RATE_LIMITED_TENANT_WRITES',
+    },
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+  // Solo contar writes. Reads no cuentan contra este bucket.
+  skip: (req) => {
+    const method = req.method.toUpperCase();
+    return method !== 'POST' && method !== 'PATCH' && method !== 'PUT' && method !== 'DELETE';
+  },
+  keyGenerator: (req) => {
+    const tenantId = (req as { user?: { tenantId?: string } }).user?.tenantId;
+    if (tenantId) return `tenant:${tenantId}`;
+    // Sin tenant (endpoint público) → fallback a IP — no debería disparar.
+    return ipKeyGenerator(req.ip ?? 'anon');
+  },
+});
