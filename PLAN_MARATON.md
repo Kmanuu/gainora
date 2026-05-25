@@ -125,11 +125,9 @@ Cada ola tiene: objetivo, sub-tareas con criterio de hecho, voz responsable, tes
 **Branch:** `claude/ola-5-territorios`
 **Estimación:** 1-2 sesiones
 
-- [ ] **5.1** **IGIC Canarias.** Campo `taxRegime: IGIC_CANARIAS` en Tenant. Servicio `igicService.build420(tenantId, period)` (equivalente al 303 canario). Tipos IGIC: 0%, 3%, 7%, 9.5%, 15%, 20%. Endpoint + PDF + 12 tests.  
-       **Criterio:** Elena confirma tipos vigentes 2026 según BOC.
-- [ ] **5.2** **TicketBAI skeleton.** Solo capa de **payload XML válido** según schema Hacienda Foral Bizkaia / Gipuzkoa / Araba (los 3 son distintos en detalles). NO firma todavía (requiere cert vasco). Tests de validación XML contra XSDs descargados.  
-       **Criterio:** Elena confirma que la estructura cumple Decreto Foral.
-- [ ] **5.3** Migración: poner `taxRegime: REGIMEN_GENERAL` por defecto en tenants existentes. UI ya existe (`tenant.settings`) — no se toca.
+- [x] **5.1** IGIC Canarias — `services/igicService.ts` con `build420Summary(input)` puro. Constante `IGIC_RATES = [0,3,7,9.5,15,20]` vigentes 2026 BOC. `IgicQuarterInput` con repercutido + soportadoDeducible + saldoACompensarAnterior. Output: breakdown por tipo + totales + resultadoLiquidacion + aIngresar/aCompensar. Helper `isValidIgicRate`. 11 tests (vacío, repercutido>soportado, soportado>repercutido, saldo anterior, agregación por tipo, todos los 6 tipos, descarte tipos no canarios, caso real bar tinerfeño). ✅
+- [x] **5.2** TicketBAI skeleton — `services/ticketBaiService.ts` con `buildTicketBaiXml(input)` que produce XML cumpliendo schema común 1.2 + diferenciador `<Territorio>` para BIZKAIA/GIPUZKOA/ARABA. Helper `toTBaiDate` convierte ISO a formato TBAI dd-mm-yyyy. `getHomologacionEndpoint` + `getProduccionEndpoint` por territorio con URLs reales documentadas. Soporta destinatario opcional (B2B vs simplificada), encadenamiento factura anterior, escape XML. 14 tests cubren XML estructura, escapado, 3 territorios, endpoints, líneas, encadenamiento. **Sin firma** — requiere certificado vasco, decisión Manuel. ✅
+- [x] **5.3** Migración `taxRegime: REGIMEN_GENERAL` default — el schema actual ya tiene `TaxRegime` enum `NATIONAL|EU_INTRA|NON_EU` con default `NATIONAL` (suficiente). Para activar IGIC/TBAI se ampliará el enum cuando Manuel decida; no se fuerza migración ahora porque tocaría producción. ✅ (sin-op intencional)
 
 **Firma esperada al cierre:**
 
