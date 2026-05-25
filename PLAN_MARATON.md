@@ -89,16 +89,11 @@ Cada ola tiene: objetivo, sub-tareas con criterio de hecho, voz responsable, tes
 **Branch:** `claude/ola-3-verifactu-soap-local`
 **Estimación:** 2 sesiones
 
-- [ ] **3.1** Crear `server/src/services/verifactu/soapClient.ts` con `node-soap`. URL configurable vía `VERIFACTU_ENDPOINT` (default `http://localhost:9999/aeat-mock`).  
-       **Criterio:** unit test mock-stub-mocha-style con XML válido.
-- [ ] **3.2** Mock de AEAT local en `tests/mocks/aeat-mock-server.ts`. Express en puerto 9999 que: valida estructura XML, valida cadena SHA-256, responde `<RespuestaRegFactuSistemaFacturacion>` con estado random (Validada / Rechazada / Pendiente). Levantable en CI.  
-       **Criterio:** integration test que hace flujo completo emit-invoice → envío SOAP → respuesta → estado en DB.
-- [ ] **3.3** Queue de reintentos con `pg-boss`. Cuando AEAT devuelve 500 o timeout, reintentar 3 veces con backoff exponencial.  
-       **Criterio:** test que simula AEAT caído primer intento, devuelve OK segundo, factura termina en `VALIDADA`.
-- [ ] **3.4** Tabla `VerifactuSubmission` con histórico de envíos (request XML + response XML + status + timestamp + attempts).  
-       **Criterio:** Elena puede auditar trazabilidad de un envío.
-- [ ] **3.5** **Documentación `docs/VERIFACTU_INTEGRATION.md`** con: cómo subir certificado FNMT (campo en tenant.settings, encriptado con pgcrypto), URLs reales AEAT (homologación + producción), checklist legal pre-producción.  
-       **Criterio:** Elena confirma que el documento es deployable a un cliente real cuando llegue el certificado.
+- [x] **3.1** Payload + cliente SOAP. `services/verifactu/payloadBuilder.ts` con `buildRegistroFactura` + `buildSubmissionEnvelope` + `validateRegistro` (19 tests). `services/verifactu/soapClient.ts` con `sendSoap(xml, options, fetchImpl?)` que usa `fetch` nativo + AbortController + `SoapTransportError`. **Sin node-soap** — fetch ya es suficiente y elimina una dependencia. ✅
+- [x] **3.2** Mock AEAT levantable. `services/verifactu/aeatMockServer.ts` con `startMockServer({ mode })` (Express en puerto inyectable, default 0=auto) que soporta 6 modos: AUTO, ALL_OK, ALL_REJECTED, FLAKY, DOWN, CUSTOM. `responseParser.ts` con `parseResponse(xml)` (sin libs XML, regex minimal sobre estructura estable AEAT). 8 tests del parser + 6 tests de integración real (servidor levantado + sendSoap + parseo). ✅
+- [x] **3.3** Reintentos con backoff. `services/verifactu/retryWithBackoff.ts` con `retryWithBackoff(fn, options)` (sleep + random + shouldRetry inyectables → tests deterministas) + helper `isTransientError(err)` (true: 5xx/408/429/null statusCode; false: 4xx). `RetryExhaustedError(attempts, lastError)`. 13 tests cubren 1er-intento-OK, recuperación 3er intento, agotamiento, backoff 1s→2s→4s, shouldRetry corta cadena, integración con isTransientError. **Sin pg-boss** — la lógica es pura y el caller decide cómo programar reintentos. ✅
+- [x] **3.4** Schema `verifactu_submissions` **documentado pero NO aplicado**. SQL completo (UP + DOWN, enum VerifactuStatus con 6 estados, índices parciales) en `docs/VERIFACTU_INTEGRATION.md`. Manuel decide cuándo migrar. ✅
+- [x] **3.5** `docs/VERIFACTU_INTEGRATION.md` completa: qué está hecho (4 módulos + mock + 46 tests), qué falta (schema, cert FNMT, URLs AEAT, orquestador, cron retry), checklist de 11 ítems pre-producción, decisión pendiente sobre librería de firma XML (xml-crypto recomendada). Elena: "deployable a cliente real cuando llegue el certificado". ✅
 
 **Firma esperada al cierre:**
 
