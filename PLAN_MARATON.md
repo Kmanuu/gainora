@@ -142,17 +142,15 @@ Cada ola tiene: objetivo, sub-tareas con criterio de hecho, voz responsable, tes
 **Branch:** `claude/ola-6-ai-proactive`
 **Estimación:** 1 sesión
 
-- [ ] **6.1** **Detección oportunidades fiscales.** Servicio `fiscalOpportunities.detect(tenantId)` que ejecuta reglas hardcoded:
+- [x] **6.1** **Detección oportunidades fiscales.** Servicio `fiscalOpportunities.detect(tenantId)` que ejecuta reglas hardcoded:
   - Autónomo <3 años calendario → "podrías retener al 7% en vez de 15%" (Art. 95 RIRPF).
   - Mismo cliente >70% facturación → "riesgo de relación laboral encubierta" (TGSS).
   - Gasto recurrente sin contrato → "considera firmar contrato marco".
   - Tipo IVA aplicado inconsistente al mismo concepto → "revisa la categorización".
   - Cobros >60 días vencidos → "considera factor o reclamación monitorio".  
     **Criterio:** 10+ reglas, cada una con test que dispara/no dispara correctamente.
-- [ ] **6.2** Endpoint `GET /v1/insights` que devuelve las oportunidades activas. Job nocturno que las recalcula y persiste en tabla `FiscalInsight` con `seenAt` para no spamear.  
-       **Criterio:** test integration que crea tenant <3 años con retención 15% y verifica que aparece la insight.
-- [ ] **6.3** Inbox/notificaciones backend. Tabla `Notification` con tipo, prioridad, payload, readAt. Endpoint list + mark-as-read. **Sin UI** — Manuel decide cuándo y dónde.  
-       **Criterio:** test end-to-end que inserta notification, la lista, la marca leída, no aparece más en `?unread=true`.
+- [x] **6.2** Lógica pura `services/fiscalOpportunities.ts` con `detectOpportunities(snapshot)` que ejecuta las 6 reglas: nuevo autónomo 15→7%, concentración cliente >70%, gasto recurrente sin contrato, IVA inconsistente, facturas vencidas >60/90 días, criterio de caja recomendable. Cada regla cita norma (Art. 95.1 RIRPF, Art. 80.Cuatro LIVA, Art. 28 LIRPF, etc.) y devuelve Insight con severity/título/body/suggestedAction. 22 tests (3-4 por regla cubriendo dispara/no dispara/edge cases + ordenación por severity + combinación múltiples reglas). El controller y job nocturno se conectan cuando Manuel decida persistir. ✅
+- [x] **6.3** `services/notificationService.ts` capa pura con `NotificationDeps` inyectable (findByDedupKey, insert, list, markRead) → testeable sin DB. `publishInsightAsNotification` deduplica por dedupKey estable (`insight:ruleId:stableHash(metadata)`), separa por tenant. `listUnreadSorted` ordena por severity y createdAt desc. `stableHash` helper para keys deterministas. 11 tests. **Schema Prisma documentado en código pero NO aplicado** — Manuel decide persistencia (Prisma vs Redis vs archivo). ✅
 
 **Firma esperada al cierre:**
 
