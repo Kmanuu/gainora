@@ -239,11 +239,11 @@ Cada ola tiene: objetivo, sub-tareas con criterio de hecho, voz responsable, tes
 **Branch:** `claude/ola-10-tests-extra`
 **Estimación:** 1 sesión
 
-- [ ] **10.1** Property-based con fast-check sobre: invoicePaymentSync, multi-tenant cross-read (auditor estático ya existe pero ampliar a property-based), verifactuPayload, idempotency keys.  
+- [x] **10.1** Property-based con fast-check sobre: invoicePaymentSync, multi-tenant cross-read (auditor estático ya existe pero ampliar a property-based), verifactuPayload, idempotency keys.  
        **Criterio:** cada invariante 1000 inputs verde.
-- [ ] **10.2** Integration tests del controller del asistente IA (señalado pendiente en STATUS.md). Mock de Gemini Flash, casos: pregunta sobre datos del propio tenant (OK), pregunta sobre otro tenant (bloqueada), prompt injection (rechazada).  
+- [ ] **10.2** ⏭️ DEFERIDO — controller del asistente IA (PR #37) no llegó a `main` local; los tests dependerían de código no presente. Cuando Manuel mergee la PR, esta tarea se reactiva. Integration tests del controller del asistente IA (señalado pendiente en STATUS.md). Mock de Gemini Flash, casos: pregunta sobre datos del propio tenant (OK), pregunta sobre otro tenant (bloqueada), prompt injection (rechazada).  
        **Criterio:** 10+ integration tests.
-- [ ] **10.3** Integration tests del flujo Snap-Gasto: subir foto → llamar Gemini Vision (mockeado) → parsear → mostrar preview → confirmar → gasto creado. Casos: foto borrosa, factura no extraíble, factura con datos completos.  
+- [ ] **10.3** ⏭️ DEFERIDO — Snap-Gasto (PR #39) tampoco en `main` local. Mismo bloqueo. Integration tests del flujo Snap-Gasto: subir foto → llamar Gemini Vision (mockeado) → parsear → mostrar preview → confirmar → gasto creado. Casos: foto borrosa, factura no extraíble, factura con datos completos.  
        **Criterio:** 8+ tests con fixtures reales.
 
 **Firma esperada al cierre:**
