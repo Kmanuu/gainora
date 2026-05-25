@@ -13,6 +13,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
     "test": "vitest",
+    "test:shared": "vitest --root ../shared --run",
     "users": "tsx src/scripts/admin-users.ts"
   },
   "keywords": [],
