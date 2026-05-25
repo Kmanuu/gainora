@@ -11,7 +11,7 @@
 - ✅ `client/src/lib/taxIdValidation.test.ts` — 18 tests de regresión (NIFs, NIEs, CIFs válidos/inválidos + normalización de puntos/guiones/minúsculas).
 - ✅ `ClientsPage.tsx` — campo NIF/CIF con validación onBlur + bloqueo on-submit + hint contextual.
 - 🧪 **Tests: 44 client + 235 server = 279 verde**
-- 🔗 PR: pendiente (ver abajo)
+- 🔗 PR: **[#69](https://github.com/Kmanuu/gainora-app/pull/69)**
 
 ---
 
