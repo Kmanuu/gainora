@@ -1,0 +1,42 @@
+import { describe, it, expect, vi } from 'vitest';
+import { purgeExpiredIdempotencyKeys } from './idempotencyCleanupCron';
+
+describe('purgeExpiredIdempotencyKeys', () => {
+  it('invoca deleteExpired con el now actual y devuelve el conteo', async () => {
+    const now = new Date('2026-05-25T12:00:00Z');
+    const deleteExpired = vi.fn(async () => 7);
+
+    const count = await purgeExpiredIdempotencyKeys({ deleteExpired }, now);
+
+    expect(count).toBe(7);
+    expect(deleteExpired).toHaveBeenCalledWith(now);
+    expect(deleteExpired).toHaveBeenCalledTimes(1);
+  });
+
+  it('usa new Date() si no se pasa now', async () => {
+    const deleteExpired = vi.fn(async () => 0);
+
+    const before = Date.now();
+    await purgeExpiredIdempotencyKeys({ deleteExpired });
+    const after = Date.now();
+
+    expect(deleteExpired).toHaveBeenCalledTimes(1);
+    const arg = deleteExpired.mock.calls[0]![0] as Date;
+    expect(arg.getTime()).toBeGreaterThanOrEqual(before);
+    expect(arg.getTime()).toBeLessThanOrEqual(after);
+  });
+
+  it('propaga errores del deps', async () => {
+    const deleteExpired = vi.fn(async () => {
+      throw new Error('DB caída');
+    });
+
+    await expect(purgeExpiredIdempotencyKeys({ deleteExpired })).rejects.toThrow('DB caída');
+  });
+
+  it('devuelve 0 si no hay nada que purgar', async () => {
+    const deleteExpired = vi.fn(async () => 0);
+    const count = await purgeExpiredIdempotencyKeys({ deleteExpired });
+    expect(count).toBe(0);
+  });
+});

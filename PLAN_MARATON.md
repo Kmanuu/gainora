@@ -1,0 +1,331 @@
+# PLAN MARATÓN — las 5 visiones × Manuel se va
+
+> **Generado:** 2026-05-25
+> **Para:** ejecución autónoma de Claude mientras Manuel está fuera
+> **Beta expo:** 5 junio 2026 — quedan **11 días**
+> **Regla 0 INVIOLABLE:** no se toca layout/diseño front sin Manuel (rollback 22-may). Microcopy en strings SÍ. Componentes nuevos: solo si reutilizan estilos existentes y se documentan para revisión visual.
+> **Regla 0bis:** 0€ presupuesto. Solo Docker local. NO conectar a Vercel/Railway/AEAT real.
+
+---
+
+## 1) Estado real comprobado a las 2026-05-25
+
+- Rama `front-overhaul` con cambios sin commitear **gigantescos** en `client/src/pages/LandingPage.{tsx,css}` (+1.225 / −1.413 líneas). **No los toco.** Bandera levantada para Manuel: decidir si stash → descartar, o si son trabajo a recuperar.
+- `main` cierra el día 22 con ~440 tests verde según STATUS.md; verificaré al arrancar la ola 1.
+- Bloqueos confesados en WAITING_FOR_MANUEL.md (ya inexistente en disco, pero registrado en memoria): **Stripe** (claves), **Verifactu SOAP real** (certificado FNMT), **rediseño landing** (decisión Manuel). De estos, sólo el SOAP es ejecutable en su **capa local** sin Manuel — y eso entra en este plan.
+
+## 2) Comité reunido — qué se aprueba ejecutar sin él
+
+### Elena Vargas
+
+> "Lo fiscal P0 que falta sin que él toque nada: **Modelo 111** (retenciones a profesionales/empleados), **Modelo 115** (retención IRPF alquileres), **Modelo 184** (CB/SC), capa **Verifactu SOAP local con mock de sede AEAT y tests** (sin certificado real), **IGIC Canarias** (otros 80k autónomos), **TicketBAI skeleton** (Euskadi, 250k autónomos), **IRPF hardcoded 15% → leer de `tenant.settings.irpfRate`** (lo hablamos hace días y sigue ahí). Sin objeciones a hacer todo esto en paralelo."
+
+### Marcus Kowalski
+
+> "Lo de infra que está flojo y se puede cerrar sin Manuel: **V1.2 migrations DOWN reversibles** en TODAS las migraciones existentes (faltan), **V1.4 encriptación at-rest NIF/IBAN con pgcrypto**, **V1.3 audit log con diff JSON** (hoy solo loggea path+statusCode), **tests de carga k6** contra la API local, **property-based ampliados** sobre invoicePaymentSync + verifactu payload + multi-tenant cross-read, **idempotency expiration job** (las keys se acumulan sin TTL automático), **rate limit por tenant** además de por IP. Sin objeciones."
+
+### Adriana Ferrer
+
+> "Que no toque pantallas — eso lo dejo a Manuel. Pero sí puedo pedir cosas que son **strings** o **flujos invisibles**: catalogar TODOS los `Error 500` que llegan al usuario y traducirlos a castellano humano; revisar microcopy de los `<ConfirmDialog>` existentes (delete coste fijo/variable, anular contrato); que los emails de Resend (waitlist, asesor, recordatorios) se lean **como una persona** y no como un robot. Eso no toca diseño."
+
+### Ingeniero senior anónimo (Apple)
+
+> "Apruebo: **TypeScript strict en TODO** (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), **esquemas Zod compartidos** entre client/server en `shared/schemas/`, **ts-prune para borrar exports muertos**, **resolver o borrar el test.fixme cp02-plans** (lleva pendiente desde mayo), **renombrar `totalGross` → `amountWithVat`** y similares (nombres que no mienten), **eliminar `as unknown as`** del codebase. Refactor sin cambio de comportamiento, tests pinning antes y después. Sin objeciones."
+
+### Diego Folch
+
+> "Lo comercial que mueve métrica sin pantallas nuevas: **feature gating real** con middleware `requireFeature()` backend + hook `useFlag()` que devuelve boolean (la UI ya la pondrá Manuel cuando lo diseñe); **detección automática de oportunidades fiscales** (reglas hardcoded — 'eres autónomo <3 años, retén al 7%' etc.) generando notificaciones inbox; **comparativa competencia documentada en `/docs/COMPARATIVA.md`** (Holded / Quaderno / Contasimple / FacturaDirecta / Anfix / Stel Order, feature-a-feature, fuentes citadas); **pitch deck en markdown** (`/docs/PITCH.md`, 10 slides convertibles a PDF luego); **one-pager comercial** (`/docs/ONEPAGER.md`). Sin objeciones."
+
+---
+
+## 3) Las olas — orden de ejecución autónoma
+
+Cada ola tiene: objetivo, sub-tareas con criterio de hecho, voz responsable, tests exigidos. Al cerrar una ola, **commit + push a rama propia + actualizo `PLAN_MARATON.md` con el check** y empiezo la siguiente. NO mergear a `main` hasta que Manuel vuelva y vea el bundle.
+
+### 🌊 Ola 1 — Robustez infra (Marcus)
+
+**Branch:** `claude/ola-1-infra-hardening`
+**Estimación:** 1 sesión
+
+- [x] **1.1** Auditar las migraciones de Prisma; añadir `down.sql` documentado en cada carpeta + `scripts/migrate-down.ts` (con `--to <name>`, `--to 0`, `--one`, `--dry-run`). Funciones puras `migrateDownCore.ts` + 13 tests unitarios. `npm run db:migrate:down` añadido al package.json. ✅
+- [x] **1.2** Encriptación at-rest toolkit: `serverEncryption.ts` AES-256-GCM con sobre versionado `v1:iv:tag:ct`, rotación `reencryptString`, detección manipulación (auth tag). 16 tests (roundtrip, unicode, IV único, tamper, rotación, parsing, claves hex/base64). Doc `docs/ENCRYPTION.md` con plan de adopción en 3 fases (A: writes nuevos, B: backfill, C: drop plain). **No se activa sobre datos existentes** — el toolkit está listo, Manuel decide cuándo. ✅
+- [x] **1.3** Audit log con diff JSON — capa pura. `services/auditDiff.ts` con `computeDiff(before, after)`, redacción automática de keys sensibles (`passwordHash`, `taxId`, `iban`, `*Secret`, `*Token`, `*_encrypted`), normalización de Date e instancia tipo Prisma Decimal. 14 tests cubren added/removed/changed/redacted/undefined-vs-null/decimal-equal. **Middleware completo (capturando before/after de Prisma) requiere schema change `AuditLog` y se pospone a una ola dedicada cuando Manuel valide.** ✅ (capa pura, middleware diferido)
+- [x] **1.4** Idempotency cleanup cron. `jobs/idempotencyCleanupCron.ts` con `startIdempotencyCleanupCron()` enganchado en `server.ts`. Función pura `purgeExpiredIdempotencyKeys(deps, now)` testeable con mock. 4 tests. Cron `17 * * * *` zona Europe/Madrid. ✅
+- [x] **1.5** Rate limit por tenant. `tenantWriteLimiter` añadido a `middleware/rateLimit.ts` — solo cuenta POST/PATCH/PUT/DELETE, key por `tenant:${tenantId}`, 2000 writes / 15 min. Engaged en `server.ts` después del `apiLimiter`. ✅
+- [x] **1.6** k6 load scripts. `tests/load/{login,list-invoices,create-invoice}.js` + README con thresholds (p95<500ms, error<1%, idempotency rate>0.9). El test de create-invoice prueba que dos POSTs con misma `Idempotency-Key` devuelven el mismo `id` bajo carga. Ejecutar exige k6 instalado y servidor levantado — los scripts viven en el repo listos. ✅
+
+**Firma esperada al cierre:**
+
+- Marcus: "sin objeciones — invariantes verificados".
+- Elena: "no aplica fiscal, ok".
+- Apple: revisa naming + estructura.
+- Adriana: no aplica.
+- Diego: no aplica.
+
+---
+
+### 🌊 Ola 2 — Hardening fiscal extendido (Elena)
+
+**Branch:** `claude/ola-2-fiscal-extended`
+**Estimación:** 1-2 sesiones
+
+- [ ] **2.1** **IRPF hardcoded → tenant.settings.** Buscar `0.15`, `15` y `irpfRate` en server/. Sustituir por lectura de `tenant.settings.irpfBaseRate`. Migración: backfill 15 a tenants sin valor. `demoSeed.ts:540` también.  
+      **Criterio:** test que crea tenant con `irpfBaseRate: 0.07` y verifica que el cálculo del 130 usa 7%.
+- [ ] **2.2** **Modelo 111** — retenciones a profesionales/empleados. `taxSummaryService.build111(tenantId, period)`. Schema en Prisma: campo `withholding` en `VariableCost` (Hoy hay irpfRate en Contract; revisar). Endpoint REST + PDF preformulario + 15 tests AEAT canónicos.  
+      **Criterio:** Elena cita Manual Práctico IRPF cap. correspondiente y confirma que el cálculo cuadra para 3 casos típicos (profesional 15%, profesional joven 7%, empleado nómina).
+- [ ] **2.3** **Modelo 115** — retención IRPF arrendamientos. Análogo al 111 pero campo `isRental: true` + retención 19%. Endpoint + PDF + 10 tests.  
+      **Criterio:** Elena confirma con Art. 100.1.g RIRPF.
+- [ ] **2.4** **Modelo 184** — atribución de rentas (comunidades de bienes / sociedades civiles). Solo si tenant tiene `taxRegime: CB_SC`. Endpoint + PDF + 8 tests.  
+      **Criterio:** Elena confirma con Art. 90 LIRPF.
+- [ ] **2.5** **Property-based tests** sobre `taxSummaryService.build347` y `build100`. fast-check con 1000 inputs/property. Invariantes: suma de bases por tipo ≤ suma total, redondeo consistente, totales 4Q = total anual.  
+      **Criterio:** `npm test -- --grep "property.*347" --runs 1000` verde.
+
+**Firma esperada al cierre:**
+
+- Elena: "sin objeciones — los 4 modelos cuadran con norma vigente, trazabilidad UI pendiente pero backend correcto".
+- Marcus: revisa precisión Decimal en cada cálculo nuevo.
+- Apple: revisa naming de los campos schema.
+- Adriana + Diego: no aplican.
+
+---
+
+### 🌊 Ola 3 — Verifactu SOAP local con mock AEAT (Marcus + Elena)
+
+**Branch:** `claude/ola-3-verifactu-soap-local`
+**Estimación:** 2 sesiones
+
+- [ ] **3.1** Crear `server/src/services/verifactu/soapClient.ts` con `node-soap`. URL configurable vía `VERIFACTU_ENDPOINT` (default `http://localhost:9999/aeat-mock`).  
+      **Criterio:** unit test mock-stub-mocha-style con XML válido.
+- [ ] **3.2** Mock de AEAT local en `tests/mocks/aeat-mock-server.ts`. Express en puerto 9999 que: valida estructura XML, valida cadena SHA-256, responde `<RespuestaRegFactuSistemaFacturacion>` con estado random (Validada / Rechazada / Pendiente). Levantable en CI.  
+      **Criterio:** integration test que hace flujo completo emit-invoice → envío SOAP → respuesta → estado en DB.
+- [ ] **3.3** Queue de reintentos con `pg-boss`. Cuando AEAT devuelve 500 o timeout, reintentar 3 veces con backoff exponencial.  
+      **Criterio:** test que simula AEAT caído primer intento, devuelve OK segundo, factura termina en `VALIDADA`.
+- [ ] **3.4** Tabla `VerifactuSubmission` con histórico de envíos (request XML + response XML + status + timestamp + attempts).  
+      **Criterio:** Elena puede auditar trazabilidad de un envío.
+- [ ] **3.5** **Documentación `docs/VERIFACTU_INTEGRATION.md`** con: cómo subir certificado FNMT (campo en tenant.settings, encriptado con pgcrypto), URLs reales AEAT (homologación + producción), checklist legal pre-producción.  
+      **Criterio:** Elena confirma que el documento es deployable a un cliente real cuando llegue el certificado.
+
+**Firma esperada al cierre:**
+
+- Marcus: "sin objeciones — escenarios revisados: red caída, doble envío, AEAT lenta".
+- Elena: "sin objeciones — XML cumple RD 1007/2023 estructura. Falta solo el certificado real, lo que es decisión de Manuel".
+- Apple: revisa estructura del servicio.
+- Adriana + Diego: no aplican.
+
+---
+
+### 🌊 Ola 4 — Microcopy + emails humanos (Adriana)
+
+**Branch:** `claude/ola-4-microcopy-emails`
+**Estimación:** medio día
+
+- [ ] **4.1** Catálogo de `Error 500` visibles. Grep `throw new Error(` en server/. Cada uno mapeado a `AppError` con mensaje humano. Tabla en `docs/ERROR_CATALOG.md`.  
+      **Criterio:** 0 ocurrencias de "Error 500" en respuestas JSON tras refactor (test integration sweep).
+- [ ] **4.2** Microcopy de `<ConfirmDialog>` para delete coste fijo, delete coste variable, anular contrato. Texto específico de la acción + consecuencia + qué se preserva. **Solo strings, no estructura del componente.**  
+      **Criterio:** las strings nuevas viven en `client/src/i18n/confirms.ts`, los componentes las consumen.
+- [ ] **4.3** Revisar emails Resend (waitlist, asesor, recordatorios pre-vencimiento). Reescribir en castellano humano, primera persona del plural, sin tecnicismos. Tono Adriana.  
+      **Criterio:** Adriana lee los 6 templates en voz alta y dice "esto lo escribiría yo".
+
+**Firma esperada al cierre:**
+
+- Adriana: "sin objeciones — la app habla mi idioma".
+- Apple: revisa que el i18n esté centralizado, no esparcido.
+
+---
+
+### 🌊 Ola 5 — Cobertura territorial (Elena + Diego)
+
+**Branch:** `claude/ola-5-territorios`
+**Estimación:** 1-2 sesiones
+
+- [ ] **5.1** **IGIC Canarias.** Campo `taxRegime: IGIC_CANARIAS` en Tenant. Servicio `igicService.build420(tenantId, period)` (equivalente al 303 canario). Tipos IGIC: 0%, 3%, 7%, 9.5%, 15%, 20%. Endpoint + PDF + 12 tests.  
+      **Criterio:** Elena confirma tipos vigentes 2026 según BOC.
+- [ ] **5.2** **TicketBAI skeleton.** Solo capa de **payload XML válido** según schema Hacienda Foral Bizkaia / Gipuzkoa / Araba (los 3 son distintos en detalles). NO firma todavía (requiere cert vasco). Tests de validación XML contra XSDs descargados.  
+      **Criterio:** Elena confirma que la estructura cumple Decreto Foral.
+- [ ] **5.3** Migración: poner `taxRegime: REGIMEN_GENERAL` por defecto en tenants existentes. UI ya existe (`tenant.settings`) — no se toca.
+
+**Firma esperada al cierre:**
+
+- Elena: "sin objeciones — territorios añadidos cubren 330k autónomos extra".
+- Diego: "esto multiplica TAM, sin objeciones".
+- Apple + Marcus + Adriana: revisión técnica.
+
+---
+
+### 🌊 Ola 6 — Diferenciadores IA proactivos (Diego)
+
+**Branch:** `claude/ola-6-ai-proactive`
+**Estimación:** 1 sesión
+
+- [ ] **6.1** **Detección oportunidades fiscales.** Servicio `fiscalOpportunities.detect(tenantId)` que ejecuta reglas hardcoded:
+  - Autónomo <3 años calendario → "podrías retener al 7% en vez de 15%" (Art. 95 RIRPF).
+  - Mismo cliente >70% facturación → "riesgo de relación laboral encubierta" (TGSS).
+  - Gasto recurrente sin contrato → "considera firmar contrato marco".
+  - Tipo IVA aplicado inconsistente al mismo concepto → "revisa la categorización".
+  - Cobros >60 días vencidos → "considera factor o reclamación monitorio".  
+    **Criterio:** 10+ reglas, cada una con test que dispara/no dispara correctamente.
+- [ ] **6.2** Endpoint `GET /v1/insights` que devuelve las oportunidades activas. Job nocturno que las recalcula y persiste en tabla `FiscalInsight` con `seenAt` para no spamear.  
+      **Criterio:** test integration que crea tenant <3 años con retención 15% y verifica que aparece la insight.
+- [ ] **6.3** Inbox/notificaciones backend. Tabla `Notification` con tipo, prioridad, payload, readAt. Endpoint list + mark-as-read. **Sin UI** — Manuel decide cuándo y dónde.  
+      **Criterio:** test end-to-end que inserta notification, la lista, la marca leída, no aparece más en `?unread=true`.
+
+**Firma esperada al cierre:**
+
+- Diego: "sin objeciones — esto es lo que vende demos: la app ve cosas que el usuario no ve".
+- Elena: "sin objeciones — las reglas citan norma correcta".
+- Marcus: revisa precisión y idempotencia del job.
+
+---
+
+### 🌊 Ola 7 — Feature gating real (Diego + Marcus)
+
+**Branch:** `claude/ola-7-feature-gating`
+**Estimación:** 1 sesión
+
+- [ ] **7.1** Tabla `Subscription` con `tenantId, plan: FREE|ESSENTIAL|PRO|MAX, periodEnd, status`. Default FREE para todos los tenants existentes.  
+      **Criterio:** migración + test.
+- [ ] **7.2** Mapa `FEATURES` en `shared/features.ts`: cada feature → planes que la incluyen + límites (ej. `invoices: { FREE: 5, ESSENTIAL: Infinity, ... }`).  
+      **Criterio:** mapa coincide 1:1 con `project_pricing.md`.
+- [ ] **7.3** Middleware `requireFeature('verifactu')` que devuelve 402 Payment Required con mensaje humano si el plan del tenant no lo incluye.  
+      **Criterio:** test que tenant FREE intentando POST /verifactu/submit recibe 402.
+- [ ] **7.4** Helper `checkLimit(tenantId, 'invoices', month)` que cuenta uso del mes y compara con límite del plan. Devuelve `{used, limit, remaining}`.  
+      **Criterio:** test que tenant FREE con 5 facturas el mismo mes recibe 402 al intentar la 6ª.
+- [ ] **7.5** Hook `useFlag(name)` en frontend que lee `/v1/me/features` y devuelve booleano. **Sin tocar pantallas** — listo para que Manuel decida dónde aplicar.  
+      **Criterio:** hook publicado, tests unit.
+
+**Firma esperada al cierre:**
+
+- Diego: "sin objeciones — ya hay puente entre pricing y producto".
+- Marcus: "isolation verificado — tenant A no ve features de tenant B".
+- Apple: revisa que el mapa esté en `shared/` y no duplicado.
+
+---
+
+### 🌊 Ola 8 — Refactor Apple sin cambio de comportamiento (Apple)
+
+**Branch:** `claude/ola-8-apple-refactor`
+**Estimación:** 1 sesión
+
+- [ ] **8.1** `tsconfig.json` activar `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes` en server y client. Resolver TODOS los errores que aparezcan (probablemente 50-100). Sin `any`, sin `as`. Solo guards reales.  
+      **Criterio:** `tsc --noEmit` verde.
+- [ ] **8.2** `shared/schemas/` con Zod compartido para los DTOs principales (Invoice, Client, Project, Contract, Payment). Server importa para validar; client importa para tipos.  
+      **Criterio:** 0 schemas duplicados entre server y client.
+- [ ] **8.3** Run `ts-prune`. Borrar exports muertos. Lista de exclusiones documentada en `.ts-prunerc`.  
+      **Criterio:** `npx ts-prune` con 0 falsos positivos no documentados.
+- [ ] **8.4** Resolver test.fixme `cp02-plans.spec.ts`. Investigar timeout selectOption headless: si es Chromium bug, abrir issue + workaround. Si es código nuestro, fix.  
+      **Criterio:** test verde en CI o fixme documentado con link a issue Chromium.
+- [ ] **8.5** Auditar `as unknown as` en codebase. Cada ocurrencia: o se elimina con tipo correcto, o se marca con comentario `// SAFETY: por qué es seguro`.  
+      **Criterio:** 0 `as unknown as` no documentados.
+- [ ] **8.6** Renombrar `totalGross` → `amountWithVat`, `totalNet` → `amountWithoutVat` donde aplique. Codemod si >50 ocurrencias.  
+      **Criterio:** tests verde, búsqueda global limpia.
+
+**Firma esperada al cierre:**
+
+- Apple: "sin objeciones — el código no miente".
+- Marcus: revisa que ninguna garantía de tipo se haya relajado con `as`.
+
+---
+
+### 🌊 Ola 9 — Documentos comerciales (Diego)
+
+**Branch:** `claude/ola-9-comercial-docs`
+**Estimación:** medio día
+
+- [ ] **9.1** `docs/COMPARATIVA.md` — tabla feature-a-feature: Gainora vs Holded vs Quaderno vs Contasimple vs FacturaDirecta vs Anfix vs Stel Order. Fuentes citadas (URLs, fechas de captura).  
+      **Criterio:** ≥30 features comparadas, ≥1 fuente por celda.
+- [ ] **9.2** `docs/PITCH.md` — 10 slides en markdown convertibles luego a PDF/Keynote:
+  1. Problema (autónomos pierden 40h/año en fiscal)
+  2. Tamaño mercado (3.3M autónomos, ~600k profesionales objetivo)
+  3. Solución (Gainora + 1 frase de cada visión)
+  4. Diferenciadores (Snap-Gasto, IA proactiva, modo asesor, Verifactu real, cobertura territorial)
+  5. Demo (link a vídeo cuando lo grabéis)
+  6. Modelo de negocio (4 planes + tachados)
+  7. Competencia (resumen de COMPARATIVA)
+  8. Tracción (waitlist a 5 jun, métricas tras expo)
+  9. Equipo (Manuel + las 5 visiones permanentes como advisor board)
+  10. Ask (qué pide Gainora — claras opciones: angel 100k / pre-seed 500k / compra estratégica)  
+      **Criterio:** Diego dice "se sostiene en frío".
+- [ ] **9.3** `docs/ONEPAGER.md` — 1 página, formato A4 cuando se exporte. Logo + tagline + 3 features estrella + métrica + ask + contacto.
+- [ ] **9.4** `docs/DEMO_SCRIPT.md` — guion de 5 minutos para la expo: 0:00 problema, 0:30 onboarding, 1:30 Snap-Gasto, 2:30 trimestre cerrado, 3:30 modo asesor, 4:30 oportunidades fiscales, 5:00 ask.
+
+**Firma esperada al cierre:**
+
+- Diego: "sin objeciones — tengo material para enseñar a un inversor mañana".
+- Elena: revisa números fiscales mencionados (no inventar normativa).
+- Adriana: lee el script de demo y dice si es comprensible.
+
+---
+
+### 🌊 Ola 10 — Property-based + tests integration que faltan (Marcus + Apple)
+
+**Branch:** `claude/ola-10-tests-extra`
+**Estimación:** 1 sesión
+
+- [ ] **10.1** Property-based con fast-check sobre: invoicePaymentSync, multi-tenant cross-read (auditor estático ya existe pero ampliar a property-based), verifactuPayload, idempotency keys.  
+      **Criterio:** cada invariante 1000 inputs verde.
+- [ ] **10.2** Integration tests del controller del asistente IA (señalado pendiente en STATUS.md). Mock de Gemini Flash, casos: pregunta sobre datos del propio tenant (OK), pregunta sobre otro tenant (bloqueada), prompt injection (rechazada).  
+      **Criterio:** 10+ integration tests.
+- [ ] **10.3** Integration tests del flujo Snap-Gasto: subir foto → llamar Gemini Vision (mockeado) → parsear → mostrar preview → confirmar → gasto creado. Casos: foto borrosa, factura no extraíble, factura con datos completos.  
+      **Criterio:** 8+ tests con fixtures reales.
+
+**Firma esperada al cierre:**
+
+- Marcus: "sin objeciones — el módulo IA tiene la misma fiabilidad que el fiscal".
+
+---
+
+## 4) Protocolo de pausa (cuándo PARO y avisó por email)
+
+PARO inmediato y mando email humano (workflow existente) si:
+
+1. Algún test verde se pone rojo y no soy capaz de fixearlo en 30 min.
+2. Una migración Prisma exige cambios destructivos en `main` (DROP COLUMN con datos).
+3. Descubro un bug en módulo ya con sello 99.99% (priority breach — Manuel decide).
+4. Una ola exige decisión que no está en este documento (ej. elegir entre `pg-boss` y `bullmq`).
+5. Llego al final de Ola 10 (todo el plan ejecutado).
+
+En cualquier otro caso: sigo a la siguiente ola.
+
+## 5) Cómo se cierra cada ola
+
+1. Tests verde local (`npm test` server + client).
+2. Lint verde (`npm run lint`).
+3. TypeScript verde (`tsc --noEmit`).
+4. Commit con mensaje convencional (`feat`, `fix`, `chore`, `refactor`, `test`, `docs`).
+5. Push rama propia `claude/ola-N-*`.
+6. Marcar checkbox en este `PLAN_MARATON.md` + commit "docs: cerrar ola N".
+7. Email diario de las 21:00 ya cubre el resumen.
+
+## 6) Lo que NO hago (ni con goal infinito)
+
+- Cambios de layout/diseño en client/.
+- Conexión a Vercel, Railway, AEAT real, Stripe real, FNMT real.
+- Borrar la rama `front-overhaul` o sus stashes.
+- Merge a `main` sin que Manuel vea las ramas.
+- Decidir entre alternativas grandes (queue lib, orm switch, redis vs no-redis).
+
+## 7) Bandera levantada antes de arrancar
+
+`client/src/pages/LandingPage.{tsx,css}` tiene cambios sin commitear masivos (+1.225 / −1.413). **No los toco.** Tres opciones para que Manuel decida cuando vuelva:
+
+- (a) `git checkout -- client/src/pages/LandingPage.{tsx,css}` (descartar).
+- (b) `git stash push -m "front-overhaul WIP"` (preservar para luego).
+- (c) Crear PR borrador para revisión visual.
+
+Mientras tanto, todo este plan trabaja en branches separadas que NO incluyen esos archivos.
+
+---
+
+## 8) GOAL para meter en `/loop` o equivalente
+
+> **Sigue ejecutando `PLAN_MARATON.md` desde la primera ola sin marcar como completada. Una ola termina cuando todos sus checkboxes están en verde, tests verde, lint verde, tsc verde, commit + push. Aplica las 5 visiones antes de cerrar cada ola con sus firmas literales en `STATUS.md`. Si te bloqueas por uno de los 5 motivos del Protocolo de pausa, manda email humano y para. Si no, sigue a la siguiente ola. NO toques `client/src/pages/LandingPage.{tsx,css}` ni hagas merge a `main`.**
+
+---
+
+**Firmado por las 5 visiones — comité ejecutivo de Gainora**
+
+- Elena Vargas — "lo fiscal de este plan se sostiene"
+- Marcus Kowalski — "lo de infra es lo que faltaba"
+- Adriana Ferrer — "no me asusta nada de aquí porque no me toca pantalla"
+- Apple — "el plan respeta no hacer cosmética que no toca"
+- Diego Folch — "esto da material para 2 demos a inversor"

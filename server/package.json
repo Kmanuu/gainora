@@ -8,6 +8,7 @@
     "build": "prisma generate && tsc",
     "start": "prisma db push --accept-data-loss && node dist/server.js",
     "db:migrate": "prisma migrate dev",
+    "db:migrate:down": "tsx src/db/migrate-down.ts",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
