@@ -4,6 +4,15 @@
 
 **Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
 
+## Última Routine: 2026-05-25 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Validación inline de NIF/CIF/NIE en formulario de clientes (Fase 0)
+- ✅ `client/src/lib/taxIdValidation.ts` — validador puro sin red: NIF (8 dígitos + letra control), NIE (X/Y/Z + 7 dígitos + letra), CIF (letra + 7 dígitos + carácter de control), algoritmo oficial AEAT.
+- ✅ `client/src/lib/taxIdValidation.test.ts` — 18 tests de regresión (NIFs, NIEs, CIFs válidos/inválidos + normalización de puntos/guiones/minúsculas).
+- ✅ `ClientsPage.tsx` — campo NIF/CIF con validación onBlur + bloqueo on-submit + hint contextual.
+- 🧪 **Tests: 44 client + 235 server = 279 verde**
+- 🔗 PR: pendiente (ver abajo)
+
 ---
 
 ## Meta del día (2026-05-21)
