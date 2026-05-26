@@ -32,6 +32,8 @@ import { useToast } from '@/components/ui/Toast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { useCan } from '@/hooks/useCan';
 import { useAuth } from '@/context/AuthContext';
+import { useDraftPersistence } from '@/hooks/useDraftPersistence';
+import DraftStatusIndicator from '@/components/ui/DraftStatusIndicator';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -67,6 +69,8 @@ interface FormState {
   isInvestment: boolean;
 }
 
+const DRAFT_KEY_NEW_FIXED_COST = 'gainora.draft.new-fixed-cost';
+
 // V0.3 — defaults inteligentes:
 // - frequency = MONTHLY (la gran mayoría son recurrentes mensuales).
 // - vatRate = '21' (general; el usuario lo cambia si es 10/4/0).
@@ -101,6 +105,22 @@ export default function FixedCostsPage() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
   const canWrite = useCan('fixedcost:write');
+
+  // Autosave del borrador de "Nuevo coste" en localStorage (solo al crear, no al editar).
+  const restoreDraft = useCallback((d: FormState) => {
+    setForm(d);
+  }, []);
+  const isMeaningful = useCallback(
+    (d: FormState) => d.name.trim() !== '' || d.amount !== '',
+    [],
+  );
+  const draft = useDraftPersistence(
+    DRAFT_KEY_NEW_FIXED_COST,
+    modalOpen && editTarget === null,
+    form,
+    restoreDraft,
+    isMeaningful,
+  );
 
   const load = useCallback((silent = false) => {
     if (!silent) setLoading(true);
@@ -193,6 +213,7 @@ export default function FixedCostsPage() {
         toast('success', 'Coste fijo actualizado');
       } else {
         await api.post('/v1/fixed-costs', payload);
+        draft.clear();
         toast('success', 'Coste fijo creado');
       }
       setModalOpen(false);
@@ -445,6 +466,23 @@ export default function FixedCostsPage() {
         }
       >
         <div className="space-y-3">
+          {!editTarget && (
+            <div className="flex items-center justify-between -mt-1 min-h-[18px]">
+              <DraftStatusIndicator status={draft.status} lastSavedAt={draft.lastSavedAt} />
+              {draft.restoredFromDraft && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    draft.clear();
+                    setForm(EMPTY_FORM);
+                  }}
+                  className="text-[11px] text-[var(--color-blue)] hover:underline"
+                >
+                  Descartar borrador
+                </button>
+              )}
+            </div>
+          )}
           <Input
             label="Nombre *"
             type="text"
