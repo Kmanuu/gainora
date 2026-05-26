@@ -2,7 +2,17 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-05-26 — **235 tests verde · Routine nocturna: autosave borrador en FixedCostsPage**
+
+---
+
+## Última Routine: 2026-05-26 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Autosave de borradores — wiring en FixedCostsPage
+- ✅ Conectado `useDraftPersistence` + `DraftStatusIndicator` al modal "Nuevo coste fijo"
+- ✅ Mismo patrón que InvoicesPage: restaura al reabrir, limpia tras crear, botón "Descartar borrador"
+- ✅ 235 tests servidor verde · build client limpio
+- 🔗 PR: **[#70](https://github.com/Kmanuu/gainora-app/pull/70)**
 
 ---
 
