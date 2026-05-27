@@ -175,6 +175,15 @@ export default function LoginPage() {
                   Entrar a Gainora
                 </Button>
               </div>
+
+              <div className="text-center">
+                <Link
+                  to="/forgot-password"
+                  className="text-[13px] text-[#9CA3AF] hover:text-[#00D4FF] transition-colors"
+                >
+                  ¿Has olvidado tu contraseña?
+                </Link>
+              </div>
             </form>
 
             <p className="mt-8 text-center text-[14px] text-[#4B5563]">

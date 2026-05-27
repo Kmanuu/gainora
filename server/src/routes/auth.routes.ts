@@ -1,6 +1,12 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { register, login, refreshToken } from '../controllers/auth.controller.js';
+import {
+  register,
+  login,
+  refreshToken,
+  forgotPassword,
+  resetPassword,
+} from '../controllers/auth.controller.js';
 import { validate } from '../middleware/validate.js';
 import { loginLimiter, signupLimiter } from '../middleware/rateLimit.js';
 
@@ -22,8 +28,20 @@ const loginSchema = z.object({
   password: z.string(),
 });
 
+const forgotSchema = z.object({
+  email: z.email(),
+});
+
+const resetSchema = z.object({
+  token: z.string().min(10),
+  password: z.string().min(8),
+});
+
 router.post('/register', signupLimiter, validate(registerSchema), register);
 router.post('/login', loginLimiter, validate(loginSchema), login);
 router.post('/refresh', refreshToken);
+// Mismo limiter agresivo que login para frenar enumeración / spam de tokens.
+router.post('/forgot-password', loginLimiter, validate(forgotSchema), forgotPassword);
+router.post('/reset-password', loginLimiter, validate(resetSchema), resetPassword);
 
 export default router;

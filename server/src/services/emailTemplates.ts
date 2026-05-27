@@ -173,6 +173,23 @@ export function buildPreVencimientoReminder(
   });
 }
 
+export function buildPasswordResetEmail(args: {
+  fullName: string;
+  resetUrl: string;
+  expiryMinutes: number;
+}): { subject: string; html: string } {
+  return buildHumanEmail({
+    recipientName: args.fullName,
+    subject: 'Recupera el acceso a tu cuenta Gainora',
+    body: `Hemos recibido una petición para restablecer la contraseña de tu cuenta. Si fuiste tú, pulsa el botón de abajo para elegir una nueva. Si no, ignora este email — tu contraseña actual sigue válida.`,
+    primaryCta: {
+      text: 'Cambiar contraseña',
+      url: args.resetUrl,
+    },
+    postscript: `Este enlace caduca en ${args.expiryMinutes} minutos por seguridad.`,
+  });
+}
+
 export function buildVerifactuRejection(
   ownerName: string,
   invoiceNumber: string,

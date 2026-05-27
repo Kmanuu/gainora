@@ -5,6 +5,13 @@ import prisma from '../lib/prisma.js';
 import { env } from '../config/env.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { JwtPayload } from '../middleware/auth.js';
+import {
+  consumeResetToken,
+  requestPasswordReset,
+  ResetError,
+} from '../services/auth/passwordReset.js';
+import { sendEmail } from '../services/email.js';
+import { buildPasswordResetEmail } from '../services/emailTemplates.js';
 
 function signTokens(payload: JwtPayload) {
   const accessToken = jwt.sign(payload, env.JWT_SECRET, {
@@ -97,6 +104,52 @@ export async function login(req: Request, res: Response) {
     tenant: { id: user.tenant.id, name: user.tenant.name, slug: user.tenant.slug },
     ...tokens,
   });
+}
+
+export async function forgotPassword(req: Request, res: Response) {
+  const { email } = req.body as { email: string };
+  await requestPasswordReset(
+    {
+      prisma,
+      appBaseUrl: env.CLIENT_URL_PROD || env.CLIENT_URL,
+      sendResetEmail: async (args) => {
+        const { subject, html } = buildPasswordResetEmail({
+          fullName: args.fullName,
+          resetUrl: args.resetUrl,
+          expiryMinutes: args.expiryMinutes,
+        });
+        await sendEmail({ to: args.to, subject, html });
+      },
+    },
+    { email },
+  );
+  // SIEMPRE 200 — sin pistas sobre si el email existe (anti-enumeración).
+  res.json({
+    ok: true,
+    message:
+      'Si ese email está registrado, te hemos enviado instrucciones para recuperar el acceso.',
+  });
+}
+
+export async function resetPassword(req: Request, res: Response) {
+  const { token, password } = req.body as { token: string; password: string };
+  try {
+    await consumeResetToken(
+      { prisma },
+      {
+        token,
+        newPassword: password,
+        hashPassword: (pw) => bcrypt.hash(pw, 12),
+      },
+    );
+  } catch (err) {
+    if (err instanceof ResetError) {
+      const status = err.code === 'WEAK_PASSWORD' ? 422 : 400;
+      throw new AppError(status, err.message);
+    }
+    throw err;
+  }
+  res.json({ ok: true, message: 'Contraseña actualizada. Ya puedes iniciar sesión.' });
 }
 
 export async function refreshToken(req: Request, res: Response) {
