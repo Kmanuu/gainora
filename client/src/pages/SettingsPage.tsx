@@ -23,6 +23,7 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/components/ui/Toast';
 import Card from '@/components/ui/Card';
+import { SubscriptionBlock } from '@/components/billing/SubscriptionBlock';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
@@ -1503,6 +1504,9 @@ export default function SettingsPage() {
             <InfoRow label="Tu rol" value={meData?.user.role ?? authUser?.role ?? '—'} />
           </div>
         </SectionCard>
+
+        {/* Suscripción Stripe (plan, estado, portal cliente) */}
+        <SubscriptionBlock />
 
         {/* Recomendación de plan */}
         <PlanRecommendationSection
