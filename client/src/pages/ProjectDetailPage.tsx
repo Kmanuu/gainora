@@ -2,7 +2,7 @@
 // ProjectDetailPage.tsx — Vista de detalle de un proyecto con métricas
 // ============================================================================
 
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -20,6 +20,7 @@ import {
   Layers,
   Trash2,
   Info,
+  Sparkles,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { api } from '@/lib/api';
@@ -845,6 +846,76 @@ function MiniKpi({
 }
 
 // ---------------------------------------------------------------------------
+// ProjectAiInsight — narrativa IA de rentabilidad del proyecto
+// ---------------------------------------------------------------------------
+
+function ProjectAiInsight({
+  project,
+  metrics,
+}: {
+  project: ProjectDetail;
+  metrics: ReturnType<typeof computeProjectMetrics>;
+}) {
+  const [aiText, setAiText] = useState('');
+  const [loading, setLoading] = useState(false);
+  const fetched = useRef(false);
+
+  useEffect(() => {
+    if (fetched.current || metrics.revenue === 0) return;
+    fetched.current = true;
+    setLoading(true);
+
+    const margin = fmt(metrics.profitabilityPct, 1);
+    const revenueStr = fmtCurrency(metrics.revenue, 0);
+    const costStr = fmtCurrency(metrics.directCost, 0);
+    const hours = fmt(metrics.totalHours, 1);
+    const budgetAmount = toNum(project.budgetAmount);
+    const budgetLine =
+      budgetAmount > 0
+        ? ` Presupuesto: ${fmtCurrency(budgetAmount, 0)}, usado: ${fmtCurrency(metrics.revenue, 0)}.`
+        : '';
+
+    const prompt = `Analiza este proyecto para un autónomo español. Nombre: "${project.name}", modo facturación: ${BILLING_MODE_LABEL[project.billingMode]}, ingresos: ${revenueStr}, costes directos: ${costStr}, margen: ${margin}%, horas trabajadas: ${hours}.${budgetLine} Da 1-2 recomendaciones concretas para mejorar la rentabilidad o gestionar mejor este tipo de proyecto. Máximo 3 frases, español, tono directo.`;
+
+    api
+      .post<{ text: string }>('/v1/assistant/chat', {
+        messages: [{ role: 'user', content: prompt }],
+        stream: false,
+      })
+      .then((r) => setAiText(r.text))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project.id]);
+
+  if (metrics.revenue === 0) return null;
+
+  return (
+    <Card padding="md">
+      <div className="flex items-center gap-2.5 mb-2.5">
+        <div
+          className="w-7 h-7 rounded-[9px] inline-flex items-center justify-center shrink-0 text-white"
+          style={{ background: 'linear-gradient(135deg,#0A84FF 0%,#AF52DE 100%)' }}
+        >
+          <Sparkles className="w-3.5 h-3.5" strokeWidth={2} />
+        </div>
+        <p className="text-[11.5px] font-semibold text-[rgba(175,82,222,0.85)] uppercase tracking-wider">
+          GainoraAI · Análisis de rentabilidad
+        </p>
+      </div>
+      {loading ? (
+        <div className="space-y-2 mt-1">
+          <div className="h-3 w-4/5 rounded bg-[rgba(175,82,222,0.10)]" />
+          <div className="h-3 w-3/5 rounded bg-[rgba(175,82,222,0.07)]" />
+        </div>
+      ) : aiText ? (
+        <p className="text-[13px] text-[var(--color-text-secondary)] leading-relaxed">{aiText}</p>
+      ) : null}
+    </Card>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Tab: Resumen
 // ---------------------------------------------------------------------------
 
@@ -1100,6 +1171,8 @@ function SummaryTab({
           </div>
         )}
       </Card>
+
+      <ProjectAiInsight project={project} metrics={metrics} />
     </div>
   );
 }

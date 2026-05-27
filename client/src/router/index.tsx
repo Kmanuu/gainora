@@ -34,6 +34,42 @@ const ReportsPage = lazy(() => import('@/pages/ReportsPage'));
 const HelpPage = lazy(() => import('@/pages/HelpPage'));
 const AdminPage = lazy(() => import('@/pages/AdminPage'));
 const ValidarNifPage = lazy(() => import('@/pages/ValidarNifPage'));
+const DevComponentsPage = lazy(() => import('@/pages/DevComponentsPage'));
+const LabIndexPage = lazy(() => import('@/pages/lab/LabIndexPage'));
+const CashflowLabPage = lazy(() => import('@/pages/lab/CashflowLabPage'));
+const ClientHealthLabPage = lazy(() => import('@/pages/lab/ClientHealthLabPage'));
+const PricingPlanLabPage = lazy(() => import('@/pages/lab/PricingPlanLabPage'));
+const Modelo100LabPage = lazy(() => import('@/pages/lab/Modelo100LabPage'));
+const InvoiceValidatorLabPage = lazy(() => import('@/pages/lab/InvoiceValidatorLabPage'));
+const PenaltyLabPage = lazy(() => import('@/pages/lab/PenaltyLabPage'));
+const IcsCalendarLabPage = lazy(() => import('@/pages/lab/IcsCalendarLabPage'));
+const RecurringInvoicesLabPage = lazy(() => import('@/pages/lab/RecurringInvoicesLabPage'));
+const ExpenseClassifierLabPage = lazy(() => import('@/pages/lab/ExpenseClassifierLabPage'));
+const EmailScoreLabPage = lazy(() => import('@/pages/lab/EmailScoreLabPage'));
+const CsvValidatorLabPage = lazy(() => import('@/pages/lab/CsvValidatorLabPage'));
+const NumberingLabPage = lazy(() => import('@/pages/lab/NumberingLabPage'));
+const HolidaysLabPage = lazy(() => import('@/pages/lab/HolidaysLabPage'));
+const AsesorKpisLabPage = lazy(() => import('@/pages/lab/AsesorKpisLabPage'));
+const GdprExportLabPage = lazy(() => import('@/pages/lab/GdprExportLabPage'));
+const VatBookLabPage = lazy(() => import('@/pages/lab/VatBookLabPage'));
+const Model130ForecastLabPage = lazy(() => import('@/pages/lab/Model130ForecastLabPage'));
+const ClientLifecycleLabPage = lazy(() => import('@/pages/lab/ClientLifecycleLabPage'));
+const RevenueAttributionLabPage = lazy(() => import('@/pages/lab/RevenueAttributionLabPage'));
+const TaxYearComparatorLabPage = lazy(() => import('@/pages/lab/TaxYearComparatorLabPage'));
+const DueDateSchedulerLabPage = lazy(() => import('@/pages/lab/DueDateSchedulerLabPage'));
+const VatReconciliationLabPage = lazy(() => import('@/pages/lab/VatReconciliationLabPage'));
+const SectorBenchmarkLabPage = lazy(() => import('@/pages/lab/SectorBenchmarkLabPage'));
+const IrpfOptimizerLabPage = lazy(() => import('@/pages/lab/IrpfOptimizerLabPage'));
+const QuoteToInvoiceLabPage = lazy(() => import('@/pages/lab/QuoteToInvoiceLabPage'));
+const ReminderScheduleLabPage = lazy(() => import('@/pages/lab/ReminderScheduleLabPage'));
+const PaymentLinksLabPage = lazy(() => import('@/pages/lab/PaymentLinksLabPage'));
+const TimeTrackingLabPage = lazy(() => import('@/pages/lab/TimeTrackingLabPage'));
+const ProjectProfitabilityLabPage = lazy(() => import('@/pages/lab/ProjectProfitabilityLabPage'));
+const InactivityLabPage = lazy(() => import('@/pages/lab/InactivityLabPage'));
+const IgicCalculatorLabPage = lazy(() => import('@/pages/lab/IgicCalculatorLabPage'));
+const SeasonalityLabPage = lazy(() => import('@/pages/lab/SeasonalityLabPage'));
+const DocumentVersioningLabPage = lazy(() => import('@/pages/lab/DocumentVersioningLabPage'));
+const AsistentePage = lazy(() => import('@/pages/AsistentePage'));
 
 /** Skeleton fallback mientras se descarga el chunk de la página. */
 function PageFallback() {
@@ -268,6 +304,294 @@ export const router = createBrowserRouter([
         element: (
           <L>
             <ValidarNifPage />
+          </L>
+        ),
+      },
+      {
+        path: '/dev/components',
+        element: (
+          <L>
+            <DevComponentsPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab',
+        element: (
+          <L>
+            <LabIndexPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/cashflow',
+        element: (
+          <L>
+            <CashflowLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/clientes-salud',
+        element: (
+          <L>
+            <ClientHealthLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/recomendar-plan',
+        element: (
+          <L>
+            <PricingPlanLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/modelo-100',
+        element: (
+          <L>
+            <Modelo100LabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/validador-factura',
+        element: (
+          <L>
+            <InvoiceValidatorLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/sanciones',
+        element: (
+          <L>
+            <PenaltyLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/calendario-ics',
+        element: (
+          <L>
+            <IcsCalendarLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/facturas-recurrentes',
+        element: (
+          <L>
+            <RecurringInvoicesLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/clasificador-gastos',
+        element: (
+          <L>
+            <ExpenseClassifierLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/email-score',
+        element: (
+          <L>
+            <EmailScoreLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/validador-csv',
+        element: (
+          <L>
+            <CsvValidatorLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/numeracion',
+        element: (
+          <L>
+            <NumberingLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/festivos',
+        element: (
+          <L>
+            <HolidaysLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/asesor-kpis',
+        element: (
+          <L>
+            <AsesorKpisLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/rgpd-export',
+        element: (
+          <L>
+            <GdprExportLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/iva-libro',
+        element: (
+          <L>
+            <VatBookLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/modelo-130-forecast',
+        element: (
+          <L>
+            <Model130ForecastLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/clientes-lifecycle',
+        element: (
+          <L>
+            <ClientLifecycleLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/atribucion-ingresos',
+        element: (
+          <L>
+            <RevenueAttributionLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/comparar-anos',
+        element: (
+          <L>
+            <TaxYearComparatorLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/scheduler-emision',
+        element: (
+          <L>
+            <DueDateSchedulerLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/conciliacion-iva',
+        element: (
+          <L>
+            <VatReconciliationLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/benchmark-sector',
+        element: (
+          <L>
+            <SectorBenchmarkLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/optimizar-irpf',
+        element: (
+          <L>
+            <IrpfOptimizerLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/presupuesto-a-factura',
+        element: (
+          <L>
+            <QuoteToInvoiceLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/recordatorios-cobro',
+        element: (
+          <L>
+            <ReminderScheduleLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/enlaces-pago',
+        element: (
+          <L>
+            <PaymentLinksLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/resumen-horas',
+        element: (
+          <L>
+            <TimeTrackingLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/rentabilidad-proyectos',
+        element: (
+          <L>
+            <ProjectProfitabilityLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/inactividad',
+        element: (
+          <L>
+            <InactivityLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/calculadora-igic',
+        element: (
+          <L>
+            <IgicCalculatorLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/estacionalidad',
+        element: (
+          <L>
+            <SeasonalityLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/lab/versiones-documento',
+        element: (
+          <L>
+            <DocumentVersioningLabPage />
+          </L>
+        ),
+      },
+      {
+        path: '/asistente',
+        element: (
+          <L>
+            <AsistentePage />
           </L>
         ),
       },

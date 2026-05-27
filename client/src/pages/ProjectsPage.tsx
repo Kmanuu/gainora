@@ -2,7 +2,7 @@
 // ProjectsPage.tsx — CRUD de proyectos
 // ============================================================================
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Plus,
@@ -18,6 +18,7 @@ import {
   ClipboardList,
   Timer,
   Layers,
+  Sparkles,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { api } from '@/lib/api';
@@ -402,6 +403,8 @@ export default function ProjectsPage() {
         </div>
       </header>
 
+      <ProjectsAiPortfolio projects={projects} />
+
       {/* Búsqueda + Filtros */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-6 animate-fade-up stagger-1">
         <div className="relative sm:w-[280px]">
@@ -612,6 +615,72 @@ export default function ProjectsPage() {
 // ---------------------------------------------------------------------------
 // ProjectCard
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// ProjectsAiPortfolio — consejo de cartera al nivel de lista
+// ---------------------------------------------------------------------------
+
+function ProjectsAiPortfolio({ projects }: { projects: Project[] }) {
+  const [aiText, setAiText] = useState('');
+  const [loading, setLoading] = useState(false);
+  const fetched = useRef(false);
+
+  useEffect(() => {
+    if (projects.length < 3 || fetched.current) return;
+    fetched.current = true;
+    setLoading(true);
+
+    const active = projects.filter((p) => p.status === 'ACTIVE').length;
+    const drafts = projects.filter((p) => p.status === 'DRAFT').length;
+    const paused = projects.filter((p) => p.status === 'PAUSED').length;
+    const modeCounts: Record<string, number> = {};
+    projects.forEach((p) => {
+      const m = p.billingMode ?? 'FIXED';
+      modeCounts[m] = (modeCounts[m] ?? 0) + 1;
+    });
+    const modeStr = Object.entries(modeCounts)
+      .map(([k, v]) => `${BILLING_MODE_LABEL[k as BillingMode] ?? k}: ${v}`)
+      .join(', ');
+
+    const prompt = `Autónomo español con ${projects.length} proyectos: ${active} activos, ${drafts} borradores, ${paused} pausados. Modos de facturación: ${modeStr}. Da 1-2 consejos concretos sobre cómo gestionar mejor esta cartera de proyectos (foco, precios, riesgo concentración). Máximo 2 frases, español, tono directo.`;
+
+    api
+      .post<{ text: string }>('/v1/assistant/chat', {
+        messages: [{ role: 'user', content: prompt }],
+        stream: false,
+      })
+      .then((r) => setAiText(r.text))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projects.length]);
+
+  if (projects.length < 3 || (!loading && !aiText)) return null;
+
+  return (
+    <div className="mb-5 rounded-[14px] border border-[rgba(175,82,222,0.20)] bg-[rgba(175,82,222,0.04)] p-4 flex items-start gap-3 animate-fade-up stagger-2">
+      <div
+        className="w-7 h-7 rounded-[9px] inline-flex items-center justify-center shrink-0 text-white"
+        style={{ background: 'linear-gradient(135deg,#0A84FF 0%,#AF52DE 100%)' }}
+      >
+        <Sparkles className="w-3.5 h-3.5" strokeWidth={2} />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-[11px] font-semibold text-[rgba(175,82,222,0.8)] uppercase tracking-wider mb-1">
+          GainoraAI · Cartera de proyectos
+        </p>
+        {loading ? (
+          <div className="space-y-1.5">
+            <div className="h-3 w-4/5 rounded bg-[rgba(175,82,222,0.10)]" />
+            <div className="h-3 w-1/2 rounded bg-[rgba(175,82,222,0.07)]" />
+          </div>
+        ) : (
+          <p className="text-[13px] text-[var(--color-text-secondary)] leading-relaxed">{aiText}</p>
+        )}
+      </div>
+    </div>
+  );
+}
 
 function ProjectCard({
   project,

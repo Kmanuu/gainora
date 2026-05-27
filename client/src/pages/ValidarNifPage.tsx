@@ -5,8 +5,8 @@
 // Acceso directo en /validar-nif.
 // ============================================================================
 
-import { useState } from 'react';
-import { ShieldCheck, AlertCircle, Loader2, ExternalLink } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { ShieldCheck, AlertCircle, Loader2, ExternalLink, Sparkles } from 'lucide-react';
 import { api } from '@/lib/api';
 import Card from '@/components/ui/Card';
 import Input from '@/components/ui/Input';
@@ -21,6 +21,62 @@ interface ViesResult {
   address: string | null;
   source: 'vies' | 'fallback';
   strictMode: boolean;
+}
+
+function ViesAiNote({ result }: { result: ViesResult }) {
+  const [aiText, setAiText] = useState('');
+  const [loading, setLoading] = useState(false);
+  const prevKey = useRef('');
+
+  useEffect(() => {
+    const key = `${result.vatNumber}-${result.valid}-${result.source}`;
+    if (key === prevKey.current) return;
+    prevKey.current = key;
+    setAiText('');
+    setLoading(true);
+
+    const status =
+      result.source === 'fallback'
+        ? 'VIES no respondió (modo blando)'
+        : result.valid
+          ? 'válido'
+          : 'no válido';
+    const company = result.name ? ` Empresa: "${result.name}".` : '';
+    const prompt = `NIF intracomunitario ${result.vatNumber} (país: ${result.countryCode}) — resultado VIES: ${status}.${company} En 1-2 frases concisas, explica la consecuencia fiscal práctica para un autónomo español que quiere facturar a este cliente (IVA aplicable, modelo 349, etc.). Español, tono directo.`;
+
+    api
+      .post<{ text: string }>('/v1/assistant/chat', {
+        messages: [{ role: 'user', content: prompt }],
+        stream: false,
+      })
+      .then((r) => setAiText(r.text))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [result]);
+
+  return (
+    <div className="flex items-start gap-3 px-5 pb-4 pt-0">
+      <div
+        className="w-7 h-7 rounded-[9px] inline-flex items-center justify-center shrink-0 text-white mt-0.5"
+        style={{ background: 'linear-gradient(135deg,#0A84FF 0%,#AF52DE 100%)' }}
+      >
+        <Sparkles className="w-3.5 h-3.5" strokeWidth={2} />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-[11px] font-semibold text-[rgba(175,82,222,0.8)] uppercase tracking-wider mb-1">
+          GainoraAI · Consecuencia fiscal
+        </p>
+        {loading ? (
+          <div className="space-y-1.5">
+            <div className="h-3 w-4/5 rounded bg-[rgba(175,82,222,0.10)]" />
+            <div className="h-3 w-1/2 rounded bg-[rgba(175,82,222,0.07)]" />
+          </div>
+        ) : (
+          <p className="text-[13px] text-[var(--color-text-secondary)] leading-relaxed">{aiText}</p>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export default function ValidarNifPage() {
@@ -151,6 +207,9 @@ export default function ValidarNifPage() {
                 hasta obtener una respuesta válida.
               </p>
             )}
+          </div>
+          <div className="border-t border-[var(--color-border)]">
+            <ViesAiNote result={result} />
           </div>
         </Card>
       )}

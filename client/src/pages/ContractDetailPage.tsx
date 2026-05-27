@@ -6,7 +6,7 @@
 // Inconvenientes. Reutiliza PaymentMarkModal para registrar cobros.
 // ============================================================================
 
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -22,6 +22,7 @@ import {
   FolderKanban,
   AlertOctagon,
   RotateCw,
+  Sparkles,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { api } from '@/lib/api';
@@ -337,6 +338,15 @@ export default function ContractDetailPage() {
         />
       </div>
 
+      <ContractAiInsight
+        contract={contract}
+        mrrNet={mrrNet}
+        paidThisYear={paidThisYear}
+        totalDueThisYear={totalDueThisYear}
+        nextDuePayment={nextDuePayment}
+        openIssuesCount={openIssuesCount}
+      />
+
       {/* Tabs */}
       <div
         className="mb-5 animate-fade-up"
@@ -442,6 +452,88 @@ export default function ContractDetailPage() {
 // ---------------------------------------------------------------------------
 // KPI mini
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// ContractAiInsight — salud del contrato + próximas acciones
+// ---------------------------------------------------------------------------
+
+function ContractAiInsight({
+  contract,
+  mrrNet,
+  paidThisYear,
+  totalDueThisYear,
+  nextDuePayment,
+  openIssuesCount,
+}: {
+  contract: Contract;
+  mrrNet: number;
+  paidThisYear: number;
+  totalDueThisYear: number;
+  nextDuePayment: Payment | null;
+  openIssuesCount: number;
+}) {
+  const [aiText, setAiText] = useState('');
+  const [loading, setLoading] = useState(false);
+  const fetched = useRef(false);
+
+  useEffect(() => {
+    if (fetched.current) return;
+    fetched.current = true;
+    setLoading(true);
+
+    const lines: string[] = [];
+    lines.push(`Estado: ${STATUS_LABEL[contract.status]}`);
+    lines.push(`Modo facturación: ${BILLING_LABEL[contract.billingMode]}`);
+    if (mrrNet > 0) lines.push(`MRR neto: ${fmtCurrency(mrrNet, 0)}/mes`);
+    if (totalDueThisYear > 0) {
+      const pct = Math.round((paidThisYear / totalDueThisYear) * 100);
+      lines.push(
+        `Cobrado este año: ${pct}% (${fmtCurrency(paidThisYear, 0)} de ${fmtCurrency(totalDueThisYear, 0)})`,
+      );
+    }
+    if (nextDuePayment) lines.push(`Próximo cobro: ${fmtDate(nextDuePayment.periodEnd)}`);
+    if (openIssuesCount > 0) lines.push(`${openIssuesCount} incidencia(s) abierta(s)`);
+
+    const prompt = `Analiza este contrato de un autónomo español con un cliente. ${lines.join('. ')}. Da 1-2 consejos accionables sobre cómo gestionar o mejorar este contrato (cobrar pendientes, renovar, resolver incidencias, etc.). Máximo 2 frases, español, tono directo.`;
+
+    api
+      .post<{ text: string }>('/v1/assistant/chat', {
+        messages: [{ role: 'user', content: prompt }],
+        stream: false,
+      })
+      .then((r) => setAiText(r.text))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contract.id]);
+
+  return (
+    <div
+      className="mb-5 rounded-[14px] border border-[rgba(175,82,222,0.20)] bg-[rgba(175,82,222,0.04)] p-4 flex items-start gap-3 animate-fade-up"
+      style={{ animationDelay: '160ms', animationFillMode: 'both' } as React.CSSProperties}
+    >
+      <div
+        className="w-8 h-8 rounded-[10px] inline-flex items-center justify-center shrink-0 text-white"
+        style={{ background: 'linear-gradient(135deg,#0A84FF 0%,#AF52DE 100%)' }}
+      >
+        <Sparkles className="w-4 h-4" strokeWidth={2} />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-[11.5px] font-semibold text-[rgba(175,82,222,0.85)] uppercase tracking-wider mb-1">
+          GainoraAI · Salud del contrato
+        </p>
+        {loading ? (
+          <div className="space-y-1.5">
+            <div className="h-3 w-4/5 rounded bg-[rgba(175,82,222,0.10)]" />
+            <div className="h-3 w-3/5 rounded bg-[rgba(175,82,222,0.07)]" />
+          </div>
+        ) : aiText ? (
+          <p className="text-[13px] text-[var(--color-text-secondary)] leading-relaxed">{aiText}</p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
 
 function KpiCardSimple({
   icon,

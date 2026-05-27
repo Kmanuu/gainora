@@ -18,10 +18,12 @@ import {
   FileText,
   Mail,
   PlayCircle,
+  Sparkles,
 } from 'lucide-react';
 import clsx from 'clsx';
 import Card from '@/components/ui/Card';
 import Input from '@/components/ui/Input';
+import AssistantDrawer from '@/components/assistant/AssistantDrawer';
 import { useOnboarding } from '@/context/OnboardingContext';
 import {
   HELP_CATEGORIES,
@@ -126,6 +128,7 @@ export default function HelpPage() {
   const { open: openOnboarding } = useOnboarding();
   const [query, setQuery] = useState('');
   const [activeCat, setActiveCat] = useState<HelpCategory | 'todos'>('todos');
+  const [aiOpen, setAiOpen] = useState(false);
 
   const articleId = params.get('a');
   const article = articleId ? HELP_ARTICLES.find((a) => a.id === articleId) : null;
@@ -237,7 +240,7 @@ export default function HelpPage() {
         </Card>
 
         {/* CTAs finales */}
-        <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Card
             padding="md"
             hover
@@ -254,6 +257,24 @@ export default function HelpPage() {
                 </p>
                 <p className="text-[12px] text-[var(--color-text-secondary)] mt-0.5">
                   4 pantallas, menos de 1 minuto
+                </p>
+              </div>
+            </div>
+          </Card>
+          <Card padding="md" hover onClick={() => setAiOpen(true)} className="cursor-pointer">
+            <div className="flex items-center gap-3">
+              <div
+                className="w-10 h-10 rounded-[10px] inline-flex items-center justify-center shrink-0 text-white"
+                style={{ background: 'linear-gradient(135deg,#0A84FF 0%,#AF52DE 100%)' }}
+              >
+                <Sparkles className="w-5 h-5" strokeWidth={2} />
+              </div>
+              <div>
+                <p className="text-[14px] font-semibold text-[var(--color-text)]">
+                  Pregunta a GainoraAI
+                </p>
+                <p className="text-[12px] text-[var(--color-text-secondary)] mt-0.5">
+                  Respuesta fiscal personalizada
                 </p>
               </div>
             </div>
@@ -276,6 +297,7 @@ export default function HelpPage() {
             </Card>
           </a>
         </div>
+        <AssistantDrawer open={aiOpen} onClose={() => setAiOpen(false)} />
       </div>
     );
   }
@@ -388,7 +410,7 @@ export default function HelpPage() {
       )}
 
       {/* Footer cards */}
-      <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <Card padding="md" hover onClick={() => openOnboarding('main')} className="cursor-pointer">
           <div className="flex items-start gap-3">
             <div className="w-9 h-9 rounded-[10px] bg-[var(--color-blue-subtle)] text-[var(--color-blue)] flex items-center justify-center shrink-0">
@@ -404,6 +426,24 @@ export default function HelpPage() {
             </div>
           </div>
         </Card>
+        <Card padding="md" hover onClick={() => setAiOpen(true)} className="cursor-pointer">
+          <div className="flex items-start gap-3">
+            <div
+              className="w-9 h-9 rounded-[10px] inline-flex items-center justify-center shrink-0 text-white"
+              style={{ background: 'linear-gradient(135deg,#0A84FF 0%,#AF52DE 100%)' }}
+            >
+              <Sparkles className="w-4.5 h-4.5" strokeWidth={2} />
+            </div>
+            <div>
+              <p className="text-[13.5px] font-semibold text-[var(--color-text)]">
+                Pregunta a GainoraAI
+              </p>
+              <p className="text-[12px] text-[var(--color-text-secondary)] mt-0.5">
+                Tu asesor fiscal IA
+              </p>
+            </div>
+          </div>
+        </Card>
         <Card padding="md" hover onClick={() => navigate('/ajustes')} className="cursor-pointer">
           <div className="flex items-start gap-3">
             <div className="w-9 h-9 rounded-[10px] bg-[var(--color-orange-subtle)] text-[var(--color-orange)] flex items-center justify-center shrink-0">
@@ -414,7 +454,7 @@ export default function HelpPage() {
                 Configura tus datos fiscales
               </p>
               <p className="text-[12px] text-[var(--color-text-secondary)] mt-0.5">
-                NIF, dirección, IBAN para tus PDFs
+                NIF, dirección, IBAN
               </p>
             </div>
           </div>
@@ -437,6 +477,7 @@ export default function HelpPage() {
           </Card>
         </a>
       </div>
+      <AssistantDrawer open={aiOpen} onClose={() => setAiOpen(false)} />
     </div>
   );
 }

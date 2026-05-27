@@ -11,6 +11,7 @@ import BottomNav from './BottomNav';
 import FloatingHelpButton from './FloatingHelpButton';
 import OnboardingWizard from '@/components/OnboardingWizard';
 import CommandPalette from '@/components/ui/CommandPalette';
+import AssistantLauncher from '@/components/assistant/AssistantLauncher';
 
 interface AppLayoutProps {
   children?: ReactNode;
@@ -46,6 +47,9 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
       {/* Botón flotante de ayuda contextual */}
       <FloatingHelpButton />
+
+      {/* Botón flotante asistente IA (Gemini Flash o mock) */}
+      <AssistantLauncher />
     </div>
   );
 }

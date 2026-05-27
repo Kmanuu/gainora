@@ -2,7 +2,7 @@
 // VarCostsPage.tsx — CRUD de costes variables
 // ============================================================================
 
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import {
   Plus,
   TrendingDown,
@@ -13,6 +13,7 @@ import {
   Download,
   Search,
   X,
+  Sparkles,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { api } from '@/lib/api';
@@ -351,6 +352,8 @@ export default function VarCostsPage() {
           </div>
         </div>
       </div>
+
+      <VarCostsAiAdvisor costs={costs} />
 
       {/* Búsqueda y filtro */}
       {costs.length > 0 && (
@@ -719,6 +722,90 @@ function CostBreakdownPreview({
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// VarCostsAiAdvisor — Consejo de deducibilidad basado en los costes actuales
+// ---------------------------------------------------------------------------
+
+function VarCostsAiAdvisor({ costs }: { costs: VarCost[] }) {
+  const DISMISS_KEY = 'gainora:var-costs-ai-dismissed';
+  const [dismissed, setDismissed] = useState(() => sessionStorage.getItem(DISMISS_KEY) === '1');
+  const [aiText, setAiText] = useState('');
+  const [loading, setLoading] = useState(false);
+  const fetched = useRef(false);
+
+  useEffect(() => {
+    if (dismissed || costs.length === 0 || fetched.current) return;
+    fetched.current = true;
+    setLoading(true);
+
+    const uncategorized = costs.filter((c) => !c.category).length;
+    const investments = costs.filter((c) => c.isInvestment).length;
+    const catCounts: Record<string, number> = {};
+    costs.forEach((c) => {
+      const k = c.category ?? '(sin categoría)';
+      catCounts[k] = (catCounts[k] ?? 0) + 1;
+    });
+    const topCats = Object.entries(catCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([k, v]) => `${k} (${v})`)
+      .join(', ');
+    const total = costs.reduce((s, c) => s + parseFloat(c.amount), 0);
+
+    const prompt = `Un autónomo español tiene ${costs.length} costes variables registrados por ${total.toFixed(0)}€ en total. Categorías principales: ${topCats}. ${uncategorized > 0 ? `${uncategorized} sin categorizar.` : ''} ${investments > 0 ? `${investments} marcados como inversión.` : ''} Da 1-2 consejos concretos sobre deducibilidad IRPF/IVA para estos gastos, en español, tono práctico, máximo 3 frases.`;
+
+    api
+      .post<{ text: string }>('/v1/assistant/chat', {
+        messages: [{ role: 'user', content: prompt }],
+        stream: false,
+      })
+      .then((r) => setAiText(r.text))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [costs, dismissed]);
+
+  if (dismissed || costs.length === 0) return null;
+
+  function dismiss() {
+    sessionStorage.setItem(DISMISS_KEY, '1');
+    setDismissed(true);
+  }
+
+  return (
+    <div
+      className="mb-5 rounded-[14px] border border-[rgba(175,82,222,0.22)] bg-[rgba(175,82,222,0.04)] p-4 flex items-start gap-3 animate-fade-up"
+      style={{ animationDelay: '60ms', animationFillMode: 'both' } as React.CSSProperties}
+    >
+      <div
+        className="w-8 h-8 rounded-[10px] inline-flex items-center justify-center shrink-0 text-white"
+        style={{ background: 'linear-gradient(135deg,#0A84FF 0%,#AF52DE 100%)' }}
+      >
+        <Sparkles className="w-4 h-4" strokeWidth={2} />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-[11.5px] font-semibold text-[rgba(175,82,222,0.85)] uppercase tracking-wider mb-1">
+          GainoraAI · Consejo fiscal
+        </p>
+        {loading ? (
+          <div className="space-y-1.5">
+            <div className="h-3 w-4/5 rounded bg-[rgba(175,82,222,0.12)]" />
+            <div className="h-3 w-3/5 rounded bg-[rgba(175,82,222,0.08)]" />
+          </div>
+        ) : aiText ? (
+          <p className="text-[13px] text-[var(--color-text-secondary)] leading-relaxed">{aiText}</p>
+        ) : null}
+      </div>
+      <button
+        onClick={dismiss}
+        aria-label="Cerrar"
+        className="w-5 h-5 rounded text-[var(--color-text-tertiary)] hover:text-[var(--color-text-secondary)] transition-colors shrink-0 mt-0.5"
+      >
+        <X className="w-4 h-4" />
+      </button>
     </div>
   );
 }

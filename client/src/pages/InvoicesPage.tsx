@@ -2,7 +2,7 @@
 // InvoicesPage.tsx — CRUD de facturas con descarga de PDF
 // ============================================================================
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Plus,
   FileText,
@@ -15,6 +15,7 @@ import {
   Trash2,
   MoreHorizontal,
   X as XIcon,
+  Sparkles,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { api } from '@/lib/api';
@@ -35,6 +36,8 @@ import { useConfirm } from '@/components/ui/ConfirmDialog';
 import VoidInvoiceDialog, {
   type RectificationReason,
 } from '@/components/invoices/VoidInvoiceDialog';
+import InvoicesHeaderStats from '@/components/invoices/InvoicesHeaderStats';
+import InvoiceAiReviewPanel from '@/components/invoices/InvoiceAiReviewPanel';
 import { useDraftPersistence } from '@/hooks/useDraftPersistence';
 import DraftStatusIndicator from '@/components/ui/DraftStatusIndicator';
 
@@ -253,6 +256,8 @@ export default function InvoicesPage() {
         )}
       </header>
 
+      <InvoicesAiCoach invoices={invoices} />
+
       <div className="mb-6 animate-fade-up stagger-1">
         <SegmentedControl<Filter>
           value={filter}
@@ -318,6 +323,94 @@ export default function InvoicesPage() {
 // ---------------------------------------------------------------------------
 // InvoiceRow
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// InvoicesAiCoach — resumen inteligente de la cartera de facturas
+// ---------------------------------------------------------------------------
+
+function InvoicesAiCoach({ invoices }: { invoices: Invoice[] }) {
+  const DISMISS_KEY = 'gainora:invoices-ai-dismissed';
+  const [dismissed, setDismissed] = useState(() => sessionStorage.getItem(DISMISS_KEY) === '1');
+  const [aiText, setAiText] = useState('');
+  const [loading, setLoading] = useState(false);
+  const fetched = useRef(false);
+
+  useEffect(() => {
+    if (dismissed || invoices.length === 0 || fetched.current) return;
+    fetched.current = true;
+    setLoading(true);
+
+    const today = new Date().toISOString().slice(0, 10);
+    const yyyymm = today.slice(0, 7);
+
+    const overdueInvoices = invoices.filter(
+      (i) => i.status === 'ISSUED' && i.dueDate && i.dueDate < today,
+    );
+    const pendingInvoices = invoices.filter((i) => i.status === 'ISSUED');
+    const draftCount = invoices.filter((i) => i.status === 'DRAFT').length;
+    const totalOverdue = overdueInvoices.reduce((s, i) => s + toNum(i.totalGross), 0);
+    const totalPending = pendingInvoices.reduce((s, i) => s + toNum(i.totalGross), 0);
+    const thisMonthVat = invoices
+      .filter((i) => ['ISSUED', 'PAID'].includes(i.status) && i.issueDate.startsWith(yyyymm))
+      .reduce((s, i) => s + toNum(i.totalVat), 0);
+
+    const lines: string[] = [];
+    if (overdueInvoices.length > 0)
+      lines.push(`${overdueInvoices.length} factura(s) vencida(s) por ${totalOverdue.toFixed(0)}€`);
+    if (pendingInvoices.length > 0)
+      lines.push(`${pendingInvoices.length} pendiente(s) de cobro: ${totalPending.toFixed(0)}€`);
+    if (draftCount > 0) lines.push(`${draftCount} borrador(es) sin emitir`);
+    if (thisMonthVat > 0) lines.push(`IVA repercutido este mes: ${thisMonthVat.toFixed(0)}€`);
+    if (lines.length === 0) lines.push('Todo al día — sin facturas vencidas ni borradores');
+
+    const prompt = `Estado de facturas de un autónomo español: ${lines.join(', ')}. Da 1-2 consejos concretos y accionables sobre qué hacer ahora (cobrar vencidas, emitir borradores, planificar 303, etc.). Máximo 2 frases, español, tono directo.`;
+
+    api
+      .post<{ text: string }>('/v1/assistant/chat', {
+        messages: [{ role: 'user', content: prompt }],
+        stream: false,
+      })
+      .then((r) => setAiText(r.text))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [invoices, dismissed]);
+
+  if (dismissed || invoices.length === 0) return null;
+
+  return (
+    <div className="mb-5 rounded-[14px] border border-[rgba(10,132,255,0.20)] bg-[rgba(10,132,255,0.04)] p-4 flex items-start gap-3 animate-fade-up stagger-1">
+      <div
+        className="w-8 h-8 rounded-[10px] inline-flex items-center justify-center shrink-0 text-white"
+        style={{ background: 'linear-gradient(135deg,#0A84FF 0%,#AF52DE 100%)' }}
+      >
+        <Sparkles className="w-4 h-4" strokeWidth={2} />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-[11.5px] font-semibold text-[rgba(10,132,255,0.85)] uppercase tracking-wider mb-1">
+          GainoraAI · Estado de cartera
+        </p>
+        {loading ? (
+          <div className="space-y-1.5">
+            <div className="h-3 w-4/5 rounded bg-[rgba(10,132,255,0.10)]" />
+            <div className="h-3 w-3/5 rounded bg-[rgba(10,132,255,0.07)]" />
+          </div>
+        ) : aiText ? (
+          <p className="text-[13px] text-[var(--color-text-secondary)] leading-relaxed">{aiText}</p>
+        ) : null}
+      </div>
+      <button
+        onClick={() => {
+          sessionStorage.setItem(DISMISS_KEY, '1');
+          setDismissed(true);
+        }}
+        aria-label="Cerrar"
+        className="w-5 h-5 rounded text-[var(--color-text-tertiary)] hover:text-[var(--color-text-secondary)] transition-colors shrink-0 mt-0.5"
+      >
+        <XIcon className="w-4 h-4" />
+      </button>
+    </div>
+  );
+}
 
 function InvoiceRow({
   invoice,
@@ -1010,6 +1103,26 @@ function NewInvoiceModal({
             <span className="tabular-nums">{EUR(totalGross)}</span>
           </div>
         </div>
+
+        {/* Revisión IA antes de emitir */}
+        {(() => {
+          const selectedClient = clients.find((c) => c.id === clientId);
+          return (
+            <InvoiceAiReviewPanel
+              clientName={selectedClient?.name}
+              clientTaxId={selectedClient?.taxId}
+              clientTaxRegime={
+                (selectedClient?.taxRegime as 'NATIONAL' | 'EU_INTRA' | 'NON_EU') ?? 'NATIONAL'
+              }
+              clientHasSurcharge={selectedClient?.hasSurcharge}
+              issueDate={issueDate}
+              dueDate={dueDate}
+              lines={lines}
+              totals={totals}
+              totalGross={totalGross}
+            />
+          );
+        })()}
 
         <Textarea
           label="Notas"

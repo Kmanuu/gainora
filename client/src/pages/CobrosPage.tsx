@@ -18,6 +18,8 @@ import {
   Repeat,
   Clock,
   Search,
+  Sparkles,
+  X,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { api } from '@/lib/api';
@@ -290,6 +292,9 @@ export default function CobrosPage() {
         </div>
       </div>
 
+      {/* ═══ IA: consejero de cobros vencidos ═══ */}
+      <CobrosAiCoach overdueCount={counts.PENDING} />
+
       {/* Filtros */}
       {payments.length > 0 && (
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4 animate-fade-up stagger-1">
@@ -530,5 +535,72 @@ function RemindButton({ payment }: { payment: Payment }) {
     >
       Recordar
     </a>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// CobrosAiCoach — consejero IA contextual cuando hay cobros vencidos
+// ---------------------------------------------------------------------------
+
+interface AiAlert {
+  id: string;
+  severity: string;
+  title: string;
+  body: string;
+  actionRoute: string | null;
+  actionLabel: string | null;
+}
+
+function CobrosAiCoach({ overdueCount }: { overdueCount: number }) {
+  const navigate = useNavigate();
+  const [alert, setAlert] = useState<AiAlert | null>(null);
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    if (overdueCount === 0) return;
+    api
+      .get<{ alerts: AiAlert[] }>('/v1/assistant/alerts')
+      .then((r) => {
+        const overdue = r.alerts?.find((a) => a.id.startsWith('overdue-'));
+        if (overdue) setAlert(overdue);
+      })
+      .catch(() => {});
+  }, [overdueCount]);
+
+  if (!alert || dismissed || overdueCount === 0) return null;
+
+  return (
+    <div
+      className="rounded-[12px] border px-4 py-3 flex items-start gap-3 animate-fade-up mb-4"
+      style={{ background: 'rgba(175,82,222,0.05)', borderColor: 'rgba(175,82,222,0.20)' }}
+    >
+      <div
+        className="w-7 h-7 rounded-[8px] shrink-0 inline-flex items-center justify-center text-white mt-0.5"
+        style={{ background: 'linear-gradient(135deg,#0A84FF 0%,#AF52DE 100%)' }}
+      >
+        <Sparkles className="w-3.5 h-3.5" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-[13px] font-semibold text-[var(--color-text)] mb-0.5">{alert.title}</p>
+        <p className="text-[12px] text-[var(--color-text-secondary)] leading-snug">
+          {alert.body.replace(/\*\*/g, '')}
+        </p>
+        {alert.actionRoute && alert.actionLabel && (
+          <button
+            onClick={() => navigate(alert.actionRoute!)}
+            className="text-[11.5px] font-semibold text-[#AF52DE] mt-1.5 hover:opacity-80 transition-opacity"
+          >
+            {alert.actionLabel} →
+          </button>
+        )}
+      </div>
+      <button
+        onClick={() => setDismissed(true)}
+        className="w-6 h-6 rounded-full hover:bg-black/08 inline-flex items-center justify-center text-[var(--color-text-tertiary)] shrink-0"
+        aria-label="Cerrar"
+      >
+        <X className="w-3 h-3" />
+      </button>
+    </div>
   );
 }

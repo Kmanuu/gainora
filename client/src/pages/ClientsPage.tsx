@@ -16,6 +16,10 @@ import {
   Mail,
   Phone,
   FileBadge,
+  Sparkles,
+  TrendingUp,
+  TrendingDown,
+  Minus,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { api } from '@/lib/api';
@@ -32,6 +36,8 @@ import DemoBadge from '@/components/ui/DemoBadge';
 import { useToast } from '@/components/ui/Toast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { useCan } from '@/hooks/useCan';
+import ClientsHeaderStats from '@/components/clients/ClientsHeaderStats';
+import ClientStatusPill from '@/components/clients/ClientStatusPill';
 
 // ---------------------------------------------------------------------------
 // Formulario
@@ -259,6 +265,8 @@ export default function ClientsPage() {
         )}
       </header>
 
+      <ClientsHeaderStats clients={clients} />
+
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-6 animate-fade-up stagger-1">
         <div className="relative sm:w-[320px]">
           <Search
@@ -473,6 +481,9 @@ function ClientCard({
                 {client.taxId}
               </p>
             )}
+            <div className="mt-1.5">
+              <ClientStatusPill contractCount={contracts} createdAt={client.createdAt} />
+            </div>
           </div>
         </div>
 
@@ -533,8 +544,131 @@ function ClientCard({
           <FileText className="w-3.5 h-3.5" strokeWidth={2} />
           {contracts} contrato{contracts !== 1 ? 's' : ''}
         </span>
+        <ClientAiButton clientId={client.id} clientName={client.name} />
       </div>
     </Card>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// ClientAiButton — mini-análisis IA inline en la tarjeta de cliente
+// ---------------------------------------------------------------------------
+
+interface ClientAiAnalysis {
+  revenueTrend: 'growing' | 'stable' | 'declining' | 'new';
+  revenueThisYear: number;
+  paymentRisk: 'low' | 'medium' | 'high';
+  threshold347Status: 'safe' | 'approaching' | 'exceeded';
+  daysSinceLastInvoice: number | null;
+  inactivityRisk: boolean;
+  aiSummary: string;
+  aiRecommendation: string;
+}
+
+function ClientAiButton({ clientId, clientName }: { clientId: string; clientName: string }) {
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState<ClientAiAnalysis | null>(null);
+  const [open, setOpen] = useState(false);
+
+  async function handleClick(e: React.MouseEvent) {
+    e.stopPropagation();
+    if (open) {
+      setOpen(false);
+      return;
+    }
+    setOpen(true);
+    if (data) return;
+    setLoading(true);
+    try {
+      const result = await api.get<ClientAiAnalysis>(`/v1/assistant/client/${clientId}/analysis`);
+      setData(result);
+    } catch {
+      // silently fail
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const trendIcon =
+    data?.revenueTrend === 'growing' ? (
+      <TrendingUp className="w-3 h-3 text-[#30D158]" />
+    ) : data?.revenueTrend === 'declining' ? (
+      <TrendingDown className="w-3 h-3 text-[#FF453A]" />
+    ) : (
+      <Minus className="w-3 h-3 text-[var(--color-text-tertiary)]" />
+    );
+
+  return (
+    <div className="relative" onClick={(e) => e.stopPropagation()}>
+      <button
+        onClick={handleClick}
+        className="flex items-center gap-1 text-[11px] font-medium text-[var(--color-text-tertiary)] hover:text-[#AF52DE] transition-colors"
+        title={`Analizar ${clientName} con IA`}
+      >
+        <Sparkles className="w-3 h-3" />
+        IA
+      </button>
+
+      {open && (
+        <div
+          className="absolute bottom-6 right-0 z-50 w-[280px] bg-[var(--color-surface)] rounded-[14px] border border-[var(--color-border)] p-3 text-left"
+          style={{ boxShadow: 'var(--shadow-floating)' }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex items-center gap-1.5 mb-2">
+            <Sparkles className="w-3.5 h-3.5 text-[#AF52DE]" />
+            <p className="text-[12px] font-semibold text-[var(--color-text)]">
+              Análisis IA · {clientName}
+            </p>
+          </div>
+
+          {loading && (
+            <div className="space-y-1.5">
+              <div className="h-3 rounded bg-[rgba(0,0,0,0.06)] animate-pulse w-3/4" />
+              <div className="h-3 rounded bg-[rgba(0,0,0,0.04)] animate-pulse w-full" />
+              <div className="h-3 rounded bg-[rgba(0,0,0,0.04)] animate-pulse w-2/3" />
+            </div>
+          )}
+
+          {data && !loading && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-3 text-[11px] text-[var(--color-text-secondary)]">
+                <span className="flex items-center gap-1">
+                  {trendIcon} {data.revenueTrend}
+                </span>
+                {data.paymentRisk !== 'low' && (
+                  <span
+                    className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold"
+                    style={{
+                      background:
+                        data.paymentRisk === 'high'
+                          ? 'rgba(255,69,58,0.10)'
+                          : 'rgba(255,159,10,0.10)',
+                      color: data.paymentRisk === 'high' ? '#D93025' : '#875500',
+                    }}
+                  >
+                    Pago {data.paymentRisk === 'high' ? 'lento' : 'medio'}
+                  </span>
+                )}
+                {data.threshold347Status !== 'safe' && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-[rgba(10,132,255,0.10)] text-[10px] font-semibold text-[#003D80]">
+                    347
+                  </span>
+                )}
+              </div>
+              <p className="text-[11.5px] text-[var(--color-text-secondary)] leading-snug">
+                {data.aiSummary}
+              </p>
+              {data.aiRecommendation && (
+                <p className="text-[11px] font-semibold text-[#AF52DE]">
+                  → {data.aiRecommendation}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 

@@ -11,10 +11,10 @@
 // ============================================================================
 
 import { useEffect, useState } from 'react';
-import { CalendarClock, ChevronRight, X } from 'lucide-react';
+import { CalendarClock, ChevronRight, X, Sparkles } from 'lucide-react';
 import clsx from 'clsx';
 import { api } from '@/lib/api';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 interface UpcomingDeadline {
   date: string;
@@ -62,6 +62,7 @@ function deadlineKey(d: UpcomingDeadline): string {
 }
 
 export default function FiscalDeadlineBanner() {
+  const navigate = useNavigate();
   const [deadlines, setDeadlines] = useState<UpcomingDeadline[] | null>(null);
   const [dismissed, setDismissed] = useState<Set<string>>(() => dismissedSet());
 
@@ -168,17 +169,30 @@ export default function FiscalDeadlineBanner() {
             </span>
           )}
         </p>
-        <Link
-          to="/reports"
-          className={clsx(
-            'inline-flex items-center gap-0.5 mt-1.5 text-[11.5px] font-semibold',
-            isUrgent ? 'text-[var(--color-orange)]' : 'text-[var(--color-blue)]',
-            'hover:underline',
-          )}
-        >
-          Ver mis números del trimestre
-          <ChevronRight className="w-3 h-3" strokeWidth={2.5} />
-        </Link>
+        <div className="flex items-center gap-3 mt-1.5 flex-wrap">
+          <Link
+            to="/informes"
+            className={clsx(
+              'inline-flex items-center gap-0.5 text-[11.5px] font-semibold',
+              isUrgent ? 'text-[var(--color-orange)]' : 'text-[var(--color-blue)]',
+              'hover:underline',
+            )}
+          >
+            Ver mis números del trimestre
+            <ChevronRight className="w-3 h-3" strokeWidth={2.5} />
+          </Link>
+          <button
+            onClick={() =>
+              navigate(
+                `/asistente?q=${encodeURIComponent(`¿Cuánto tengo que pagar en el ${next.model} y cuándo es el plazo exacto?`)}`,
+              )
+            }
+            className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#BF5AF2] hover:opacity-80 transition-opacity"
+          >
+            <Sparkles className="w-3 h-3" strokeWidth={2} />
+            Preguntar a GainoraAI
+          </button>
+        </div>
       </div>
 
       <button

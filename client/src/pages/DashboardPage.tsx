@@ -31,6 +31,9 @@ import Button from '@/components/ui/Button';
 import KpiCard from '@/components/ui/KpiCard';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import FiscalDeadlineBanner from '@/components/dashboard/FiscalDeadlineBanner';
+import InsightsStrip from '@/components/dashboard/InsightsStrip';
+import AiInsightsCard from '@/components/dashboard/AiInsightsCard';
+import ProactiveAlertsBar from '@/components/dashboard/ProactiveAlertsBar';
 import { useAuth } from '@/context/AuthContext';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { usePermissions } from '@/hooks/useCan';
@@ -216,6 +219,23 @@ function FinancialsDashboard({ user }: { user: ReturnType<typeof useAuth>['user'
       </header>
 
       <FiscalDeadlineBanner />
+
+      {/* ═══ IA: alertas proactivas de negocio ═══ */}
+      <ProactiveAlertsBar />
+
+      <InsightsStrip
+        mrr={toNum(summary.recurringRevenue ?? projection?.mrr ?? 0)}
+        recurringRevenue={toNum(summary.recurringRevenue ?? 0)}
+        activeContracts={summary.activeContractCount ?? 0}
+        utilizationPct={business.utilizationPct}
+        realHourlyCost={business.realHourlyCost}
+        capacityHours={business.capacityHours}
+        overdueAmount={toNum(collections?.overdueAmount ?? 0)}
+        overdueCount={collections?.overdueCount ?? 0}
+      />
+
+      {/* ═══ IA: resumen del negocio ═══ */}
+      <AiInsightsCard />
 
       {/* ═══ Hero: Tarifa Mínima (protagonista) ═══ */}
       {business.isReliable ? (
@@ -417,6 +437,13 @@ function FinancialsDashboard({ user }: { user: ReturnType<typeof useAuth>['user'
               label="Ver informes"
               sub="Análisis de productividad"
               onClick={() => navigate('/informes')}
+            />
+            <QuickAction
+              icon={<Sparkles className="w-4 h-4" />}
+              color="#BF5AF2"
+              label="Pregunta a GainoraAI"
+              sub="Chat con tu asesor fiscal"
+              onClick={() => navigate('/asistente')}
             />
           </div>
         </Card>

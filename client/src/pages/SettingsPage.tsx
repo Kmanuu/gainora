@@ -14,6 +14,9 @@ import {
   ExternalLink,
   FlaskConical,
   Trash2,
+  Sparkles,
+  CheckCircle2,
+  AlertTriangle,
 } from 'lucide-react';
 import { Link as RouterLink } from 'react-router-dom';
 import { api } from '@/lib/api';
@@ -28,6 +31,8 @@ import HelpTooltip from '@/components/ui/HelpTooltip';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { usePermissions } from '@/hooks/useCan';
 import type { CostingMode, TenantBillingProfile } from '@/types';
+import PlanRecommendationSection from '@/components/settings/PlanRecommendationSection';
+import GdprExportSection from '@/components/settings/GdprExportSection';
 
 // ---------------------------------------------------------------------------
 // Tipos
@@ -1315,6 +1320,109 @@ function InviteUserModal({
 }
 
 // ---------------------------------------------------------------------------
+// AiStatusSection — estado de la integración GainoraAI
+// ---------------------------------------------------------------------------
+
+function AiStatusSection() {
+  const [status, setStatus] = useState<{
+    configured: boolean;
+    model: string;
+    mockMode: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    api
+      .get<{ configured: boolean; model: string; mockMode: boolean }>('/v1/assistant/status')
+      .then(setStatus)
+      .catch(() => {});
+  }, []);
+
+  return (
+    <SectionCard
+      icon={<Sparkles className="w-4 h-4" />}
+      title="GainoraAI"
+      accentColor="#AF52DE"
+      accentBg="rgba(175,82,222,0.10)"
+    >
+      <div className="space-y-3">
+        {/* Estado */}
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-[14px] font-medium text-[var(--color-text)]">Estado de la IA</p>
+            <p className="text-[12px] text-[var(--color-text-secondary)] mt-0.5">
+              {status === null
+                ? 'Comprobando…'
+                : status.configured
+                  ? `Gemini Flash activo — modelo ${status.model}`
+                  : 'Modo demo (sin API key)'}
+            </p>
+          </div>
+          {status !== null && (
+            <div
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-semibold"
+              style={
+                status.configured
+                  ? { background: 'rgba(48,209,88,0.12)', color: '#1A7A3A' }
+                  : { background: 'rgba(255,159,10,0.12)', color: '#875500' }
+              }
+            >
+              {status.configured ? (
+                <CheckCircle2 className="w-3.5 h-3.5" />
+              ) : (
+                <AlertTriangle className="w-3.5 h-3.5" />
+              )}
+              {status.configured ? 'Activo' : 'Demo'}
+            </div>
+          )}
+        </div>
+
+        {/* Funciones activas */}
+        <div className="rounded-[10px] bg-[var(--color-surface-alt,#F5F5F7)] p-3 space-y-1.5 text-[12px] text-[var(--color-text-secondary)]">
+          {[
+            'Chat fiscal en tiempo real',
+            'Revisión IA de facturas borrador',
+            'Análisis nocturno del negocio',
+            'Alertas proactivas de negocio',
+            'Narración del resumen fiscal (303 + 130)',
+            'Análisis IA por cliente',
+          ].map((f) => (
+            <div key={f} className="flex items-center gap-2">
+              <div className="w-1.5 h-1.5 rounded-full bg-[#AF52DE] shrink-0" />
+              {f}
+            </div>
+          ))}
+        </div>
+
+        {/* Cómo activar si está en demo */}
+        {status && !status.configured && (
+          <div className="rounded-[10px] border border-[rgba(255,159,10,0.25)] bg-[rgba(255,159,10,0.06)] px-3 py-2.5 text-[12px] text-[var(--color-text-secondary)]">
+            <p className="font-semibold text-[#875500] mb-1">¿Cómo activar Gemini Flash?</p>
+            <p>
+              1. Obtén una API key gratuita en{' '}
+              <a
+                href="https://aistudio.google.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline text-[#875500] font-medium"
+              >
+                Google AI Studio
+              </a>
+              .
+            </p>
+            <p className="mt-0.5">
+              2. Añade{' '}
+              <code className="bg-white px-1 rounded text-[11px]">GEMINI_API_KEY=tu_clave</code> en{' '}
+              <code className="bg-white px-1 rounded text-[11px]">server/.env</code>.
+            </p>
+            <p className="mt-0.5">3. Reinicia el servidor.</p>
+          </div>
+        )}
+      </div>
+    </SectionCard>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Componente principal
 // ---------------------------------------------------------------------------
 
@@ -1351,8 +1459,12 @@ export default function SettingsPage() {
   const tenantPlan = meData?.tenant.plan ?? 'STARTER';
 
   const PLAN_BADGE: Record<string, string> = {
+    FREE: 'bg-[var(--color-border)] text-[var(--color-text-secondary)]',
     STARTER: 'bg-[var(--color-border)] text-[var(--color-text-secondary)]',
+    ESSENTIAL: 'bg-[var(--color-blue-subtle)] text-[var(--color-blue)]',
     GROWTH: 'bg-[var(--color-blue-subtle)] text-[var(--color-blue)]',
+    PRO: 'bg-[rgba(191,90,242,0.12)] text-[#BF5AF2]',
+    MAX: 'bg-[var(--color-purple-subtle)] text-[var(--color-purple)]',
     EMPIRE: 'bg-[var(--color-purple-subtle)] text-[var(--color-purple)]',
   };
 
@@ -1391,6 +1503,20 @@ export default function SettingsPage() {
             <InfoRow label="Tu rol" value={meData?.user.role ?? authUser?.role ?? '—'} />
           </div>
         </SectionCard>
+
+        {/* Recomendación de plan */}
+        <PlanRecommendationSection
+          currentPlan={
+            (tenantPlan === 'PRO' || tenantPlan === 'GROWTH'
+              ? 'pro'
+              : tenantPlan === 'MAX' || tenantPlan === 'EMPIRE'
+                ? 'max'
+                : tenantPlan === 'ESSENTIAL'
+                  ? 'essential'
+                  : 'free') as 'free' | 'essential' | 'pro' | 'max'
+          }
+          activeClients={meData?.tenant.activeClientsCount ?? 0}
+        />
 
         {/* Capacidad y rentabilidad */}
         <CapacitySection
@@ -1433,6 +1559,17 @@ export default function SettingsPage() {
 
         {/* Datos demo — sólo OWNER (destructivo) */}
         {perms.canTenantDemo && <DemoDataSection />}
+
+        {/* GainoraAI */}
+        <AiStatusSection />
+
+        {/* RGPD export */}
+        <GdprExportSection
+          userEmail={displayEmail}
+          userName={displayName}
+          userNif=""
+          userCreatedAt={meData?.user.createdAt}
+        />
 
         {/* Sesión */}
         <SectionCard

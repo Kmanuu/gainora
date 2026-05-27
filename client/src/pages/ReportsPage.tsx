@@ -24,6 +24,8 @@ import Button from '@/components/ui/Button';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import { useToast } from '@/components/ui/Toast';
 import TaxSummarySection from '@/components/reports/TaxSummarySection';
+import FiscalCalculatorsBlock from '@/components/reports/FiscalCalculatorsBlock';
+import TaxExplainerPanel from '@/components/reports/TaxExplainerPanel';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -448,6 +450,15 @@ export default function ReportsPage() {
 
       {/* Resumen fiscal del trimestre */}
       <TaxSummarySection />
+
+      {/* ═══ IA: explicación del trimestre en lenguaje claro ═══ */}
+      <TaxExplainerPanel />
+
+      {/* Calculadoras fiscales (Lab) */}
+      <FiscalCalculatorsBlock
+        projectedYearlyIncome={(billableMinutes / 60) * 60 * 12}
+        projectedYearlyExpenses={fixedMonthly * 12 + varTotal}
+      />
     </div>
   );
 }

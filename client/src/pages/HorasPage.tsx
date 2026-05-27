@@ -16,6 +16,8 @@ import {
   Copy,
   Filter,
   X,
+  Sparkles,
+  TrendingUp,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { api } from '@/lib/api';
@@ -722,6 +724,8 @@ export default function HorasPage() {
         </Card>
       )}
 
+      <HorasBillabilityInsight entries={entries} />
+
       {/* ═══ Filtros (colapsables) ═══ */}
       {entries.length > 0 && (
         <div className="mb-4 animate-fade-up stagger-2">
@@ -1135,6 +1139,103 @@ function IconBtn({
     >
       {icon}
     </button>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// HorasBillabilityInsight — ratio facturable vs no facturable este mes
+// ---------------------------------------------------------------------------
+
+function HorasBillabilityInsight({ entries }: { entries: TimeEntry[] }) {
+  const now = new Date();
+  const yyyymm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+  const thisMonth = entries.filter((e) => e.startedAt.startsWith(yyyymm));
+  const billableMin = thisMonth.filter((e) => e.isBillable).reduce((s, e) => s + e.durationMin, 0);
+  const nonBillableMin = thisMonth
+    .filter((e) => !e.isBillable)
+    .reduce((s, e) => s + e.durationMin, 0);
+  const totalMin = billableMin + nonBillableMin;
+
+  const [aiText, setAiText] = useState('');
+  const [loading, setLoading] = useState(false);
+  const fetched = useRef(false);
+
+  useEffect(() => {
+    if (entries.length === 0 || totalMin === 0 || fetched.current) return;
+    fetched.current = true;
+    setLoading(true);
+
+    const billableH = (billableMin / 60).toFixed(1);
+    const nonBillableH = (nonBillableMin / 60).toFixed(1);
+    const pct = totalMin > 0 ? Math.round((billableMin / totalMin) * 100) : 0;
+
+    const prompt = `Autónomo español con ${(totalMin / 60).toFixed(1)}h registradas este mes: ${billableH}h facturables (${pct}%) y ${nonBillableH}h no facturables. Da 1 consejo concreto para mejorar la ratio de facturabilidad o recordar facturar las horas pendientes. Máximo 2 frases, español, tono directo.`;
+
+    api
+      .post<{ text: string }>('/v1/assistant/chat', {
+        messages: [{ role: 'user', content: prompt }],
+        stream: false,
+      })
+      .then((r) => setAiText(r.text))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entries.length]);
+
+  if (entries.length === 0 || totalMin === 0) return null;
+
+  const pct = Math.round((billableMin / totalMin) * 100);
+  const barColor = pct >= 80 ? '#30D158' : pct >= 50 ? '#FF9F0A' : '#FF453A';
+
+  return (
+    <div className="mb-4 rounded-[14px] border border-[rgba(10,132,255,0.18)] bg-[rgba(10,132,255,0.04)] p-4 animate-fade-up stagger-1">
+      <div className="flex items-center gap-2.5 mb-3">
+        <div
+          className="w-7 h-7 rounded-[9px] inline-flex items-center justify-center shrink-0 text-white"
+          style={{ background: 'linear-gradient(135deg,#0A84FF 0%,#AF52DE 100%)' }}
+        >
+          <Sparkles className="w-3.5 h-3.5" strokeWidth={2} />
+        </div>
+        <p className="text-[11.5px] font-semibold text-[rgba(10,132,255,0.85)] uppercase tracking-wider">
+          GainoraAI · Facturabilidad este mes
+        </p>
+      </div>
+
+      <div className="flex items-center gap-3 mb-2.5">
+        <div className="flex-1">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[11px] text-[var(--color-text-tertiary)]">Facturable</span>
+            <span className="text-[11px] font-semibold tabular-nums" style={{ color: barColor }}>
+              {pct}%
+            </span>
+          </div>
+          <div className="h-1.5 rounded-full bg-[rgba(0,0,0,0.07)] overflow-hidden">
+            <div
+              className="h-full rounded-full transition-all duration-500"
+              style={{ width: `${pct}%`, background: barColor }}
+            />
+          </div>
+        </div>
+        <div className="flex items-center gap-1 shrink-0">
+          <TrendingUp className="w-3.5 h-3.5" style={{ color: barColor }} />
+          <span className="text-[12px] font-semibold tabular-nums" style={{ color: barColor }}>
+            {(billableMin / 60).toFixed(1)}h / {(totalMin / 60).toFixed(1)}h
+          </span>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="space-y-1.5 mt-2">
+          <div className="h-3 w-4/5 rounded bg-[rgba(10,132,255,0.10)]" />
+          <div className="h-3 w-3/5 rounded bg-[rgba(10,132,255,0.07)]" />
+        </div>
+      ) : aiText ? (
+        <p className="text-[12.5px] text-[var(--color-text-secondary)] leading-relaxed mt-1">
+          {aiText}
+        </p>
+      ) : null}
+    </div>
   );
 }
 

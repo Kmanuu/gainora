@@ -23,6 +23,7 @@ import {
   BookOpen,
   Shield,
   ShieldCheck,
+  FlaskConical,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { useAuth } from '@/context/AuthContext';
@@ -39,6 +40,8 @@ interface NavItem {
   label: string;
   path: string;
   icon: React.ElementType;
+  aiTag?: boolean;
+  labBadge?: boolean;
 }
 
 const mainNav: NavItem[] = [
@@ -57,9 +60,15 @@ const costsNav: NavItem[] = [
   { label: 'Costes variables', path: '/costes-variables', icon: TrendingDown },
 ];
 
-const analysisNav: NavItem[] = [{ label: 'Informes', path: '/informes', icon: BarChart3 }];
+const analysisNav: NavItem[] = [
+  { label: 'Informes', path: '/informes', icon: BarChart3 },
+  { label: 'GainoraAI', path: '/asistente', icon: Sparkles, aiTag: true },
+];
 
-const toolsNav: NavItem[] = [{ label: 'Validar NIF', path: '/validar-nif', icon: ShieldCheck }];
+const toolsNav: NavItem[] = [
+  { label: 'Validar NIF', path: '/validar-nif', icon: ShieldCheck },
+  { label: 'Lab fiscal', path: '/lab', icon: FlaskConical, labBadge: true },
+];
 
 // ---------------------------------------------------------------------------
 // Componente
@@ -271,7 +280,15 @@ function SectionLabel({ label }: { label: string }) {
   );
 }
 
-function NavItem({ label, path, icon: Icon, badge }: NavItem & { badge?: 'timer' }) {
+function NavItem({
+  label,
+  path,
+  icon: Icon,
+  badge,
+  aiTag,
+  labBadge,
+}: NavItem & { badge?: 'timer' }) {
+  const isAiItem = aiTag;
   return (
     <NavLink
       to={path}
@@ -280,9 +297,11 @@ function NavItem({ label, path, icon: Icon, badge }: NavItem & { badge?: 'timer'
           'flex items-center gap-2.5 px-3 py-2 rounded-[10px]',
           'text-[13px] font-medium',
           'transition-all duration-150',
-          isActive
-            ? 'bg-[var(--color-blue-subtle)] text-[var(--color-blue)]'
-            : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-border)] hover:text-[var(--color-text)]',
+          isActive && isAiItem
+            ? 'bg-[rgba(191,90,242,0.12)] text-[#BF5AF2]'
+            : isActive
+              ? 'bg-[var(--color-blue-subtle)] text-[var(--color-blue)]'
+              : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-border)] hover:text-[var(--color-text)]',
         )
       }
     >
@@ -291,11 +310,27 @@ function NavItem({ label, path, icon: Icon, badge }: NavItem & { badge?: 'timer'
           <Icon
             className={clsx(
               'w-4 h-4 shrink-0 transition-colors',
-              isActive ? 'text-[var(--color-blue)]' : 'text-[var(--color-text-tertiary)]',
+              isActive && isAiItem
+                ? 'text-[#BF5AF2]'
+                : isActive
+                  ? 'text-[var(--color-blue)]'
+                  : isAiItem
+                    ? 'text-[#BF5AF2] opacity-70'
+                    : 'text-[var(--color-text-tertiary)]',
             )}
             strokeWidth={isActive ? 2.2 : 1.8}
           />
           {label}
+          {isAiItem && !isActive && (
+            <span className="ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[rgba(191,90,242,0.15)] text-[#BF5AF2] uppercase tracking-wide">
+              IA
+            </span>
+          )}
+          {labBadge && !isActive && (
+            <span className="ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[rgba(255,159,10,0.15)] text-[#C87800] dark:text-[#FF9F0A] uppercase tracking-wide">
+              35
+            </span>
+          )}
           {badge === 'timer' && (
             <span className="ml-auto relative flex w-2 h-2 shrink-0">
               <span className="absolute inset-0 rounded-full bg-[var(--color-red)] animate-ping opacity-70" />

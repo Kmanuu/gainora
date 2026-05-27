@@ -4,20 +4,21 @@
 
 import { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, FolderKanban, Clock, BarChart3, Settings } from 'lucide-react';
+import { LayoutDashboard, FolderKanban, Clock, Sparkles, Settings } from 'lucide-react';
 import clsx from 'clsx';
 
 interface Tab {
   label: string;
   path: string;
   icon: React.ElementType;
+  ai?: boolean;
 }
 
 const TABS: Tab[] = [
   { label: 'Inicio', path: '/dashboard', icon: LayoutDashboard },
   { label: 'Proyectos', path: '/proyectos', icon: FolderKanban },
   { label: 'Horas', path: '/horas', icon: Clock },
-  { label: 'Informes', path: '/informes', icon: BarChart3 },
+  { label: 'IA', path: '/asistente', icon: Sparkles, ai: true },
   { label: 'Ajustes', path: '/ajustes', icon: Settings },
 ];
 
@@ -59,7 +60,11 @@ export default function BottomNav() {
               'py-2 px-3 min-w-[52px]',
               'transition-all duration-150',
               'focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-blue)] focus-visible:ring-offset-1 rounded-[8px]',
-              isActive ? 'text-[#0A84FF]' : 'text-[#86868B]',
+              isActive && tab.ai
+                ? 'text-[#BF5AF2]'
+                : isActive
+                  ? 'text-[#0A84FF]'
+                  : 'text-[#86868B]',
             )
           }
         >
@@ -69,7 +74,11 @@ export default function BottomNav() {
                 className={clsx(
                   'relative flex items-center justify-center w-8 h-8 rounded-[10px]',
                   'transition-all duration-150',
-                  isActive ? 'bg-[rgba(10,132,255,0.10)] scale-[1.08]' : 'scale-100',
+                  isActive && tab.ai
+                    ? 'bg-[rgba(191,90,242,0.12)] scale-[1.08]'
+                    : isActive
+                      ? 'bg-[rgba(10,132,255,0.10)] scale-[1.08]'
+                      : 'scale-100',
                 )}
               >
                 <tab.icon className="w-5 h-5" strokeWidth={isActive ? 2.2 : 1.8} />
@@ -80,7 +89,11 @@ export default function BottomNav() {
               <span
                 className={clsx(
                   'text-[10px] mt-0.5 font-medium leading-tight',
-                  isActive ? 'text-[#0A84FF]' : 'text-[#86868B]',
+                  isActive && tab.ai
+                    ? 'text-[#BF5AF2]'
+                    : isActive
+                      ? 'text-[#0A84FF]'
+                      : 'text-[#86868B]',
                 )}
               >
                 {tab.label}

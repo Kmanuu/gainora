@@ -593,6 +593,7 @@ const Navbar = () => {
       </div>
       <div style={{ display: 'flex', gap: 36 }} className="hidden md:flex">
         <NavLink href="#flow">Funcionamiento</NavLink>
+        <NavLink href="#ai">GainoraAI</NavLink>
         <NavLink href="#fiscal">Cumplimiento fiscal</NavLink>
         <NavLink href="#pricing">Precio</NavLink>
         <NavLink href="#about">Equipo</NavLink>
@@ -725,8 +726,9 @@ const Hero = () => {
           opacity: 0,
         }}
       >
-        Gainora reúne tus horas, costes fijos y suscripciones para decirte qué cobrar y qué dejar de
-        aceptar. Hecho para autónomos que se toman los números en serio.
+        Gainora reúne horas, costes fijos, suscripciones y modelos AEAT — y GainoraAI los analiza en
+        tiempo real para decirte exactamente qué cobrar, qué declarar y qué mejorar. Para autónomos
+        que no improvisan.
       </p>
 
       <div
@@ -741,14 +743,10 @@ const Hero = () => {
         }}
       >
         <Btn primary onClick={() => navigate('/register')}>
-          Empezar gratis <Ic n="arrow" c="#FFFFFF" s={16} />
+          Empezar gratis — es gratis de verdad <Ic n="arrow" c="#FFFFFF" s={16} />
         </Btn>
-        <Btn
-          onClick={() =>
-            document.querySelector('#dashboard-mock')?.scrollIntoView({ behavior: 'smooth' })
-          }
-        >
-          Ver el dashboard <Ic n="arrowDown" c={BRAND.text} s={15} />
+        <Btn onClick={() => document.querySelector('#ai')?.scrollIntoView({ behavior: 'smooth' })}>
+          Ver GainoraAI <Ic n="arrowDown" c={BRAND.text} s={15} />
         </Btn>
       </div>
 
@@ -763,7 +761,7 @@ const Hero = () => {
           opacity: 0,
         }}
       >
-        Sin tarjeta · 30 días gratis · Cancela cuando quieras
+        Sin tarjeta · sin trucos · cancela cuando quieras
       </div>
 
       <div
@@ -1230,7 +1228,9 @@ const TrustStrip = () => (
       { n: 'shield', t: 'Hash chain Veri*FACTU + QR' },
       { n: 'zap', t: 'Cron de cobros automáticos' },
       { n: 'lock', t: 'Tus números, sólo tuyos' },
-      { n: 'doc', t: 'Modelo 303 y 130 listos' },
+      { n: 'doc', t: '303·130·347·349·390·100' },
+      { n: 'spark', t: '28+ análisis IA en vivo' },
+      { n: 'trending', t: 'Forecast Modelo 130 con IA' },
     ].map((h) => (
       <div key={h.t} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <Ic n={h.n} c={BRAND.primary} s={15} />
@@ -1558,6 +1558,355 @@ const Stat = ({
   </div>
 );
 
+// ── Section: GainoraAI ───────────────────────────────────────────────────────
+const AI_PURPLE = 'rgba(191,90,242,1)';
+const AI_PURPLE_DIM = 'rgba(191,90,242,0.18)';
+const AI_PURPLE_GLOW = 'rgba(191,90,242,0.30)';
+
+const AiFeatureCard = ({ icon, title, desc }: { icon: string; title: string; desc: string }) => {
+  const ref = useSpotlight();
+  return (
+    <div
+      ref={ref}
+      className="spotlight"
+      style={{
+        padding: 24,
+        borderRadius: 16,
+        background: BRAND.surface,
+        border: `1px solid ${BRAND.border}`,
+        transition: 'border-color .25s ease',
+      }}
+    >
+      <div
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 10,
+          background: AI_PURPLE_DIM,
+          display: 'grid',
+          placeItems: 'center',
+          marginBottom: 16,
+          border: `1px solid rgba(191,90,242,0.28)`,
+        }}
+      >
+        <Ic n={icon} c={AI_PURPLE} s={18} />
+      </div>
+      <div
+        style={{
+          fontSize: 15,
+          fontWeight: 700,
+          color: BRAND.text,
+          marginBottom: 8,
+          letterSpacing: '-.01em',
+        }}
+      >
+        {title}
+      </div>
+      <div style={{ color: BRAND.textMuted, fontSize: 13.5, lineHeight: 1.65 }}>{desc}</div>
+    </div>
+  );
+};
+
+const ChatMock = () => (
+  <div
+    style={{
+      borderRadius: 18,
+      background: BRAND.surfaceRaised,
+      border: `1px solid rgba(191,90,242,0.22)`,
+      overflow: 'hidden',
+      boxShadow: `0 0 60px ${AI_PURPLE_GLOW}, 0 0 0 1px rgba(255,255,255,.04) inset`,
+    }}
+  >
+    {/* Chat header */}
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        padding: '14px 18px',
+        borderBottom: `1px solid ${BRAND.border}`,
+        background: 'rgba(191,90,242,0.06)',
+      }}
+    >
+      <div
+        style={{
+          width: 28,
+          height: 28,
+          borderRadius: '50%',
+          background: `linear-gradient(135deg, ${AI_PURPLE}, #5E5CE6)`,
+          display: 'grid',
+          placeItems: 'center',
+        }}
+      >
+        <Ic n="spark" c="#FFFFFF" s={13} />
+      </div>
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 700, color: BRAND.text, lineHeight: 1 }}>
+          GainoraAI
+        </div>
+        <div style={{ fontSize: 10, color: AI_PURPLE, fontWeight: 600, marginTop: 2 }}>
+          ● En línea
+        </div>
+      </div>
+    </div>
+
+    {/* Messages */}
+    <div style={{ padding: '20px 18px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      {/* Context chip */}
+      <div
+        style={{
+          alignSelf: 'center',
+          fontSize: 11,
+          color: BRAND.textDim,
+          background: 'rgba(255,255,255,0.03)',
+          border: `1px solid ${BRAND.border}`,
+          borderRadius: 20,
+          padding: '4px 12px',
+        }}
+      >
+        Trimestre fiscal · Q2 2026
+      </div>
+
+      {/* User message */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <div
+          style={{
+            background: `linear-gradient(135deg, ${AI_PURPLE}, #5E5CE6)`,
+            borderRadius: '14px 14px 4px 14px',
+            padding: '10px 14px',
+            maxWidth: '80%',
+            fontSize: 13.5,
+            color: '#FFFFFF',
+            lineHeight: 1.5,
+            fontWeight: 500,
+          }}
+        >
+          ¿Cuánto IVA he facturado este trimestre?
+        </div>
+      </div>
+
+      {/* AI message */}
+      <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+        <div
+          style={{
+            width: 26,
+            height: 26,
+            borderRadius: '50%',
+            background: `linear-gradient(135deg, ${AI_PURPLE}, #5E5CE6)`,
+            display: 'grid',
+            placeItems: 'center',
+            flexShrink: 0,
+            marginTop: 2,
+          }}
+        >
+          <Ic n="spark" c="#FFFFFF" s={11} />
+        </div>
+        <div
+          style={{
+            background: 'rgba(255,255,255,0.04)',
+            border: `1px solid ${BRAND.border}`,
+            borderRadius: '4px 14px 14px 14px',
+            padding: '12px 14px',
+            maxWidth: '85%',
+            fontSize: 13.5,
+            color: BRAND.text,
+            lineHeight: 1.65,
+          }}
+        >
+          Has facturado <span style={{ color: AI_PURPLE, fontWeight: 700 }}>2.184€ en IVA</span>{' '}
+          (repercutido). Tienes{' '}
+          <span style={{ color: BRAND.success, fontWeight: 700 }}>312€ de IVA soportado</span>. La
+          cuota del{' '}
+          <span style={{ color: BRAND.warn, fontWeight: 700 }}>303 sería aprox. 1.872€</span> a
+          ingresar antes del 20 de julio.
+        </div>
+      </div>
+
+      {/* Suggested questions */}
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
+        {['¿Qué cliente paga peor?', '¿Cuándo vence mi 130?'].map((q) => (
+          <span
+            key={q}
+            style={{
+              fontSize: 11,
+              padding: '5px 10px',
+              borderRadius: 20,
+              border: `1px solid rgba(191,90,242,0.28)`,
+              color: AI_PURPLE,
+              background: AI_PURPLE_DIM,
+              fontWeight: 500,
+              cursor: 'default',
+            }}
+          >
+            {q}
+          </span>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+const GainoraAiSection = () => {
+  const navigate = useNavigate();
+  const aiFeatures = [
+    {
+      icon: 'spark',
+      title: '28+ puntos de IA',
+      desc: 'Cada página clave tiene un consejo contextual. Desde una factura vencida hasta una sanción AEAT.',
+    },
+    {
+      icon: 'euro',
+      title: 'Asesor de cobros',
+      desc: '¿Cuánto IVA tengo pendiente? ¿Qué cliente paga peor? Pregunta en lenguaje natural.',
+    },
+    {
+      icon: 'trending',
+      title: 'Forecast Modelo 130',
+      desc: 'IA + algoritmo determinista. Proyección del pago fraccionado con banda de confianza histórica.',
+    },
+    {
+      icon: 'percent',
+      title: 'Rentabilidad explicada',
+      desc: 'Por qué este proyecto pierde dinero. Sugerencias concretas para subirlo al 30% de margen.',
+    },
+    {
+      icon: 'receipt',
+      title: 'Costes inteligentes',
+      desc: 'Detecta gastos deducibles sin categorizar, identifica suscripciones que no valen la pena.',
+    },
+    {
+      icon: 'target',
+      title: 'Chat contextual',
+      desc: 'Cada pantalla sugiere preguntas relevantes. El asistente sabe en qué página estás.',
+    },
+  ];
+
+  return (
+    <section id="ai" style={{ padding: '120px 24px', position: 'relative', overflow: 'hidden' }}>
+      {/* Purple mesh accent */}
+      <div
+        className="mesh-slow"
+        style={{
+          position: 'absolute',
+          top: '10%',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          width: 900,
+          height: 700,
+          borderRadius: '50%',
+          background: `radial-gradient(circle, rgba(191,90,242,0.12) 0%, transparent 65%)`,
+          filter: 'blur(120px)',
+          pointerEvents: 'none',
+          mixBlendMode: 'screen',
+        }}
+      />
+
+      <div style={{ maxWidth: 1080, margin: '0 auto', position: 'relative' }}>
+        {/* Header */}
+        <FadeUp style={{ textAlign: 'center', marginBottom: 64 }}>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              border: `1px solid rgba(191,90,242,0.28)`,
+              borderRadius: 100,
+              padding: '6px 14px',
+              fontSize: 12,
+              color: AI_PURPLE,
+              marginBottom: 24,
+              background: AI_PURPLE_DIM,
+              letterSpacing: 0.3,
+              fontWeight: 600,
+              backdropFilter: 'blur(12px)',
+            }}
+          >
+            <Ic n="spark" c={AI_PURPLE} s={13} />
+            Diferenciador #1
+          </span>
+          <h2
+            style={{
+              fontSize: 'clamp(34px, 4.4vw, 60px)',
+              fontWeight: 800,
+              letterSpacing: '-.035em',
+              marginBottom: 16,
+              lineHeight: 1.05,
+            }}
+          >
+            Tu asesor fiscal con IA.
+            <br />
+            <span
+              style={{
+                background: `linear-gradient(135deg, ${AI_PURPLE}, #5E5CE6)`,
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+              }}
+            >
+              Siempre disponible.
+            </span>
+          </h2>
+          <p
+            style={{
+              color: BRAND.textMuted,
+              fontSize: 17,
+              maxWidth: 580,
+              margin: '0 auto',
+              lineHeight: 1.7,
+            }}
+          >
+            GainoraAI analiza tus números en tiempo real y actúa como un asesor de confianza — sin
+            coste extra.
+          </p>
+        </FadeUp>
+
+        {/* Two-column layout: features grid + chat mock */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+            gap: 48,
+            alignItems: 'start',
+            marginBottom: 64,
+          }}
+        >
+          {/* Features grid */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+              gap: 14,
+            }}
+          >
+            {aiFeatures.map((f, i) => (
+              <FadeUp key={f.title} delay={i * 0.05}>
+                <AiFeatureCard {...f} />
+              </FadeUp>
+            ))}
+          </div>
+
+          {/* Chat mockup */}
+          <FadeUp delay={0.1}>
+            <ChatMock />
+          </FadeUp>
+        </div>
+
+        <div style={{ textAlign: 'center' }}>
+          <Btn
+            primary
+            onClick={() => navigate('/register')}
+            style={{
+              background: `linear-gradient(135deg, ${AI_PURPLE}, #5E5CE6)`,
+              boxShadow: `0 4px 18px ${AI_PURPLE_GLOW}`,
+            }}
+          >
+            Probar GainoraAI <Ic n="spark" c="#FFFFFF" s={15} />
+          </Btn>
+        </div>
+      </div>
+    </section>
+  );
+};
+
 // ── Section: Fiscal (replaces enemies comparison) ────────────────────────────
 const FiscalSection = () => {
   const items = [
@@ -1710,25 +2059,283 @@ const FiscalCard = ({ n, title, desc }: { n: string; title: string; desc: string
 };
 
 // ── Section: Pricing ─────────────────────────────────────────────────────────
+type PricingPlan = {
+  id: string;
+  name: string;
+  monthlyPrice: number;
+  originalPrice: number | null;
+  period: string;
+  tagline: string;
+  badge: string | null;
+  recommended: boolean;
+  features: string[];
+  ctaLabel: string;
+};
+
+const PLANS: PricingPlan[] = [
+  {
+    id: 'free',
+    name: 'Gratis',
+    monthlyPrice: 0,
+    originalPrice: null,
+    period: 'siempre',
+    tagline: 'Para empezar a conocer Gainora',
+    badge: null,
+    recommended: false,
+    features: ['1 proyecto', '5 facturas/mes', 'Timer básico', 'Sin IA'],
+    ctaLabel: 'Empezar gratis',
+  },
+  {
+    id: 'essential',
+    name: 'Essential',
+    monthlyPrice: 9.9,
+    originalPrice: 14.9,
+    period: 'mes',
+    tagline: 'Para autónomos que empiezan',
+    badge: 'Más popular',
+    recommended: false,
+    features: [
+      'Proyectos ilimitados',
+      'Facturas ilimitadas',
+      'Modelo 303 + 130',
+      'Timer + IA básica (5 consultas/día)',
+      'Costes fijos + variables',
+    ],
+    ctaLabel: 'Empezar con Essential',
+  },
+  {
+    id: 'pro',
+    name: 'Pro',
+    monthlyPrice: 19.9,
+    originalPrice: 29.9,
+    period: 'mes',
+    tagline: 'El más completo',
+    badge: 'Recomendado',
+    recommended: true,
+    features: [
+      'Todo Essential +',
+      'GainoraAI Pro (200 consultas/día)',
+      'Lab fiscal (35 herramientas)',
+      'Modo asesor B2B2C',
+      'Modelos 347 + 349 + 390 + 100',
+      'Export CSV',
+    ],
+    ctaLabel: 'Empezar con Pro',
+  },
+  {
+    id: 'max',
+    name: 'Max',
+    monthlyPrice: 49.9,
+    originalPrice: 79.9,
+    period: 'mes',
+    tagline: 'Para despachos y negocios',
+    badge: null,
+    recommended: false,
+    features: ['Todo Pro +', 'IA ilimitada', 'Multi-empresa', 'API access', 'Soporte prioritario'],
+    ctaLabel: 'Empezar con Max',
+  },
+];
+
+const PlanCard = ({
+  plan,
+  annual,
+  onCta,
+}: {
+  plan: PricingPlan;
+  annual: boolean;
+  onCta: () => void;
+}) => {
+  const ref = useSpotlight();
+  const [hov, setHov] = useState(false);
+  const displayPrice =
+    plan.monthlyPrice === 0 ? 0 : annual ? plan.monthlyPrice * 0.8 : plan.monthlyPrice;
+  const displayOriginal =
+    plan.originalPrice !== null ? (annual ? plan.originalPrice * 0.8 : plan.originalPrice) : null;
+
+  const borderColor = plan.recommended
+    ? `rgba(10,132,255,0.55)`
+    : hov
+      ? BRAND.borderStrong
+      : BRAND.border;
+  const shadow = plan.recommended
+    ? `0 0 60px rgba(10,132,255,.22), 0 0 0 1px rgba(255,255,255,.05) inset`
+    : `0 0 0 1px rgba(255,255,255,.03) inset`;
+
+  return (
+    <div
+      ref={ref}
+      className="spotlight"
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
+        position: 'relative',
+        padding: plan.recommended ? '32px 26px' : '28px 24px',
+        borderRadius: 20,
+        background: plan.recommended ? 'rgba(10,132,255,0.07)' : BRAND.surface,
+        border: `1px solid ${borderColor}`,
+        transition: 'border-color .25s ease, box-shadow .25s ease, transform .25s ease',
+        boxShadow: shadow,
+        transform: hov ? 'translateY(-3px)' : 'none',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 0,
+      }}
+    >
+      {/* Gradient border for recommended */}
+      {plan.recommended && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: -1,
+            background: `linear-gradient(135deg, ${BRAND.primary}, ${BRAND.accent})`,
+            borderRadius: 20,
+            padding: 1,
+            WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
+            WebkitMaskComposite: 'xor',
+            maskComposite: 'exclude',
+            opacity: 0.75,
+            pointerEvents: 'none',
+          }}
+        />
+      )}
+
+      {/* Badge */}
+      {plan.badge && (
+        <div
+          style={{
+            position: 'absolute',
+            top: -12,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            fontSize: 11,
+            fontWeight: 700,
+            letterSpacing: 0.5,
+            padding: '4px 14px',
+            borderRadius: 20,
+            background: plan.recommended
+              ? `linear-gradient(135deg, ${BRAND.primary}, ${BRAND.accent})`
+              : `rgba(10,132,255,0.15)`,
+            color: '#FFFFFF',
+            border: plan.recommended ? 'none' : `1px solid rgba(10,132,255,0.3)`,
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {plan.badge}
+        </div>
+      )}
+
+      {/* Plan name & tagline */}
+      <div style={{ marginBottom: 20 }}>
+        <div
+          style={{
+            fontSize: 18,
+            fontWeight: 800,
+            color: BRAND.text,
+            letterSpacing: '-.02em',
+            marginBottom: 4,
+          }}
+        >
+          {plan.name}
+        </div>
+        <div style={{ fontSize: 12, color: BRAND.textMuted }}>{plan.tagline}</div>
+      </div>
+
+      {/* Price */}
+      <div style={{ marginBottom: 24 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6 }}>
+          {displayOriginal !== null && (
+            <span
+              style={{
+                fontSize: 15,
+                color: BRAND.textDim,
+                textDecoration: 'line-through',
+                alignSelf: 'center',
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {displayOriginal % 1 === 0
+                ? `${displayOriginal}€`
+                : `${displayOriginal.toFixed(2).replace('.', ',')}€`}
+            </span>
+          )}
+          <span
+            style={{
+              fontSize: plan.monthlyPrice === 0 ? 36 : 40,
+              fontWeight: 800,
+              color: plan.recommended ? BRAND.primary : BRAND.text,
+              letterSpacing: '-.04em',
+              lineHeight: 1,
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            {plan.monthlyPrice === 0
+              ? 'Gratis'
+              : `${displayPrice % 1 === 0 ? displayPrice : displayPrice.toFixed(2).replace('.', ',')}€`}
+          </span>
+          {plan.monthlyPrice !== 0 && (
+            <span style={{ fontSize: 12, color: BRAND.textDim, marginBottom: 6 }}>
+              /{plan.period}
+            </span>
+          )}
+        </div>
+        {annual && plan.monthlyPrice !== 0 && (
+          <div style={{ fontSize: 11, color: BRAND.success, marginTop: 4, fontWeight: 600 }}>
+            -20% con facturación anual
+          </div>
+        )}
+        {plan.monthlyPrice === 0 && (
+          <div style={{ fontSize: 11, color: BRAND.textDim, marginTop: 4 }}>Sin tarjeta</div>
+        )}
+      </div>
+
+      {/* Features */}
+      <div
+        style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 8,
+          marginBottom: 24,
+        }}
+      >
+        {plan.features.map((f) => (
+          <div key={f} style={{ display: 'flex', alignItems: 'flex-start', gap: 9 }}>
+            <span style={{ flexShrink: 0, marginTop: 1 }}>
+              <Ic n="check" c={plan.recommended ? BRAND.primary : BRAND.success} s={14} />
+            </span>
+            <span
+              style={{
+                fontSize: 13,
+                color: f === 'Sin IA' ? BRAND.textDim : BRAND.textMuted,
+                lineHeight: 1.5,
+                textDecoration: f === 'Sin IA' ? 'line-through' : 'none',
+              }}
+            >
+              {f}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* CTA */}
+      <Btn primary={plan.recommended} full onClick={onCta} small>
+        {plan.ctaLabel}
+      </Btn>
+    </div>
+  );
+};
+
 const PricingSection = () => {
   const navigate = useNavigate();
-  const features = [
-    'Proyectos y clientes ilimitados',
-    'Tarifa real /hora con tu capacidad',
-    'Suscripciones con cron automático',
-    'Facturas legales con PDF y QR',
-    'Cumplimiento fiscal español',
-    'Resumen trimestral 303 y 130',
-    'Cronómetro y timer integrado',
-    'Soporte directo del creador',
-  ];
+  const [annual, setAnnual] = useState(false);
 
   return (
     <section
       id="pricing"
       style={{ padding: '120px 24px 80px', position: 'relative', overflow: 'hidden' }}
     >
-      <div style={{ maxWidth: 720, margin: '0 auto', position: 'relative' }}>
+      <Mesh variant="c" />
+      <div style={{ maxWidth: 1160, margin: '0 auto', position: 'relative' }}>
         <FadeUp style={{ textAlign: 'center', marginBottom: 48 }}>
           <Pill>Precio</Pill>
           <h2
@@ -1744,79 +2351,195 @@ const PricingSection = () => {
             <br />
             <span style={{ color: BRAND.textMuted }}>El resto es ganancia.</span>
           </h2>
+
+          {/* Annual toggle */}
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 12,
+              marginTop: 8,
+              padding: '8px 16px',
+              borderRadius: 100,
+              background: 'rgba(255,255,255,0.04)',
+              border: `1px solid ${BRAND.border}`,
+            }}
+          >
+            <span
+              style={{
+                fontSize: 13,
+                color: !annual ? BRAND.text : BRAND.textMuted,
+                fontWeight: 500,
+              }}
+            >
+              Mensual
+            </span>
+            <button
+              onClick={() => setAnnual((a) => !a)}
+              style={{
+                width: 44,
+                height: 24,
+                borderRadius: 12,
+                background: annual
+                  ? `linear-gradient(135deg, ${BRAND.primary}, ${BRAND.accent})`
+                  : 'rgba(255,255,255,0.10)',
+                border: 'none',
+                cursor: 'pointer',
+                position: 'relative',
+                transition: 'background .25s',
+                flexShrink: 0,
+              }}
+              aria-label="Toggle anual/mensual"
+            >
+              <span
+                style={{
+                  position: 'absolute',
+                  top: 3,
+                  left: annual ? 23 : 3,
+                  width: 18,
+                  height: 18,
+                  borderRadius: '50%',
+                  background: '#FFFFFF',
+                  transition: 'left .25s cubic-bezier(.2,.9,.3,1)',
+                  boxShadow: '0 1px 4px rgba(0,0,0,.4)',
+                }}
+              />
+            </button>
+            <span
+              style={{
+                fontSize: 13,
+                color: annual ? BRAND.text : BRAND.textMuted,
+                fontWeight: 500,
+              }}
+            >
+              Anual{' '}
+              <span
+                style={{
+                  background: 'rgba(48,209,88,.15)',
+                  color: BRAND.success,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  padding: '2px 7px',
+                  borderRadius: 6,
+                  marginLeft: 2,
+                }}
+              >
+                -20%
+              </span>
+            </span>
+          </div>
         </FadeUp>
 
+        {/* Plans grid */}
         <FadeUp delay={0.1}>
           <div
             style={{
-              position: 'relative',
-              borderRadius: 24,
-              background: BRAND.surfaceRaised,
-              border: `1px solid ${BRAND.borderStrong}`,
-              padding: '56px 40px 48px',
-              textAlign: 'center',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+              gap: 16,
+              alignItems: 'stretch',
+            }}
+          >
+            {PLANS.map((plan) => (
+              <PlanCard
+                key={plan.id}
+                plan={plan}
+                annual={annual}
+                onCta={() => navigate('/register')}
+              />
+            ))}
+          </div>
+        </FadeUp>
+
+        {/* Comparativa vs competencia */}
+        <FadeUp delay={0.25} style={{ marginTop: 56 }}>
+          <div
+            style={{
+              borderRadius: 16,
+              border: `1px solid ${BRAND.border}`,
+              background: 'rgba(255,255,255,0.02)',
               overflow: 'hidden',
-              boxShadow: `0 0 80px rgba(10,132,255,.12), 0 0 0 1px rgba(255,255,255,.04) inset`,
             }}
           >
             <div
               style={{
-                position: 'absolute',
-                inset: -1,
-                background: `linear-gradient(135deg, ${BRAND.primary}, ${BRAND.accent}, ${BRAND.primary})`,
-                borderRadius: 24,
-                padding: 1,
-                WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
-                WebkitMaskComposite: 'xor',
-                maskComposite: 'exclude',
-                opacity: 0.65,
-                pointerEvents: 'none',
-              }}
-            />
-
-            <div
-              style={{
-                fontSize: 'clamp(72px, 10vw, 112px)',
-                fontWeight: 800,
-                letterSpacing: '-.05em',
-                lineHeight: 1,
-                marginBottom: 8,
-                background: `linear-gradient(180deg, #FFFFFF 0%, #B0BCC8 100%)`,
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
+                padding: '20px 24px 12px',
+                borderBottom: `1px solid ${BRAND.border}`,
               }}
             >
-              9,99 €
+              <p
+                style={{
+                  fontSize: 11,
+                  fontWeight: 700,
+                  letterSpacing: '0.09em',
+                  textTransform: 'uppercase',
+                  color: BRAND.textDim,
+                  marginBottom: 4,
+                }}
+              >
+                Por qué no Holded ni Quipu
+              </p>
+              <p style={{ fontSize: 14, color: BRAND.textMuted, lineHeight: 1.5 }}>
+                Holded es un ERP genérico que empieza en 29€. Quipu solo factura. Gainora hace las 3
+                cosas que importan:{' '}
+                <strong style={{ color: BRAND.text }}>
+                  saber cuánto cobrar, controlar cada proyecto y cumplir con la AEAT
+                </strong>{' '}
+                — todo desde 9,90€.
+              </p>
             </div>
-            <div style={{ color: BRAND.textDim, fontSize: 14, marginBottom: 40 }}>
-              al mes · sin permanencia
-            </div>
-
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(2, 1fr)',
-                gap: '12px 28px',
-                maxWidth: 520,
-                margin: '0 auto 40px',
-                textAlign: 'left',
+                gridTemplateColumns: '1fr 1fr 1fr 1fr',
+                fontSize: 12,
               }}
             >
-              {features.map((f) => (
-                <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <Ic n="check" c={BRAND.success} s={14} />
-                  <span style={{ color: BRAND.textMuted, fontSize: 14 }}>{f}</span>
-                </div>
+              {[
+                ['', 'Gainora Pro', 'Holded', 'Quipu'],
+                ['Tarifa mínima por hora', '✅', '❌', '❌'],
+                ['Rentabilidad por proyecto', '✅', '❌', '❌'],
+                ['Modelo 303 + 130 nativo', '✅', '✅ básico', '✅'],
+                ['IA fiscal integrada', '✅ GainoraAI', '❌', '❌'],
+                ['Lab fiscal (35 herr.)', '✅', '❌', '❌'],
+                ['VeriFACTU-ready', '✅', '✅', '❌'],
+                ['Precio mensual', '19,90€', 'desde 29€', '9,90€'],
+              ].map((row, ri) => (
+                <React.Fragment key={ri}>
+                  {row.map((cell, ci) => (
+                    <div
+                      key={ci}
+                      style={{
+                        padding: '10px 16px',
+                        borderBottom: ri < 7 ? `1px solid ${BRAND.border}` : 'none',
+                        borderRight: ci < 3 ? `1px solid ${BRAND.border}` : 'none',
+                        fontWeight: ri === 0 || ci === 0 ? 600 : 400,
+                        color:
+                          ri === 0
+                            ? BRAND.textMuted
+                            : ci === 1
+                              ? cell === '❌'
+                                ? BRAND.textDim
+                                : BRAND.text
+                              : BRAND.textDim,
+                        background: ci === 1 && ri > 0 ? 'rgba(10,132,255,0.04)' : 'transparent',
+                        fontSize: ri === 0 ? 11 : 12,
+                        textAlign: ci === 0 ? 'left' : 'center',
+                      }}
+                    >
+                      {cell}
+                    </div>
+                  ))}
+                </React.Fragment>
               ))}
             </div>
-
-            <Btn primary onClick={() => navigate('/register')}>
-              Empezar tu mes gratis <Ic n="arrow" c="#FFFFFF" s={15} />
-            </Btn>
-            <div style={{ color: BRAND.textFaint, fontSize: 12, marginTop: 16 }}>
-              Sin tarjeta · 30 días · Cancela cuando quieras
-            </div>
           </div>
+        </FadeUp>
+
+        <FadeUp delay={0.3} style={{ textAlign: 'center', marginTop: 32 }}>
+          <p style={{ color: BRAND.textDim, fontSize: 13 }}>
+            Sin tarjeta · 30 días gratis en Essential y Pro · Cancela cuando quieras
+          </p>
         </FadeUp>
       </div>
     </section>
@@ -2010,6 +2733,7 @@ export default function LandingPage() {
       <Hero />
       <TrustStrip />
       <FlowSection />
+      <GainoraAiSection />
       <FiscalSection />
       <PricingSection />
       <CreatorAndFooter />

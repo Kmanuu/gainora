@@ -2,7 +2,7 @@
 // FixedCostsPage.tsx — CRUD de costes fijos
 // ============================================================================
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import {
   Plus,
   Receipt,
@@ -13,6 +13,8 @@ import {
   Download,
   Upload,
   Search,
+  Sparkles,
+  X,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { api } from '@/lib/api';
@@ -373,6 +375,8 @@ export default function FixedCostsPage() {
         </div>
       </div>
 
+      <FixedCostsAiAdvisor costs={costs} totalMonthly={totalMonthly} totalYearly={totalYearly} />
+
       {/* Búsqueda y filtro */}
       {costs.length > 0 && (
         <div
@@ -615,6 +619,86 @@ function CostRow({
           <Trash2 className="w-3.5 h-3.5" strokeWidth={1.8} />
         </button>
       </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// FixedCostsAiAdvisor
+// ---------------------------------------------------------------------------
+
+function FixedCostsAiAdvisor({
+  costs,
+  totalMonthly,
+  totalYearly,
+}: {
+  costs: FixedCost[];
+  totalMonthly: number;
+  totalYearly: number;
+}) {
+  const DISMISS_KEY = 'gainora:fixed-costs-ai-dismissed';
+  const [dismissed, setDismissed] = useState(() => sessionStorage.getItem(DISMISS_KEY) === '1');
+  const [aiText, setAiText] = useState('');
+  const [loading, setLoading] = useState(false);
+  const fetched = useRef(false);
+
+  useEffect(() => {
+    if (dismissed || costs.length === 0 || fetched.current) return;
+    fetched.current = true;
+    setLoading(true);
+
+    const active = costs.filter((c) => c.isActive);
+    const uncategorized = active.filter((c) => !c.category).length;
+    const investments = active.filter((c) => c.isInvestment).length;
+
+    const prompt = `Autónomo español con ${active.length} costes fijos activos: ${totalMonthly.toFixed(0)}€/mes (${totalYearly.toFixed(0)}€/año). ${uncategorized > 0 ? `${uncategorized} sin categorizar.` : ''} ${investments > 0 ? `${investments} marcados como inversión (amortizable).` : ''} Da 1-2 consejos prácticos sobre deducibilidad IRPF o IVA para estos gastos estructurales. Máximo 3 frases, español, tono directo.`;
+
+    api
+      .post<{ text: string }>('/v1/assistant/chat', {
+        messages: [{ role: 'user', content: prompt }],
+        stream: false,
+      })
+      .then((r) => setAiText(r.text))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [costs, dismissed, totalMonthly, totalYearly]);
+
+  if (dismissed || costs.length === 0) return null;
+
+  return (
+    <div
+      className="mb-5 rounded-[14px] border border-[rgba(255,159,10,0.25)] bg-[rgba(255,159,10,0.04)] p-4 flex items-start gap-3 animate-fade-up"
+      style={{ animationDelay: '60ms', animationFillMode: 'both' } as React.CSSProperties}
+    >
+      <div
+        className="w-8 h-8 rounded-[10px] inline-flex items-center justify-center shrink-0 text-white"
+        style={{ background: 'linear-gradient(135deg,#FF9F0A 0%,#FF6B00 100%)' }}
+      >
+        <Sparkles className="w-4 h-4" strokeWidth={2} />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-[11.5px] font-semibold text-[rgba(255,159,10,0.9)] uppercase tracking-wider mb-1">
+          GainoraAI · Deducibilidad
+        </p>
+        {loading ? (
+          <div className="space-y-1.5">
+            <div className="h-3 w-4/5 rounded bg-[rgba(255,159,10,0.14)]" />
+            <div className="h-3 w-3/5 rounded bg-[rgba(255,159,10,0.09)]" />
+          </div>
+        ) : aiText ? (
+          <p className="text-[13px] text-[var(--color-text-secondary)] leading-relaxed">{aiText}</p>
+        ) : null}
+      </div>
+      <button
+        onClick={() => {
+          sessionStorage.setItem(DISMISS_KEY, '1');
+          setDismissed(true);
+        }}
+        aria-label="Cerrar"
+        className="w-5 h-5 rounded text-[var(--color-text-tertiary)] hover:text-[var(--color-text-secondary)] transition-colors shrink-0 mt-0.5"
+      >
+        <X className="w-4 h-4" />
+      </button>
     </div>
   );
 }
