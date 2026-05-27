@@ -11,7 +11,7 @@
 - 🎯 **Tarea**: FASE 0 — Validación inline de NIF/CIF en formularios de cliente
 - ✅ `ClientsPage.tsx` + `NewClientModal.tsx`: al salir del campo NIF/CIF se valida con `validateNif` (checksum mod23, NIE, CIF). Error "NIF/CIF inválido" en rojo si no pasa. Se limpia al reabrir modal.
 - 🧪 66/66 tests cliente verdes · build OK · 0 errores TS nuevos
-- 🔗 PR: [#pendiente — claude/auto-2026-05-27-1]
+- 🔗 PR: [#71](https://github.com/Kmanuu/gainora-app/pull/71)
 - ⚠️ Nota: repo ha evolucionado mucho desde STATUS.md anterior (88 commits, 1.649 tests en `STATUS_MAIN.md`). Revisar BACKLOG para marcar ítems ya cerrados.
 
 ---
