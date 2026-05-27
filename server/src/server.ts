@@ -24,6 +24,7 @@ import adminRoutes from './routes/admin.routes.js';
 import teamRoutes from './routes/team.routes.js';
 import viesRoutes from './routes/vies.routes.js';
 import fiscalCalendarRoutes from './routes/fiscalCalendar.routes.js';
+import assistantRoutes from './routes/assistant.routes.js';
 import { startRollPaymentsCron } from './jobs/rollPaymentsCron.js';
 import { startIdempotencyCleanupCron } from './jobs/idempotencyCleanupCron.js';
 
@@ -69,6 +70,7 @@ app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/team', teamRoutes);
 app.use('/api/v1/vies', viesRoutes);
 app.use('/api/v1/fiscal-calendar', fiscalCalendarRoutes);
+app.use('/api/v1/assistant', assistantRoutes);
 
 // V0.5 — Healthcheck: /api/health revisa DB + migrations (503 si algo falla).
 // /api/health/live es liveness simple (siempre 200 si el proceso responde).
