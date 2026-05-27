@@ -5,6 +5,7 @@ import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { useToast } from '@/components/ui/Toast';
+import { validateNif } from '@/lib/insights/nifCifValidatorFull';
 
 /**
  * Modal de creación rápida de Cliente desde otros formularios (Project, Contract).
@@ -25,14 +26,21 @@ export default function NewClientModal({
   const [taxId, setTaxId] = useState('');
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
+  const [taxIdTouched, setTaxIdTouched] = useState(false);
 
   useEffect(() => {
     if (open) {
       setName('');
       setTaxId('');
       setErr('');
+      setTaxIdTouched(false);
     }
   }, [open]);
+
+  const taxIdError =
+    taxIdTouched && taxId.trim() !== '' && !validateNif(taxId).isValid
+      ? 'NIF/CIF inválido'
+      : undefined;
 
   async function submit() {
     if (!name.trim()) {
@@ -88,7 +96,9 @@ export default function NewClientModal({
           type="text"
           value={taxId}
           onChange={(e) => setTaxId(e.target.value)}
-          hint="Opcional. Necesario para facturación legal."
+          onBlur={() => setTaxIdTouched(true)}
+          error={taxIdError}
+          hint={taxIdError ? undefined : 'Opcional. Necesario para facturación legal.'}
         />
         {err && (
           <div className="flex items-center gap-2 px-3 py-2.5 rounded-[10px] bg-[var(--color-red-subtle)] border border-[rgba(255,69,58,0.20)]">

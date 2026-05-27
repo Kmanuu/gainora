@@ -38,6 +38,7 @@ import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { useCan } from '@/hooks/useCan';
 import ClientsHeaderStats from '@/components/clients/ClientsHeaderStats';
 import ClientStatusPill from '@/components/clients/ClientStatusPill';
+import { validateNif } from '@/lib/insights/nifCifValidatorFull';
 
 // ---------------------------------------------------------------------------
 // Formulario
@@ -92,6 +93,7 @@ export default function ClientsPage() {
   const [form, setForm] = useState<ClientFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [taxIdTouched, setTaxIdTouched] = useState(false);
 
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const canWrite = useCan('client:write');
@@ -121,6 +123,7 @@ export default function ClientsPage() {
     setEditTarget(null);
     setForm(EMPTY_FORM);
     setFormError('');
+    setTaxIdTouched(false);
     setModalOpen(true);
   }
 
@@ -128,6 +131,7 @@ export default function ClientsPage() {
     setEditTarget(c);
     setForm(clientToForm(c));
     setFormError('');
+    setTaxIdTouched(false);
     setModalOpen(true);
     setMenuOpen(null);
   }
@@ -243,6 +247,11 @@ export default function ClientsPage() {
     );
   }
 
+  const taxIdError =
+    taxIdTouched && form.taxId.trim() !== '' && !validateNif(form.taxId).isValid
+      ? 'NIF/CIF inválido'
+      : undefined;
+
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-6 lg:py-8 max-w-[1200px] mx-auto">
       <header className="flex items-start justify-between mb-6 animate-fade-up">
@@ -325,7 +334,7 @@ export default function ClientsPage() {
 
       <Modal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={() => { setModalOpen(false); setTaxIdTouched(false); }}
         title={editTarget ? 'Editar cliente' : 'Nuevo cliente'}
         subtitle={editTarget ? editTarget.name : 'Añade un cliente a tu cartera'}
         footer={
@@ -341,7 +350,14 @@ export default function ClientsPage() {
       >
         <div className="space-y-3">
           <Input label="Nombre *" type="text" value={form.name} onChange={handleField('name')} />
-          <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
+          <Input
+            label="NIF / CIF"
+            type="text"
+            value={form.taxId}
+            onChange={handleField('taxId')}
+            onBlur={() => setTaxIdTouched(true)}
+            error={taxIdError}
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Email" type="email" value={form.email} onChange={handleField('email')} />
             <Input label="Teléfono" type="tel" value={form.phone} onChange={handleField('phone')} />
