@@ -10,6 +10,8 @@ import { useAuth } from '@/context/AuthContext';
 import AppLayout from '@/components/layout/AppLayout';
 import LoginPage from '@/pages/auth/LoginPage';
 import RegisterPage from '@/pages/auth/RegisterPage';
+import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage';
+import ResetPasswordPage from '@/pages/auth/ResetPasswordPage';
 import DashboardPage from '@/pages/DashboardPage';
 import NotFoundPage from '@/pages/NotFoundPage';
 import type { ReactNode } from 'react';
@@ -19,6 +21,7 @@ import type { ReactNode } from 'react';
 // autenticados.
 const LandingPage = lazy(() => import('@/pages/LandingPage'));
 const LegalPage = lazy(() => import('@/pages/LegalPage'));
+const PricingPage = lazy(() => import('@/pages/PricingPage'));
 const ProjectsPage = lazy(() => import('@/pages/ProjectsPage'));
 const HorasPage = lazy(() => import('@/pages/HorasPage'));
 const FixedCostsPage = lazy(() => import('@/pages/FixedCostsPage'));
@@ -126,6 +129,16 @@ export const router = createBrowserRouter([
     ),
   },
 
+  // Pricing público (con/sin sesión)
+  {
+    path: '/pricing',
+    element: (
+      <L>
+        <PricingPage />
+      </L>
+    ),
+  },
+
   // Páginas legales públicas
   {
     path: '/privacy',
@@ -176,6 +189,14 @@ export const router = createBrowserRouter([
         <RegisterPage />
       </RequireGuest>
     ),
+  },
+  {
+    path: '/forgot-password',
+    element: <ForgotPasswordPage />,
+  },
+  {
+    path: '/reset-password',
+    element: <ResetPasswordPage />,
   },
 
   // Rutas protegidas (dentro del layout con sidebar)
