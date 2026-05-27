@@ -172,7 +172,37 @@ export async function apiFetch<T = unknown>(
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({ error: res.statusText }));
-    throw new ApiError(body.error || body.message || `HTTP ${res.status}`, res.status, body.code);
+    // El requireFeature devuelve { error: { message, code, meta } }.
+    // Compatibilidad con endpoints viejos que devuelven { error: "string" } o
+    // { message: "string" }.
+    let message: string;
+    let code: string | undefined;
+    let meta: Record<string, unknown> | undefined;
+    if (body && typeof body.error === 'object' && body.error !== null) {
+      message = (body.error.message as string) ?? `HTTP ${res.status}`;
+      code = body.error.code as string | undefined;
+      meta = body.error.meta as Record<string, unknown> | undefined;
+    } else {
+      message = (body.error as string) || (body.message as string) || `HTTP ${res.status}`;
+      code = body.code as string | undefined;
+    }
+
+    // 402 con código PLAN_UPGRADE_REQUIRED o SUBSCRIPTION_INACTIVE → emitimos
+    // evento global para que el PaywallProvider abra el UpgradeModal con el
+    // plan sugerido. Seguimos lanzando ApiError para que el caller decida.
+    if (
+      res.status === 402 &&
+      typeof window !== 'undefined' &&
+      (code === 'PLAN_UPGRADE_REQUIRED' || code === 'SUBSCRIPTION_INACTIVE')
+    ) {
+      window.dispatchEvent(
+        new CustomEvent('gainora:paywall', {
+          detail: { code, message, meta },
+        }),
+      );
+    }
+
+    throw new ApiError(message, res.status, code);
   }
 
   // 204 No Content

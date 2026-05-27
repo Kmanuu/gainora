@@ -12,6 +12,7 @@ import FloatingHelpButton from './FloatingHelpButton';
 import OnboardingWizard from '@/components/OnboardingWizard';
 import CommandPalette from '@/components/ui/CommandPalette';
 import AssistantLauncher from '@/components/assistant/AssistantLauncher';
+import { PaywallProvider } from '@/components/billing/PaywallProvider';
 
 interface AppLayoutProps {
   children?: ReactNode;
@@ -50,6 +51,9 @@ export default function AppLayout({ children }: AppLayoutProps) {
 
       {/* Botón flotante asistente IA (Gemini Flash o mock) */}
       <AssistantLauncher />
+
+      {/* Paywall global: intercepta 402 PLAN_UPGRADE_REQUIRED y abre UpgradeModal */}
+      <PaywallProvider />
     </div>
   );
 }
