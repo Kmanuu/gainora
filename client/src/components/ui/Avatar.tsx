@@ -31,7 +31,7 @@ const COLORS = [
   '#14B8A6', // teal
 ];
 
-function hashString(s: string): number {
+export function hashString(s: string): number {
   let h = 0;
   for (let i = 0; i < s.length; i++) {
     h = (h * 31 + s.charCodeAt(i)) | 0;
@@ -39,13 +39,14 @@ function hashString(s: string): number {
   return Math.abs(h);
 }
 
-function colorFor(name: string): string {
+export function colorFor(name: string): string {
   return COLORS[hashString(name) % COLORS.length]!;
 }
 
-function initialsOf(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 0) return '?';
+export function initialsOf(name: string): string {
+  const trimmed = name.trim();
+  if (trimmed.length === 0) return '?';
+  const parts = trimmed.split(/\s+/);
   if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
   return (parts[0]![0]! + parts[parts.length - 1]![0]!).toUpperCase();
 }
