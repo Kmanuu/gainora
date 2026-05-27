@@ -1,7 +1,112 @@
-# Estado actual de `main` — 2026-05-25 (tras Olas U1-U12 completas)
+# Estado actual de `main` — 2026-05-25 (Waves G–P: Lab production-ready)
 
-**1.078 tests verde** (1.029 server + 26 client + 23 shared). **tsc verde**.
+**1.649 tests verde** (1.560 server + 66 client + 23 shared). **tsc verde**.
+**Build cliente production OK**, todas las páginas lazy-loaded.
+
+## Inventario Wave G–P (sesión maratón completa)
+
+- **41 páginas** en `src/pages/lab/` (incluyendo `LabIndexPage`, `LabPageShell` y 39 features)
+- **43 archivos** en `src/lib/insights/` (servicios puros portados del back + tests)
+- **50 componentes** en `src/components/ui/` (23 nuevos en Waves 1-6)
+- **39 rutas** `/lab/*` registradas y funcionales
+- **+550 tests server** desde la entrega original (1.029 → 1.560)
+- **+45 tests client** (15 → 66)
+- **20+ servicios puros nuevos** en `server/src/services/insights/`
+
+## Wave G — Lab: TODAS las funciones del back integradas en el front
+
+Sección **/lab** (link "Lab" en sidebar, icono `FlaskConical`) con
+índice de tarjetas y 17 páginas dedicadas. Cada página usa el servicio
+puro portado a `client/src/lib/insights/` con datos demo locales —
+sin tocar BD ni red. Layouts construidos con los 20 componentes UI
+creados en Waves 1-5 (Money, KpiTrend, ProgressDonut, Banner, Pill,
+DescriptionList, NumberInput, SegmentedControl, Switch, Tabs, Sheet,
+Drawer, BreadcrumbNav, Stepper, etc).
+
+Rutas creadas (**24** features):
+`/lab` · `/lab/cashflow` · `/lab/clientes-salud` ·
+`/lab/recomendar-plan` · `/lab/modelo-100` · `/lab/modelo-130-forecast` ·
+`/lab/validador-factura` · `/lab/iva-libro` · `/lab/sanciones` ·
+`/lab/calendario-ics` · `/lab/facturas-recurrentes` ·
+`/lab/clasificador-gastos` · `/lab/email-score` ·
+`/lab/validador-csv` · `/lab/numeracion` · `/lab/festivos` ·
+`/lab/asesor-kpis` · `/lab/rgpd-export` ·
+`/lab/clientes-lifecycle` · `/lab/atribucion-ingresos` ·
+`/lab/comparar-anos` · `/lab/scheduler-emision` ·
+`/lab/conciliacion-iva` · `/lab/benchmark-sector` ·
+`/lab/optimizar-irpf`.
+
+**Wave H/I extras (front)**: SearchBox, Combobox (autocomplete con teclado).
+
+**Wave J extras**: `/lab/presupuesto-a-factura`, `/lab/recordatorios-cobro`,
+`/lab/enlaces-pago` con SEPA + Bizum + PayPal + portal cliente, sin Stripe.
+
+**Wave K extras**: `/lab/resumen-horas` (agrupación tiempo trackeado),
+`/lab/rentabilidad-proyectos` (revenue − coste − gastos, alerta pérdida),
+`/lab/inactividad` (umbrales WARN/DANGER por días sin movimiento).
+Componente nuevo: `Accordion` (colapsable).
+
+NO toca Sidebar más que añadir 1 item nuevo. NO toca ninguna página
+existente. NO toca LandingPage. Production build verde.
 0 conflictos en 20+ merges.
+
+## Wave Front 1+2+3+4 — 20 componentes UI nuevos (sin tocar layout)
+
+Aislados en `client/src/components/ui/`:
+
+- **Wave 1** (8): Money, Kbd+KbdGroup, Gauge, Avatar, Tabs+TabPanel,
+  Sheet, Skeleton (4 variantes), StatusDot.
+- **Wave 2** (4): Tooltip (auto-flip), Progress (semáforo+indeterminate),
+  Switch (iOS toggle), NumberInput (es-ES coma decimal + steppers).
+- **Wave 3** (5): Banner (4 variants), Pill (8 tonos), DescriptionList,
+  TimeAgo (humaniza ES con auto-refresh), Stepper (horizontal+vertical).
+- **Wave 4** (3): BreadcrumbNav, Drawer (panel lateral L/R con animación),
+  ProgressDonut (alternativa compacta a Gauge).
+- **Wave 5** (3): KpiTrend (KPI compacto con flecha y % vs anterior),
+  Heading (jerarquía tipográfica h1-h4), ButtonGroup (acciones segmentadas).
+
+Ruta oculta `/dev/components` (no en sidebar) muestra los 17 en vivo
+para validación del CEO. Reusa Toast y SegmentedControl existentes.
+NO toca Sidebar/AppLayout/LandingPage/pages reales.
+
+## Wave Back — 5 servicios puros nuevos en `services/insights/`
+
+- `icsCalendarExport.ts` — RFC 5545 folding 75 octetos, escape texto,
+  UID determinista, 3 VALARMs configurables. **22 tests**.
+- `modelo100Calc.ts` — IRPF anual con 6 tramos progresivos 2026,
+  mínimos personales + por hijos, bonus >65, cuota diferencial. **22 tests**.
+- `vatBookValidator.ts` — Validador libro IVA con 9 reglas (E001-E007
+  - W001/W002), score 0-100, comparación con 390. **24 tests**.
+- `model130Forecast.ts` — Proyección Modelo 130 con extrapolación
+  lineal + banda de confianza histórica. **9 tests**.
+- `expenseClassifier.ts` — Clasifica gastos en 13 categorías AEAT con
+  90+ patrones merchants ES + reglas semánticas. **25 tests**.
+- `invoiceComplianceValidator.ts` — 15 reglas (I001-I015) verifican
+  factura legal española (RD 1619/2012 + Verifactu). Validación NIF
+  con checksum mod 23, VAT ID EU, aritmética base/IVA/IRPF. **36 tests**.
+- `bizMetricsForAdvisor.ts` — KPIs SaaS: MRR, ARR, churn, ARPA, LTV,
+  CAC payback, Quick Ratio + serie temporal mes a mes. **13 tests**.
+- `gdprDataExportBundle.ts` — Empaqueta data usuario en 8 archivos
+  JSON+CSV (RGPD art. 20 portabilidad). CSV RFC 4180 con escape
+  correcto. **17 tests**.
+- `cashflowForecaster.ts` — Predicción cashflow 30/60/90d con
+  inflows/outflows/recurrentes/AEAT, detecta riesgo descubierto. **13 tests**.
+- `clientHealthScore.ts` — Score salud cliente 0-100 con 6 señales
+  (on-time, days-late, bad-debt, freq, volumen, disputas) + recos. **11 tests**.
+- `csvImportValidator.ts` — Validador genérico CSV (encoding, BOM,
+  cabeceras, tipos, NIF checksum, duplicados, separador auto). **22 tests**.
+- `recurringInvoiceGenerator.ts` — Genera próximas facturas de contratos
+  recurrentes con prorrateo primer periodo. **12 tests**.
+- `pricingPlanRecommender.ts` — Recomienda Free/Essential/Pro/Max según
+  uso real con razones concretas. **15 tests**.
+- `emailDeliverabilityScore.ts` — Score 0-100 deliverability email
+  pre-envío: SPF/DKIM/DMARC + palabras SPAM. **14 tests**.
+- `penaltyCalculatorAEAT.ts` — Sanciones por presentación fuera plazo
+  (art. 27 LGT): recargos 1-15% + intereses demora + multa coercitiva. **10 tests**.
+- `nationalAndRegionalHolidays.ts` — Festivos ES 2026 nacionales +
+  17 CCAA. nextBusinessDay, businessDaysBetween. **19 tests**.
+- `invoiceSeriesAutoNumbering.ts` — Numeración correlativa con
+  detección de gaps y duplicados (RD 1619/2012). **22 tests**.
 
 ## Olas PLAN_MARATON (10/10 completas)
 
