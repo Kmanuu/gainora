@@ -1,19 +1,22 @@
 // ============================================================================
 // requireFeature.ts — middleware de feature gating por plan
 // ============================================================================
-// PLAN_MARATON ola 7.3 — bloquea endpoints que el plan del tenant no
-// incluye. Devuelve 402 Payment Required con mensaje humano que indica
-// el plan mínimo necesario.
+// Bloquea endpoints que el plan del tenant no incluye. Devuelve 402 Payment
+// Required con mensaje humano que indica el plan mínimo necesario.
 //
 // Uso:
 //   router.post('/verifactu/submit', requireAuth, requireFeature('verifactu-real'), handler);
 //
-// El plan del tenant se lee de `tenant.settings.subscriptionPlan`
-// (default FREE si no existe). En el futuro, cuando exista la tabla
-// Subscription, sustituir esa lectura por una query a Prisma.
+// FUENTE DE VERDAD DEL PLAN (en orden de prioridad):
+//   1. Fila en tabla `Subscription` (Stripe). Si existe y status no es
+//      ACTIVE/TRIALING → la suscripción está suspendida → bloqueamos.
+//   2. Fallback legacy: `tenant.settings.subscriptionPlan` (string) — solo
+//      para tenants creados antes de que existiera la tabla Subscription.
+//   3. Si nada de lo anterior: FREE.
 // ============================================================================
 
 import type { Request, Response, NextFunction } from 'express';
+import prisma from '../lib/prisma.js';
 import {
   type BooleanFeature,
   type Plan,
@@ -21,18 +24,39 @@ import {
   minPlanFor,
 } from '../../../shared/features.js';
 
-/**
- * Resolución de plan: lee de `req.user.tenant.settings.subscriptionPlan`.
- * Inyectable para tests.
- */
-export type PlanResolver = (req: Request) => Plan;
+export interface ResolvedPlan {
+  plan: Plan;
+  /// true si está en un estado que da acceso pleno; false → suspendida (PAST_DUE, etc).
+  active: boolean;
+}
 
-function defaultPlanResolver(req: Request): Plan {
-  const user = (req as { user?: { tenant?: { settings?: Record<string, unknown> } } }).user;
-  const settings = user?.tenant?.settings;
+/**
+ * Resolución del plan + estado del tenant. Inyectable para tests.
+ */
+export type PlanResolver = (req: Request) => Promise<ResolvedPlan>;
+
+async function defaultPlanResolver(req: Request): Promise<ResolvedPlan> {
+  const tenantId = req.user?.tenantId;
+  if (!tenantId) return { plan: 'FREE', active: true };
+
+  const sub = await prisma.subscription.findUnique({ where: { tenantId } });
+  if (sub) {
+    const plan = sub.plan as Plan;
+    const active = sub.status === 'ACTIVE' || sub.status === 'TRIALING' || plan === 'FREE';
+    return { plan, active };
+  }
+
+  // Fallback legacy: settings.subscriptionPlan
+  const tenant = await prisma.tenant.findUnique({
+    where: { id: tenantId },
+    select: { settings: true },
+  });
+  const settings = tenant?.settings as Record<string, unknown> | null;
   const raw = settings && typeof settings === 'object' ? settings.subscriptionPlan : undefined;
-  if (raw === 'ESSENTIAL' || raw === 'PRO' || raw === 'MAX') return raw;
-  return 'FREE';
+  if (raw === 'ESSENTIAL' || raw === 'PRO' || raw === 'MAX') {
+    return { plan: raw, active: true };
+  }
+  return { plan: 'FREE', active: true };
 }
 
 export function requireFeature(
@@ -40,8 +64,25 @@ export function requireFeature(
   options: { planResolver?: PlanResolver } = {},
 ) {
   const resolver = options.planResolver ?? defaultPlanResolver;
-  return function requireFeatureMiddleware(req: Request, res: Response, next: NextFunction): void {
-    const plan = resolver(req);
+  return async function requireFeatureMiddleware(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    const { plan, active } = await resolver(req);
+
+    if (!active) {
+      res.status(402).json({
+        error: {
+          message:
+            'Tu suscripción está pausada o vencida. Actualiza el método de pago para recuperar el acceso.',
+          code: 'SUBSCRIPTION_INACTIVE',
+          meta: { currentPlan: plan },
+        },
+      });
+      return;
+    }
+
     if (planHasFeature(plan, feature)) {
       next();
       return;

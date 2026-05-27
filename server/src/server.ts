@@ -25,6 +25,8 @@ import teamRoutes from './routes/team.routes.js';
 import viesRoutes from './routes/vies.routes.js';
 import fiscalCalendarRoutes from './routes/fiscalCalendar.routes.js';
 import assistantRoutes from './routes/assistant.routes.js';
+import billingRoutes from './routes/billing.routes.js';
+import { postStripeWebhook } from './controllers/billing.controller.js';
 import { startRollPaymentsCron } from './jobs/rollPaymentsCron.js';
 import { startIdempotencyCleanupCron } from './jobs/idempotencyCleanupCron.js';
 
@@ -40,6 +42,15 @@ app.set('trust proxy', 1);
 app.use(helmet());
 const allowedOrigins = [env.CLIENT_URL, env.CLIENT_URL_PROD].filter(Boolean) as string[];
 app.use(cors({ origin: allowedOrigins }));
+
+// Webhook Stripe necesita body crudo para validar firma. Va ANTES de
+// express.json() y se monta como ruta única con express.raw().
+app.post(
+  '/api/v1/billing/webhook',
+  express.raw({ type: 'application/json', limit: '1mb' }),
+  postStripeWebhook,
+);
+
 app.use(express.json());
 
 // V0.6 — Rate limit por usuario autenticado en TODA la API. Endpoints
@@ -71,6 +82,7 @@ app.use('/api/v1/team', teamRoutes);
 app.use('/api/v1/vies', viesRoutes);
 app.use('/api/v1/fiscal-calendar', fiscalCalendarRoutes);
 app.use('/api/v1/assistant', assistantRoutes);
+app.use('/api/v1/billing', billingRoutes);
 
 // V0.5 — Healthcheck: /api/health revisa DB + migrations (503 si algo falla).
 // /api/health/live es liveness simple (siempre 200 si el proceso responde).

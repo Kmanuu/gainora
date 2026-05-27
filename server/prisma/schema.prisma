@@ -7,35 +7,36 @@ datasource db {
 }
 
 model Tenant {
-  id                    String      @id @default(uuid()) @db.Uuid
-  name                  String
-  slug                  String      @unique
-  taxId                 String?     @map("tax_id")
-  plan                  TenantPlan  @default(STARTER)
-  settings              Json        @default("{}")
-  plannedCapacityHours  Int         @default(160) @map("planned_capacity_hours")
-  targetMarginPct       Decimal     @default(30) @map("target_margin_pct") @db.Decimal(5, 2)
-  costingMode           CostingMode @default(ABSORPTION) @map("costing_mode")
-  reliabilityMinHours   Int         @default(5) @map("reliability_min_hours")
+  id                   String               @id @default(uuid()) @db.Uuid
+  name                 String
+  slug                 String               @unique
+  taxId                String?              @map("tax_id")
+  plan                 TenantPlan           @default(STARTER)
+  settings             Json                 @default("{}")
+  plannedCapacityHours Int                  @default(160) @map("planned_capacity_hours")
+  targetMarginPct      Decimal              @default(30) @map("target_margin_pct") @db.Decimal(5, 2)
+  costingMode          CostingMode          @default(ABSORPTION) @map("costing_mode")
+  reliabilityMinHours  Int                  @default(5) @map("reliability_min_hours")
   /// Criterio fiscal:
   ///   ACCRUAL (devengo, valor por defecto en autónomos en factura) →
   ///     contabiliza ingresos/gastos por fecha de emisión.
   ///   CASH (caja) → cuenta sólo cuando el dinero entra/sale realmente.
   ///   Aplica al cálculo de los modelos 303 y 130 (resumen fiscal).
-  taxCriterion          TaxCriterion @default(ACCRUAL) @map("tax_criterion")
-  createdAt             DateTime    @default(now()) @map("created_at")
-  updatedAt             DateTime    @updatedAt @map("updated_at")
-  clients               Client[]
-  contracts             Contract[]
-  fixedCosts            FixedCost[]
-  invoices              Invoice[]
-  invoiceSeries         InvoiceSeries[]
-  issues                Issue[]
-  payments              Payment[]
-  paymentTransactions   PaymentTransaction[]
-  plans                 Plan[]
-  projects              Project[]
-  users                 User[]
+  taxCriterion         TaxCriterion         @default(ACCRUAL) @map("tax_criterion")
+  createdAt            DateTime             @default(now()) @map("created_at")
+  updatedAt            DateTime             @updatedAt @map("updated_at")
+  clients              Client[]
+  contracts            Contract[]
+  fixedCosts           FixedCost[]
+  invoices             Invoice[]
+  invoiceSeries        InvoiceSeries[]
+  issues               Issue[]
+  payments             Payment[]
+  paymentTransactions  PaymentTransaction[]
+  plans                Plan[]
+  projects             Project[]
+  subscription         Subscription?
+  users                User[]
 
   @@map("tenants")
 }
@@ -86,28 +87,28 @@ model Project {
 }
 
 model Client {
-  id        String     @id @default(uuid()) @db.Uuid
-  tenantId  String     @map("tenant_id") @db.Uuid
-  name      String
-  taxId     String?    @map("tax_id")
-  email     String?
-  phone     String?
-  notes     String?
+  id           String     @id @default(uuid()) @db.Uuid
+  tenantId     String     @map("tenant_id") @db.Uuid
+  name         String
+  taxId        String?    @map("tax_id")
+  email        String?
+  phone        String?
+  notes        String?
   /// Régimen fiscal del cliente. Determina IVA aplicable y notas legales en factura:
   ///   NATIONAL  — España (default). IVA estándar.
   ///   EU_INTRA  — UE (no España). IVA 0%, art. 25 LIVA.
   ///   NON_EU    — Tercer país. IVA 0%, exportación de servicios.
-  taxRegime TaxRegime  @default(NATIONAL) @map("tax_regime")
+  taxRegime    TaxRegime  @default(NATIONAL) @map("tax_regime")
   /// Si true, se aplica recargo de equivalencia en sus facturas
   /// (5,2% sobre 21%, 1,4% sobre 10%, 0,5% sobre 4%).
-  hasSurcharge Boolean @default(false) @map("has_surcharge")
-  isDemo    Boolean    @default(false) @map("is_demo")
-  createdAt DateTime   @default(now()) @map("created_at")
-  updatedAt DateTime   @updatedAt @map("updated_at")
-  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  contracts Contract[]
-  invoices  Invoice[]  @relation("ClientInvoices")
-  projects  Project[]  @relation("ClientProjects")
+  hasSurcharge Boolean    @default(false) @map("has_surcharge")
+  isDemo       Boolean    @default(false) @map("is_demo")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+  tenant       Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contracts    Contract[]
+  invoices     Invoice[]  @relation("ClientInvoices")
+  projects     Project[]  @relation("ClientProjects")
 
   @@index([tenantId])
   @@map("clients")
@@ -211,27 +212,27 @@ model Issue {
 }
 
 model Payment {
-  id          String        @id @default(uuid()) @db.Uuid
-  tenantId    String        @map("tenant_id") @db.Uuid
-  contractId  String        @map("contract_id") @db.Uuid
-  periodStart DateTime      @map("period_start") @db.Date
-  periodEnd   DateTime      @map("period_end") @db.Date
-  amountPaid  Decimal       @default(0) @map("amount_paid") @db.Decimal(12, 2)
-  status      PaymentStatus @default(PENDING)
-  paidAt      DateTime?     @map("paid_at")
-  notes       String?
-  createdAt   DateTime      @default(now()) @map("created_at")
-  updatedAt   DateTime      @updatedAt @map("updated_at")
-  amountNet   Decimal       @map("amount_net") @db.Decimal(12, 2)
-  vatRate     Decimal       @default(21) @map("vat_rate") @db.Decimal(5, 2)
-  amountGross Decimal       @map("amount_gross") @db.Decimal(12, 2)
-  amountDue   Decimal       @map("amount_due") @db.Decimal(12, 2)
+  id           String               @id @default(uuid()) @db.Uuid
+  tenantId     String               @map("tenant_id") @db.Uuid
+  contractId   String               @map("contract_id") @db.Uuid
+  periodStart  DateTime             @map("period_start") @db.Date
+  periodEnd    DateTime             @map("period_end") @db.Date
+  amountPaid   Decimal              @default(0) @map("amount_paid") @db.Decimal(12, 2)
+  status       PaymentStatus        @default(PENDING)
+  paidAt       DateTime?            @map("paid_at")
+  notes        String?
+  createdAt    DateTime             @default(now()) @map("created_at")
+  updatedAt    DateTime             @updatedAt @map("updated_at")
+  amountNet    Decimal              @map("amount_net") @db.Decimal(12, 2)
+  vatRate      Decimal              @default(21) @map("vat_rate") @db.Decimal(5, 2)
+  amountGross  Decimal              @map("amount_gross") @db.Decimal(12, 2)
+  amountDue    Decimal              @map("amount_due") @db.Decimal(12, 2)
   /// Retención IRPF aplicada al generar este pago. Si > 0, el cliente
   /// paga (amountGross - irpfAmount); el IRPF lo ingresa al Estado.
-  irpfAmount  Decimal       @default(0) @map("irpf_amount") @db.Decimal(12, 2)
-  contract    Contract      @relation(fields: [contractId], references: [id], onDelete: Cascade)
-  tenant      Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  invoices    Invoice[]
+  irpfAmount   Decimal              @default(0) @map("irpf_amount") @db.Decimal(12, 2)
+  contract     Contract             @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  tenant       Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invoices     Invoice[]
   transactions PaymentTransaction[]
 
   @@unique([contractId, periodStart])
@@ -250,8 +251,8 @@ model PaymentTransaction {
   notes     String?
   createdAt DateTime      @default(now()) @map("created_at")
 
-  tenant   Tenant  @relation(fields: [tenantId],  references: [id], onDelete: Cascade)
-  payment  Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
 
   @@index([paymentId])
   @@index([tenantId, paidAt])
@@ -261,7 +262,7 @@ model PaymentTransaction {
 model InvoiceSeries {
   id         String    @id @default(uuid()) @db.Uuid
   tenantId   String    @map("tenant_id") @db.Uuid
-  code       String    // "A" general, "R" rectificativas, "F" simplificadas, etc.
+  code       String // "A" general, "R" rectificativas, "F" simplificadas, etc.
   name       String
   nextNumber Int       @default(1) @map("next_number")
   isDefault  Boolean   @default(false) @map("is_default")
@@ -276,51 +277,51 @@ model InvoiceSeries {
 }
 
 model Invoice {
-  id                  String        @id @default(uuid()) @db.Uuid
-  tenantId            String        @map("tenant_id") @db.Uuid
-  seriesId            String        @map("series_id") @db.Uuid
+  id                  String               @id @default(uuid()) @db.Uuid
+  tenantId            String               @map("tenant_id") @db.Uuid
+  seriesId            String               @map("series_id") @db.Uuid
   /// number es null mientras Invoice está DRAFT; se asigna atómicamente al
   /// emitir (issue) consumiendo InvoiceSeries.nextNumber. Una vez emitida,
   /// el número es inmutable.
   number              Int?
-  status              InvoiceStatus @default(DRAFT)
-  issueDate           DateTime      @map("issue_date") @db.Date
-  dueDate             DateTime?     @map("due_date") @db.Date
-  contractId          String?       @map("contract_id") @db.Uuid
-  clientId            String        @map("client_id") @db.Uuid
-  paymentId           String?       @map("payment_id") @db.Uuid
-  rectifiesInvoiceId  String?       @map("rectifies_invoice_id") @db.Uuid
+  status              InvoiceStatus        @default(DRAFT)
+  issueDate           DateTime             @map("issue_date") @db.Date
+  dueDate             DateTime?            @map("due_date") @db.Date
+  contractId          String?              @map("contract_id") @db.Uuid
+  clientId            String               @map("client_id") @db.Uuid
+  paymentId           String?              @map("payment_id") @db.Uuid
+  rectifiesInvoiceId  String?              @map("rectifies_invoice_id") @db.Uuid
   /// Motivo de la rectificativa (RD 1619/2012 Art. 15). Determina a qué Q
   /// del 303 se aplica: MATERIAL_ERROR → Q de la original; los demás → Q
   /// en que se emite la rectificativa. Null cuando la factura no es
   /// rectificativa.
   rectificationReason RectificationReason? @map("rectification_reason")
-  subtotalNet         Decimal       @default(0) @map("subtotal_net") @db.Decimal(12, 2)
-  totalVat            Decimal       @default(0) @map("total_vat") @db.Decimal(12, 2)
-  totalIrpf           Decimal       @default(0) @map("total_irpf") @db.Decimal(12, 2)
-  totalSurcharge      Decimal       @default(0) @map("total_surcharge") @db.Decimal(12, 2)
-  totalGross          Decimal       @default(0) @map("total_gross") @db.Decimal(12, 2)
+  subtotalNet         Decimal              @default(0) @map("subtotal_net") @db.Decimal(12, 2)
+  totalVat            Decimal              @default(0) @map("total_vat") @db.Decimal(12, 2)
+  totalIrpf           Decimal              @default(0) @map("total_irpf") @db.Decimal(12, 2)
+  totalSurcharge      Decimal              @default(0) @map("total_surcharge") @db.Decimal(12, 2)
+  totalGross          Decimal              @default(0) @map("total_gross") @db.Decimal(12, 2)
   notes               String?
   /// Cadena VeriFactu (RD 1007/2023). Se calculan en issueInvoice
   /// (status: DRAFT → ISSUED). La cadena encadena por serie:
   /// previousHash = currentHash de la última invoice ISSUED/PAID/VOIDED de la serie.
-  previousHash        String?       @map("previous_hash") @db.VarChar(64)
-  currentHash         String?       @map("current_hash") @db.VarChar(64)
+  previousHash        String?              @map("previous_hash") @db.VarChar(64)
+  currentHash         String?              @map("current_hash") @db.VarChar(64)
   /// URL/payload codificado en el QR impreso en el PDF.
-  qrPayload           String?       @map("qr_payload")
-  createdAt           DateTime      @default(now()) @map("created_at")
-  updatedAt           DateTime      @updatedAt @map("updated_at")
+  qrPayload           String?              @map("qr_payload")
+  createdAt           DateTime             @default(now()) @map("created_at")
+  updatedAt           DateTime             @updatedAt @map("updated_at")
 
-  tenant              Tenant        @relation(fields: [tenantId],   references: [id], onDelete: Cascade)
-  series              InvoiceSeries @relation(fields: [seriesId],   references: [id], onDelete: Restrict)
-  client              Client        @relation("ClientInvoices", fields: [clientId], references: [id], onDelete: Restrict)
-  contract            Contract?     @relation(fields: [contractId], references: [id], onDelete: SetNull)
-  payment             Payment?      @relation(fields: [paymentId],  references: [id], onDelete: SetNull)
-  rectifies           Invoice?      @relation("InvoiceRectifies", fields: [rectifiesInvoiceId], references: [id], onDelete: SetNull)
-  rectifiedBy         Invoice[]     @relation("InvoiceRectifies")
-  lines               InvoiceLine[]
+  tenant      Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  series      InvoiceSeries @relation(fields: [seriesId], references: [id], onDelete: Restrict)
+  client      Client        @relation("ClientInvoices", fields: [clientId], references: [id], onDelete: Restrict)
+  contract    Contract?     @relation(fields: [contractId], references: [id], onDelete: SetNull)
+  payment     Payment?      @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  rectifies   Invoice?      @relation("InvoiceRectifies", fields: [rectifiesInvoiceId], references: [id], onDelete: SetNull)
+  rectifiedBy Invoice[]     @relation("InvoiceRectifies")
+  lines       InvoiceLine[]
 
-  auditLogs           InvoiceAuditLog[]
+  auditLogs InvoiceAuditLog[]
 
   @@unique([tenantId, seriesId, number])
   @@index([tenantId, status])
@@ -335,16 +336,16 @@ model Invoice {
 /// snapshot de los datos relevantes y el hash. Ningún update/delete debería
 /// tocar estas filas en producción (se respeta a nivel de aplicación).
 model InvoiceAuditLog {
-  id         String              @id @default(uuid()) @db.Uuid
-  tenantId   String              @map("tenant_id") @db.Uuid
-  invoiceId  String              @map("invoice_id") @db.Uuid
-  userId     String?             @map("user_id") @db.Uuid
-  action     InvoiceAuditAction
-  payload    Json
-  hash       String              @db.VarChar(64)
-  createdAt  DateTime            @default(now()) @map("created_at")
+  id        String             @id @default(uuid()) @db.Uuid
+  tenantId  String             @map("tenant_id") @db.Uuid
+  invoiceId String             @map("invoice_id") @db.Uuid
+  userId    String?            @map("user_id") @db.Uuid
+  action    InvoiceAuditAction
+  payload   Json
+  hash      String             @db.VarChar(64)
+  createdAt DateTime           @default(now()) @map("created_at")
 
-  invoice    Invoice             @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
 
   @@index([invoiceId])
   @@index([tenantId, createdAt])
@@ -352,23 +353,23 @@ model InvoiceAuditLog {
 }
 
 model InvoiceLine {
-  id            String   @id @default(uuid()) @db.Uuid
-  invoiceId     String   @map("invoice_id") @db.Uuid
+  id            String  @id @default(uuid()) @db.Uuid
+  invoiceId     String  @map("invoice_id") @db.Uuid
   description   String
-  quantity      Decimal  @default(1) @db.Decimal(12, 4)
-  unitPrice     Decimal  @map("unit_price") @db.Decimal(12, 4)
-  vatRate       Decimal  @default(21) @map("vat_rate") @db.Decimal(5, 2)
-  irpfRate      Decimal  @default(0) @map("irpf_rate") @db.Decimal(5, 2)
+  quantity      Decimal @default(1) @db.Decimal(12, 4)
+  unitPrice     Decimal @map("unit_price") @db.Decimal(12, 4)
+  vatRate       Decimal @default(21) @map("vat_rate") @db.Decimal(5, 2)
+  irpfRate      Decimal @default(0) @map("irpf_rate") @db.Decimal(5, 2)
   /// Recargo equivalencia. 5,2% si vatRate=21, 1,4% si 10, 0,5% si 4. 0 default.
-  surchargeRate Decimal  @default(0) @map("surcharge_rate") @db.Decimal(5, 2)
-  discount      Decimal  @default(0) @db.Decimal(5, 2)
+  surchargeRate Decimal @default(0) @map("surcharge_rate") @db.Decimal(5, 2)
+  discount      Decimal @default(0) @db.Decimal(5, 2)
   /// Calculados al guardar (no confiar en el cliente).
-  lineNet       Decimal  @map("line_net")   @db.Decimal(12, 2)
-  lineSurcharge Decimal  @default(0) @map("line_surcharge") @db.Decimal(12, 2)
-  lineGross     Decimal  @map("line_gross") @db.Decimal(12, 2)
-  position      Int      @default(0)
+  lineNet       Decimal @map("line_net") @db.Decimal(12, 2)
+  lineSurcharge Decimal @default(0) @map("line_surcharge") @db.Decimal(12, 2)
+  lineGross     Decimal @map("line_gross") @db.Decimal(12, 2)
+  position      Int     @default(0)
 
-  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
 
   @@index([invoiceId])
   @@map("invoice_lines")
@@ -416,7 +417,7 @@ model FixedCost {
   isActive     Boolean  @default(true) @map("is_active")
   isDemo       Boolean  @default(false) @map("is_demo")
   createdAt    DateTime @default(now()) @map("created_at")
-  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@map("fixed_costs")
 }
@@ -586,4 +587,70 @@ model IdempotencyKey {
   @@unique([tenantId, scope, key])
   @@index([expiresAt])
   @@map("idempotency_keys")
+}
+
+/// Plan de suscripción Gainora (no confundir con `Tenant.plan` legacy ni con
+/// `ContractTier` que aplica a contratos cliente-final). FREE no usa Stripe.
+enum SubscriptionPlan {
+  FREE
+  ESSENTIAL
+  PRO
+  MAX
+}
+
+/// Estados que reflejan los de Stripe 1:1 (`subscription.status`).
+/// TRIALING/ACTIVE = pleno acceso al plan.
+/// PAST_DUE = aviso, intentos de pago automáticos.
+/// CANCELED = sin acceso al fin del periodo actual.
+/// INCOMPLETE = checkout abandonado tras pago fallido.
+/// PAUSED = pausada manualmente.
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  INCOMPLETE
+  PAUSED
+}
+
+enum BillingInterval {
+  MONTHLY
+  YEARLY
+}
+
+/// Suscripción Stripe del tenant. Fuente de verdad para feature-gating
+/// (ver middleware/requireFeature.ts). 1:1 con Tenant: cada tenant tiene
+/// como máximo una suscripción activa, los cambios de plan editan el
+/// mismo stripeSubscriptionId. Tenants sin fila aquí se consideran FREE.
+model Subscription {
+  id                   String             @id @default(uuid()) @db.Uuid
+  tenantId             String             @unique @map("tenant_id") @db.Uuid
+  stripeCustomerId     String?            @map("stripe_customer_id")
+  stripeSubscriptionId String?            @unique @map("stripe_subscription_id")
+  plan                 SubscriptionPlan   @default(FREE)
+  status               SubscriptionStatus @default(ACTIVE)
+  interval             BillingInterval    @default(MONTHLY)
+  currentPeriodEnd     DateTime?          @map("current_period_end")
+  cancelAtPeriodEnd    Boolean            @default(false) @map("cancel_at_period_end")
+  trialEndsAt          DateTime?          @map("trial_ends_at")
+  createdAt            DateTime           @default(now()) @map("created_at")
+  updatedAt            DateTime           @updatedAt @map("updated_at")
+  tenant               Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([stripeCustomerId])
+  @@map("subscriptions")
+}
+
+/// Idempotencia de webhooks Stripe. Antes de procesar un evento se intenta
+/// insertar su `id` (que Stripe garantiza único y consistente en reintentos).
+/// Si la inserción falla por PK duplicada → evento ya procesado, se ignora.
+/// Evita doble-aplicación de upgrades, doble crédito, etc.
+model StripeEvent {
+  id          String   @id
+  type        String
+  payload     Json
+  processedAt DateTime @default(now()) @map("processed_at")
+
+  @@index([type])
+  @@map("stripe_events")
 }
