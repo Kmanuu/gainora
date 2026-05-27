@@ -339,7 +339,8 @@ model Invoice {
   rectifiedBy Invoice[]     @relation("InvoiceRectifies")
   lines       InvoiceLine[]
 
-  auditLogs InvoiceAuditLog[]
+  auditLogs            InvoiceAuditLog[]
+  verifactuSubmissions VerifactuSubmission[]
 
   @@unique([tenantId, seriesId, number])
   @@index([tenantId, status])
@@ -605,6 +606,46 @@ model IdempotencyKey {
   @@unique([tenantId, scope, key])
   @@index([expiresAt])
   @@map("idempotency_keys")
+}
+
+/// Estado del envío Verifactu de una factura.
+/// PENDING  — creado, aún sin enviar.
+/// SENT     — recibido por AEAT, esperando respuesta asíncrona.
+/// ACCEPTED — AEAT validó OK.
+/// REJECTED — AEAT rechazó. Ver responseCode/responseMessage.
+/// ERROR    — fallo de red o firma; reintentable.
+enum VerifactuStatus {
+  PENDING
+  SENT
+  ACCEPTED
+  REJECTED
+  ERROR
+}
+
+/// Registro de cada intento de envío Verifactu (RD 1007/2023). Una factura
+/// puede tener varios submissions si el primero falla; la última con status
+/// ACCEPTED es la oficial. Si nunca llega ninguna ACCEPTED, la factura
+/// sigue siendo válida en BD pero NO ante AEAT.
+model VerifactuSubmission {
+  id              String          @id @default(uuid()) @db.Uuid
+  tenantId        String          @map("tenant_id") @db.Uuid
+  invoiceId       String          @map("invoice_id") @db.Uuid
+  status          VerifactuStatus @default(PENDING)
+  attempts        Int             @default(0)
+  requestXml      String?         @map("request_xml")
+  responseXml     String?         @map("response_xml")
+  responseCode    String?         @map("response_code")
+  responseMessage String?         @map("response_message")
+  submittedAt     DateTime?       @map("submitted_at")
+  acknowledgedAt  DateTime?       @map("acknowledged_at")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+  invoice         Invoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([invoiceId])
+  @@index([status])
+  @@map("verifactu_submissions")
 }
 
 /// Plan de suscripción Gainora (no confundir con `Tenant.plan` legacy ni con

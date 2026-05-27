@@ -26,6 +26,7 @@ import viesRoutes from './routes/vies.routes.js';
 import fiscalCalendarRoutes from './routes/fiscalCalendar.routes.js';
 import assistantRoutes from './routes/assistant.routes.js';
 import billingRoutes from './routes/billing.routes.js';
+import verifactuRoutes from './routes/verifactu.routes.js';
 import { postStripeWebhook } from './controllers/billing.controller.js';
 import { startRollPaymentsCron } from './jobs/rollPaymentsCron.js';
 import { startIdempotencyCleanupCron } from './jobs/idempotencyCleanupCron.js';
@@ -83,6 +84,7 @@ app.use('/api/v1/vies', viesRoutes);
 app.use('/api/v1/fiscal-calendar', fiscalCalendarRoutes);
 app.use('/api/v1/assistant', assistantRoutes);
 app.use('/api/v1/billing', billingRoutes);
+app.use('/api/v1/verifactu', verifactuRoutes);
 
 // V0.5 — Healthcheck: /api/health revisa DB + migrations (503 si algo falla).
 // /api/health/live es liveness simple (siempre 200 si el proceso responde).
