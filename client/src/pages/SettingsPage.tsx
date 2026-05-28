@@ -28,6 +28,7 @@ import HelpTooltip from '@/components/ui/HelpTooltip';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { usePermissions } from '@/hooks/useCan';
 import type { CostingMode, TenantBillingProfile } from '@/types';
+import { validateSpanishNif } from '@/lib/nif';
 
 // ---------------------------------------------------------------------------
 // Tipos
@@ -530,6 +531,7 @@ function BillingSection({
 }) {
   const { toast } = useToast();
   const [taxId, setTaxId] = useState(initialTaxId ?? '');
+  const [taxIdError, setTaxIdError] = useState<string | null>(null);
   const [fullName, setFullName] = useState(initialBilling.fullName ?? '');
   const [address, setAddress] = useState(initialBilling.address ?? '');
   const [postalCode, setPostalCode] = useState(initialBilling.postalCode ?? '');
@@ -540,6 +542,15 @@ function BillingSection({
   const [iban, setIban] = useState(initialBilling.iban ?? '');
   const [criterion, setCriterion] = useState<'ACCRUAL' | 'CASH'>(initialCriterion);
   const [saving, setSaving] = useState(false);
+
+  function handleTaxIdChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setTaxId(e.target.value);
+    if (taxIdError) setTaxIdError(null);
+  }
+
+  function handleTaxIdBlur() {
+    setTaxIdError(validateSpanishNif(taxId));
+  }
 
   useEffect(() => {
     setTaxId(initialTaxId ?? '');
@@ -560,6 +571,11 @@ function BillingSection({
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    const nifErr = validateSpanishNif(taxId);
+    if (nifErr) {
+      setTaxIdError(nifErr);
+      return;
+    }
     setSaving(true);
     try {
       await api.patch('/v1/me/tenant', {
@@ -616,7 +632,10 @@ function BillingSection({
               label="NIF / CIF"
               type="text"
               value={taxId}
-              onChange={(e) => setTaxId(e.target.value)}
+              onChange={handleTaxIdChange}
+              onBlur={handleTaxIdBlur}
+              error={taxIdError ?? undefined}
+              hint={taxIdError ? undefined : 'Opcional. Necesario para facturas legales.'}
               placeholder="X1234567Z"
             />
           </div>
