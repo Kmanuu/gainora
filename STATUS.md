@@ -2,7 +2,7 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-20 — setup + GitHub + CI verde + email funcionando
+**Última actualización:** 2026-05-28 — Routine nocturna · validación NIF tenant en Settings
 
 ---
 
@@ -50,13 +50,20 @@
 
 Ninguno.
 
+## Última Routine: 2026-05-28 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Validación inline NIF/CIF del tenant en SettingsPage
+- ✅ `client/src/lib/nif.ts` — validador puro NIF/DNI/NIE/CIF (algoritmo AEAT)
+- ✅ `SettingsPage.tsx` — campo NIF Facturación: onBlur valida, error inline, bloquea submit si inválido
+- ✅ Build Vite + TypeScript: sin errores
+- 🔗 PR: **[#72 — feat(settings): validación inline NIF/CIF del tenant](https://github.com/Kmanuu/gainora-app/pull/72)**
+
+⚠️ **AVISO**: hay ~35 PRs acumuladas sin revisar (#40-#71). Varias son duplicadas del mismo ítem
+(5 PRs para validación NIF en ClientsPage: #66-#69, #71). Issue #needs-input abierto.
+
 ## PRs abiertas (pendientes de revisar por ti)
 
-- 🟢 **[#1 — fix(payments): sincronizar Invoice↔Payment al cambiar status](https://github.com/Kmanuu/gainora-app/pull/1)**
-  Bug nº1 de Fase 0 resuelto. Helper unificado + 3 endpoints arreglados + 5 tests unitarios pasando en 83ms.
-
-- 🟢 **[#2 — feat(invoices): validar fechas de emisión y vencimiento (Verifactu)](https://github.com/Kmanuu/gainora-app/pull/2)**
-  Bug nº2 de Fase 0 resuelto. Rechaza issueDate futura, antiguas (>60 días), dueDate anterior. Mensajes humanos. 16 tests verdes en 79ms.
+- 🟢 **[#72 — feat(settings): validación inline NIF/CIF del tenant](https://github.com/Kmanuu/gainora-app/pull/72)** ← nueva esta noche
 
 ## Sesión 2026-05-20 12:13-12:25 (interactiva con Claude)
 
