@@ -59,7 +59,8 @@ Ninguno.
 - 🔗 PR: **[#72 — feat(settings): validación inline NIF/CIF del tenant](https://github.com/Kmanuu/gainora-app/pull/72)**
 
 ⚠️ **AVISO**: hay ~35 PRs acumuladas sin revisar (#40-#71). Varias son duplicadas del mismo ítem
-(5 PRs para validación NIF en ClientsPage: #66-#69, #71). Issue #needs-input abierto.
+(5 PRs para validación NIF en ClientsPage: #66-#69, #71).
+- 🔴 Issue abierto: **[#73 — Bloqueo: 5 PRs duplicadas del mismo ítem](https://github.com/Kmanuu/gainora-app/issues/73)**
 
 ## PRs abiertas (pendientes de revisar por ti)
 
