@@ -43,8 +43,8 @@ Antes que NADA del roadmap ambicioso.
 - [x] ~~**Sello de fiabilidad 99.99%** sobre el módulo fiscal~~ → **CONCEDIDO** 2026-05-21 (5/5 criterios)
 - [x] ~~Mensajes de error humanos~~ → PR #3 (errorHandler + traducción Prisma + referencias correlables)
 - [ ] Validación inline en formularios mientras se escribe
-- [ ] Autosave de borradores
-- [ ] Confirmaciones en acciones destructivas
+- [~] Autosave de borradores — **parcial**: implementado en facturas (InvoicesPage) y clientes (ClientsPage, Routine 2026-05-29). Pendiente: HorasPage, VarCostsPage, FixedCostsPage
+- [x] ~~Confirmaciones en acciones destructivas~~ — ya implementadas en todas las páginas con acciones DELETE (ClientsPage, InvoicesPage, CobrosPage, ProjectDetailPage, VarCostsPage, FixedCostsPage, HorasPage, PlansPage, ContractDetailPage, SettingsPage)
 
 ### Deuda técnica del setup (a sacar de soft-fail)
 

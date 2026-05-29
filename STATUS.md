@@ -2,17 +2,37 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-05-29 22:25 — **Routine nocturna: autosave en cliente + 0 errores TypeScript en build**
+
+---
+
+## Última Routine: 2026-05-29 (Nightly Auto-Coder)
+
+🎯 **Tarea**: Autosave de borrador en formulario de nuevo cliente (ítem Fase 0)
+
+✅ **ClientsPage.tsx**: `useDraftPersistence` + `DraftStatusIndicator` en modal "Nuevo cliente".
+  Al escribir, el formulario se guarda cada 1.5s en `localStorage['gainora.draft.new-client']`.
+  Al reabrir el modal, se restaura el borrador con opción de descartarlo ("Descartar borrador").
+  Al guardar con éxito, se limpia el borrador. No activo en modo edición (solo creación).
+
+✅ **Fix 19 errores TypeScript preexistentes** (el build `tsc -b && vite build` fallaba en main):
+  · Tipos de icono ampliados (AiInsightsCard, InvoiceAiReviewPanel)
+  · SearchBox: conflicto de prop `size` resuelto
+  · 10 imports/variables sin usar eliminados
+  · DashboardPage: overdueAmount/Count calculados desde pendingByAge (campos correctos)
+  · SettingsPage: activeClientsCount añadido a MeResponse
+
+🔗 **PR**: pendiente de apertura (ver abajo)
+
+## En curso
+
+Nada bloqueado. Próximos ítems Fase 0: validación inline en formularios, autosave en formularios de HorasPage/VarCostsPage/FixedCostsPage.
 
 ---
 
 ## Meta del día (2026-05-21)
 
 🎯 **Audit 303/130 + sello 99.99% completo.** 10 PRs mergeadas (#17–#26). Todos los hallazgos cerrados con código + tests. Trazabilidad visual al usuario implementada. Módulo fiscal con sello de fiabilidad 99.99% **en los 5 criterios**.
-
-## En curso
-
-✅ Sello 99.99% conseguido. Nada bloqueado.
 
 ## Sesión 2026-05-21 08:00-09:40 — Audit 303/130 a fondo
 
