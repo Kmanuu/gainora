@@ -38,10 +38,14 @@ import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { useCan } from '@/hooks/useCan';
 import ClientsHeaderStats from '@/components/clients/ClientsHeaderStats';
 import ClientStatusPill from '@/components/clients/ClientStatusPill';
+import { useDraftPersistence } from '@/hooks/useDraftPersistence';
+import DraftStatusIndicator from '@/components/ui/DraftStatusIndicator';
 
 // ---------------------------------------------------------------------------
 // Formulario
 // ---------------------------------------------------------------------------
+
+const DRAFT_KEY_NEW_CLIENT = 'gainora.draft.new-client';
 
 interface ClientFormState {
   name: string;
@@ -95,6 +99,19 @@ export default function ClientsPage() {
 
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const canWrite = useCan('client:write');
+
+  const restoreClientForm = useCallback((v: ClientFormState) => setForm(v), []);
+  const isMeaningfulClientForm = useCallback(
+    (v: ClientFormState) => v.name.trim().length > 0,
+    [],
+  );
+  const draft = useDraftPersistence(
+    DRAFT_KEY_NEW_CLIENT,
+    modalOpen && !editTarget,
+    form,
+    restoreClientForm,
+    isMeaningfulClientForm,
+  );
 
   const load = useCallback((silent = false) => {
     if (!silent) setLoading(true);
@@ -162,6 +179,7 @@ export default function ClientsPage() {
       } else {
         await api.post<Client>('/v1/clients', payload);
         toast('success', 'Cliente creado');
+        draft.clear();
       }
       setModalOpen(false);
       load(true);
@@ -340,6 +358,23 @@ export default function ClientsPage() {
         }
       >
         <div className="space-y-3">
+          {!editTarget && (
+            <div className="flex items-center justify-between -mt-1">
+              <DraftStatusIndicator status={draft.status} lastSavedAt={draft.lastSavedAt} />
+              {draft.restoredFromDraft && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    draft.clear();
+                    setForm(EMPTY_FORM);
+                  }}
+                  className="text-[11px] text-[var(--color-blue)] hover:underline"
+                >
+                  Descartar borrador
+                </button>
+              )}
+            </div>
+          )}
           <Input label="Nombre *" type="text" value={form.name} onChange={handleField('name')} />
           <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
