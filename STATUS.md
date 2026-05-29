@@ -22,7 +22,7 @@
   · DashboardPage: overdueAmount/Count calculados desde pendingByAge (campos correctos)
   · SettingsPage: activeClientsCount añadido a MeResponse
 
-🔗 **PR**: pendiente de apertura (ver abajo)
+🔗 **PR**: [#74 feat(client): autosave de borrador en formulario de cliente + fix 19 errores TypeScript](https://github.com/Kmanuu/gainora-app/pull/74)
 
 ## En curso
 
