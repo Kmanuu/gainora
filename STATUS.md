@@ -13,7 +13,7 @@
 - 🔧 **Descubierto**: `origin/main` tenía el build del cliente roto (TS errors pre-existentes en 16 archivos, ninguno introducido por PRs anteriores). Fix incluido en la misma PR: TS6133 (imports no usados), TS2430 (SearchBox.size), TS2339 (CollectionsHealth.overdueAmount, SettingsPage.activeClientsCount), TS2769 (Icon.style+strokeWidth), TS2322 (NumberInput.size, ReactNode cast).
 - ✅ Build: `tsc -b && vite build` → **verde sin errores ni warnings**
 - ✅ Server tests: 1696/1696 tests pasan (2 suites no relacionadas fallan por Prisma client no generado en entorno Routine — pre-existente)
-- 🔗 PR: pendiente de push (ver abajo)
+- 🔗 PR: **[#75](https://github.com/Kmanuu/gainora-app/pull/75)**
 
 ---
 
