@@ -38,6 +38,7 @@ import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { useCan } from '@/hooks/useCan';
 import ClientsHeaderStats from '@/components/clients/ClientsHeaderStats';
 import ClientStatusPill from '@/components/clients/ClientStatusPill';
+import { validateNif } from '@/lib/insights/nifCifValidatorFull';
 
 // ---------------------------------------------------------------------------
 // Formulario
@@ -96,6 +97,17 @@ export default function ClientsPage() {
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const canWrite = useCan('client:write');
 
+  // Validación inline NIF/CIF — solo para régimen nacional (intracomunitarios tienen formato propio)
+  const nifCleaned = form.taxId.toUpperCase().replace(/[\s-.]/g, '');
+  const nifResult =
+    form.taxRegime === 'NATIONAL' && nifCleaned.length >= 9
+      ? validateNif(form.taxId)
+      : null;
+  const nifFieldError = nifResult && !nifResult.isValid
+    ? 'NIF/CIF no válido — revisa el dígito de control'
+    : undefined;
+  const nifFieldHint = nifResult?.isValid ? `${nifResult.type} válido` : undefined;
+
   const load = useCallback((silent = false) => {
     if (!silent) setLoading(true);
     setError('');
@@ -143,6 +155,13 @@ export default function ClientsPage() {
     if (!form.name.trim()) {
       setFormError('El nombre del cliente es obligatorio');
       return;
+    }
+    if (form.taxId.trim() && form.taxRegime === 'NATIONAL') {
+      const check = validateNif(form.taxId.trim());
+      if (!check.isValid) {
+        setFormError('NIF/CIF no válido — corrige el dígito de control antes de guardar');
+        return;
+      }
     }
     setSaving(true);
     setFormError('');
@@ -341,7 +360,14 @@ export default function ClientsPage() {
       >
         <div className="space-y-3">
           <Input label="Nombre *" type="text" value={form.name} onChange={handleField('name')} />
-          <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
+          <Input
+            label="NIF / CIF"
+            type="text"
+            value={form.taxId}
+            onChange={handleField('taxId')}
+            error={nifFieldError}
+            hint={nifFieldHint}
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Email" type="email" value={form.email} onChange={handleField('email')} />
             <Input label="Teléfono" type="tel" value={form.phone} onChange={handleField('phone')} />
