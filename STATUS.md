@@ -95,6 +95,13 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
 - 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
 
+## Última Routine: 2026-05-31 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Reparar build roto + aislar 2 test suites de Prisma
+- ✅ Server: 2 suites que fallaban (`requireFeature.test.ts`, `idempotencyCleanupCron.test.ts`) → verdes con `vi.mock('../lib/prisma.js')`. Ambos tests usan inyección de dependencias correctamente; el mock evita que `env.ts` llame `process.exit(1)` en entornos sin DB. Total: **119/119 suites, 1708 tests**.
+- ✅ Client: `tsc -b` fallaba con EXIT_CODE 2 (pre-existente en main). 17 errores TypeScript en 14 archivos corregidos: 11 TS6133 (imports/variables sin usar), 2 TS2339 (tipos incompletos), 1 TS2430 (conflicto `size` en SearchBox), 3 TS2322/TS2769 (tipos incorrectos en props de icono). **Build verde, EXIT_CODE 0**.
+- 🔗 PR: pendiente de abrir (ver abajo)
+
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
 - 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client
