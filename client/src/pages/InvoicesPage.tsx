@@ -36,7 +36,6 @@ import { useConfirm } from '@/components/ui/ConfirmDialog';
 import VoidInvoiceDialog, {
   type RectificationReason,
 } from '@/components/invoices/VoidInvoiceDialog';
-import InvoicesHeaderStats from '@/components/invoices/InvoicesHeaderStats';
 import InvoiceAiReviewPanel from '@/components/invoices/InvoiceAiReviewPanel';
 import { useDraftPersistence } from '@/hooks/useDraftPersistence';
 import DraftStatusIndicator from '@/components/ui/DraftStatusIndicator';
