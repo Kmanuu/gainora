@@ -63,6 +63,17 @@ const EMPTY_FORM: ClientFormState = {
   hasSurcharge: false,
 };
 
+type FieldErrors = Partial<Record<'name' | 'email', string>>;
+
+function validateName(v: string): string | undefined {
+  return v.trim() ? undefined : 'El nombre es obligatorio';
+}
+
+function validateEmail(v: string): string | undefined {
+  if (!v.trim()) return undefined;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? undefined : 'Email inválido';
+}
+
 function clientToForm(c: Client): ClientFormState {
   return {
     name: c.name,
@@ -92,6 +103,7 @@ export default function ClientsPage() {
   const [form, setForm] = useState<ClientFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const canWrite = useCan('client:write');
@@ -121,6 +133,7 @@ export default function ClientsPage() {
     setEditTarget(null);
     setForm(EMPTY_FORM);
     setFormError('');
+    setFieldErrors({});
     setModalOpen(true);
   }
 
@@ -128,22 +141,42 @@ export default function ClientsPage() {
     setEditTarget(c);
     setForm(clientToForm(c));
     setFormError('');
+    setFieldErrors({});
     setModalOpen(true);
     setMenuOpen(null);
   }
 
   function handleField<K extends keyof ClientFormState>(field: K) {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      setForm((prev) => ({ ...prev, [field]: e.target.value }));
+      const value = e.target.value;
+      setForm((prev) => ({ ...prev, [field]: value }));
       setFormError('');
+      // Re-validate on change only when the field already has an error showing.
+      setFieldErrors((prev) => {
+        if (field !== 'name' && field !== 'email') return prev;
+        if (!prev[field as 'name' | 'email']) return prev;
+        const err = field === 'name' ? validateName(value) : validateEmail(value);
+        return { ...prev, [field]: err };
+      });
+    };
+  }
+
+  function handleBlur(field: 'name' | 'email') {
+    return () => {
+      const value = form[field];
+      const err = field === 'name' ? validateName(value) : validateEmail(value);
+      setFieldErrors((prev) => ({ ...prev, [field]: err }));
     };
   }
 
   async function handleSave() {
-    if (!form.name.trim()) {
-      setFormError('El nombre del cliente es obligatorio');
-      return;
-    }
+    const errors: FieldErrors = {
+      name: validateName(form.name),
+      email: validateEmail(form.email),
+    };
+    setFieldErrors(errors);
+    if (errors.name || errors.email) return;
+
     setSaving(true);
     setFormError('');
     try {
@@ -340,10 +373,24 @@ export default function ClientsPage() {
         }
       >
         <div className="space-y-3">
-          <Input label="Nombre *" type="text" value={form.name} onChange={handleField('name')} />
+          <Input
+            label="Nombre *"
+            type="text"
+            value={form.name}
+            onChange={handleField('name')}
+            onBlur={handleBlur('name')}
+            error={fieldErrors.name}
+          />
           <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Input label="Email" type="email" value={form.email} onChange={handleField('email')} />
+            <Input
+              label="Email"
+              type="email"
+              value={form.email}
+              onChange={handleField('email')}
+              onBlur={handleBlur('email')}
+              error={fieldErrors.email}
+            />
             <Input label="Teléfono" type="tel" value={form.phone} onChange={handleField('phone')} />
           </div>
           <Textarea
