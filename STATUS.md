@@ -16,7 +16,7 @@
 - ✅ `handleSave` valida todos y bloquea el envío si hay errores de campo
 - ✅ Props `error` y `onBlur` conectadas a los Input de Nombre y Email
 - 🧪 **Tests**: 66 client + 1696 server (todos los tests previos siguen verdes)
-- 🔗 PR: pendiente de apertura (ver abajo)
+- 🔗 PR: **[#77](https://github.com/Kmanuu/gainora-app/pull/77)**
 
 ## Meta del día (2026-05-21)
 
