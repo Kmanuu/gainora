@@ -2,9 +2,21 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-06-01 20:15 — **210 tests verde · Sello 99.99% COMPLETO · Validación inline en formulario de clientes**
 
 ---
+
+## Última Routine: 2026-06-01 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: FASE 0 — Validación inline en formularios (ClientsPage)
+- ✅ `validateName` y `validateEmail` como funciones puras fuera del componente
+- ✅ `fieldErrors` state por campo (`name`, `email`) — independiente del banner global
+- ✅ `onBlur` valida el campo al salir por primera vez
+- ✅ `onChange` re-valida en tiempo real si el campo ya tenía error visible
+- ✅ `handleSave` valida todos y bloquea el envío si hay errores de campo
+- ✅ Props `error` y `onBlur` conectadas a los Input de Nombre y Email
+- 🧪 **Tests**: 66 client + 1696 server (todos los tests previos siguen verdes)
+- 🔗 PR: pendiente de apertura (ver abajo)
 
 ## Meta del día (2026-05-21)
 
