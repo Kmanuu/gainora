@@ -41,7 +41,7 @@ export default function TaxYearComparatorLabPage() {
   const [loadingAi, setLoadingAi] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  async function fetchCommentary(d: ReturnType<typeof compareTaxYears>, c: AnnualTaxSnapshot) {
+  async function fetchCommentary(d: ReturnType<typeof compareTaxYears>) {
     setLoadingAi(true);
     try {
       const flagsSummary =
@@ -65,7 +65,7 @@ Dame 1-2 consejos concretos para evitar problemas con Hacienda dado este perfil 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
-      fetchCommentary(diff, curr);
+      fetchCommentary(diff);
     }, 800);
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -216,7 +216,7 @@ Dame 1-2 consejos concretos para evitar problemas con Hacienda dado este perfil 
             </div>
             {!loadingAi && (
               <button
-                onClick={() => fetchCommentary(diff, curr)}
+                onClick={() => fetchCommentary(diff)}
                 className="shrink-0 text-purple-400/60 hover:text-purple-400 transition-colors"
                 title="Regenerar"
               >
