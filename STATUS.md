@@ -2,7 +2,27 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-06-02 — **1708 tests server verde (119/119 suites) · client build tsc+vite verde · PR #78 abierto**
+
+## Última Routine: 2026-06-02 (Nightly Auto-Coder)
+
+🎯 **Tarea**: Corrección de errores de build acumulados desde waves de mayo (pre-demo 5 junio)
+
+### Server fixes (commit 1)
+- ✅ `verifactuService.test.ts`: mock `Fail.submit()` ahora implementa `IVerifactuProvider` con firma correcta
+- ✅ `server/tsconfig.json`: excluye `src/**/*.test.ts` de compilación → tests no van a `dist/`
+- ✅ `server/vitest.config.ts` + `src/test/setup.ts`: env vars fallback para tests sin `.env` (resuelve 2 suites pre-existentes)
+- 🧪 **119/119 suites, 1708 tests verde, 0 errores tsc**
+
+### Client fixes (commit 2)
+- ✅ 17 errores TypeScript corregidos en 16 archivos (10×TS6133 + 3×TS2339 + 2×TS2322 + 1×TS2769 + 1×TS2430)
+- 🏗️ **`tsc -b && vite build` sin errores** — build de producción verde
+
+🔗 PR: **[#78](https://github.com/Kmanuu/gainora-app/pull/78)**
+
+---
+
+**Última actualización anterior:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
 
 ---
 
