@@ -15,5 +15,5 @@
     "sourceMap": true
   },
   "include": ["src/**/*", "../shared/**/*"],
-  "exclude": ["node_modules", "dist", "src/scripts/**", "../shared/**/*.test.ts"]
+  "exclude": ["node_modules", "dist", "src/scripts/**", "src/**/*.test.ts", "../shared/**/*.test.ts"]
 }

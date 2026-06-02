@@ -8,7 +8,11 @@ import type {
 } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
 import { submitInvoiceToVerifactu, VerifactuError } from './verifactuService';
-import { MockVerifactuProvider, type IVerifactuProvider } from './verifactuClient';
+import {
+  MockVerifactuProvider,
+  type IVerifactuProvider,
+  type SubmissionResult,
+} from './verifactuClient';
 
 // ─── Fake Prisma minimal solo con lo que usa verifactuService ─────────────
 
@@ -250,7 +254,7 @@ describe('submitInvoiceToVerifactu', () => {
     const prisma = new FakePrisma();
     prisma.invoices.push(mkInvoice());
     class Fail implements IVerifactuProvider {
-      async submit() {
+      async submit(_args: { registroXml: string; tenantTaxId: string }): Promise<SubmissionResult> {
         throw new Error('Red AEAT caída');
       }
     }
