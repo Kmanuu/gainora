@@ -406,6 +406,10 @@ export interface CollectionsHealth {
   };
   totalPendingGross: number;
   totalPendingNet: number;
+  /** Importe total de facturas vencidas (pendingByAge.d30_60+d60_90+d90_plus). Opcional — el endpoint actual no lo devuelve, se usa ?? 0 en el consumidor. */
+  overdueAmount?: number;
+  /** Número de cobros vencidos. Opcional — el endpoint actual no lo devuelve. */
+  overdueCount?: number;
 }
 
 export type DashboardRangeKey = 'week' | 'month' | 'quarter' | 'year' | 'custom';
