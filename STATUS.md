@@ -13,7 +13,7 @@
 - ✅ 10 nuevos tests Vitest en client para `nifCifValidatorFull` (NIF, NIE, CIF, batch) — paridad con server.
 - ✅ Build TypeScript reparado: 15+ errores TS pre-existentes corregidos (hooks, tipos, imports, variables sin usar) en AiInsightsCard, SearchBox, DashboardPage, SettingsPage, lab pages y más.
 - 🧪 **Tests client: 80 verde (era ~70)** · Build: OK · Lint: sin errores
-- 🔗 PR: pendiente (ver sección PRs abiertas)
+- 🔗 PR: **[#80](https://github.com/Kmanuu/gainora-app/pull/80)**
 
 ## Meta del día (2026-05-21)
 
