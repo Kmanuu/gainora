@@ -38,6 +38,7 @@ import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { useCan } from '@/hooks/useCan';
 import ClientsHeaderStats from '@/components/clients/ClientsHeaderStats';
 import ClientStatusPill from '@/components/clients/ClientStatusPill';
+import { validateNif } from '@/lib/insights/nifCifValidatorFull';
 
 // ---------------------------------------------------------------------------
 // Formulario
@@ -96,6 +97,12 @@ export default function ClientsPage() {
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const canWrite = useCan('client:write');
 
+  const taxIdTrimmed = form.taxId.trim();
+  const taxIdError =
+    taxIdTrimmed.length >= 9 && !validateNif(taxIdTrimmed).isValid
+      ? 'NIF/CIF no válido (comprueba la letra de control)'
+      : '';
+
   const load = useCallback((silent = false) => {
     if (!silent) setLoading(true);
     setError('');
@@ -142,6 +149,10 @@ export default function ClientsPage() {
   async function handleSave() {
     if (!form.name.trim()) {
       setFormError('El nombre del cliente es obligatorio');
+      return;
+    }
+    if (taxIdError) {
+      setFormError(taxIdError);
       return;
     }
     setSaving(true);
@@ -341,7 +352,13 @@ export default function ClientsPage() {
       >
         <div className="space-y-3">
           <Input label="Nombre *" type="text" value={form.name} onChange={handleField('name')} />
-          <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
+          <Input
+            label="NIF / CIF"
+            type="text"
+            value={form.taxId}
+            onChange={handleField('taxId')}
+            error={taxIdError || undefined}
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Email" type="email" value={form.email} onChange={handleField('email')} />
             <Input label="Teléfono" type="tel" value={form.phone} onChange={handleField('phone')} />

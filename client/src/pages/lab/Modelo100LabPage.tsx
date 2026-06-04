@@ -76,23 +76,25 @@ Dame 1-2 consejos accionables para optimizar mi IRPF el próximo año o reducir 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="p-5 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[14px] space-y-3">
           <h3 className="text-[14px] font-semibold mb-2">Tus datos del año</h3>
-          {[
-            ['Ingresos brutos', gross, setGross, '€'],
-            ['Gastos deducibles', expenses, setExpenses, '€'],
-            ['Retenciones recibidas', retentions, setRetentions, '€'],
-            ['Pagos 130 acumulados', payments, setPayments, '€'],
-            ['Número de hijos', children, setChildren, ''],
-            ['Edad', age, setAge, 'años'],
-          ].map(([label, val, setter, suffix]) => (
-            <div key={label as string} className="flex items-center justify-between gap-3">
+          {(
+            [
+              ['Ingresos brutos', gross, setGross, '€'],
+              ['Gastos deducibles', expenses, setExpenses, '€'],
+              ['Retenciones recibidas', retentions, setRetentions, '€'],
+              ['Pagos 130 acumulados', payments, setPayments, '€'],
+              ['Número de hijos', children, setChildren, ''],
+              ['Edad', age, setAge, 'años'],
+            ] as [string, number, (v: number) => void, string][]
+          ).map(([label, val, setter, suffix]) => (
+            <div key={label} className="flex items-center justify-between gap-3">
               <span className="text-[13px] text-[var(--color-text-secondary)]">{label}</span>
               <NumberInput
-                value={val as number}
-                onChange={setter as (v: number) => void}
+                value={val}
+                onChange={setter}
                 min={0}
                 step={label === 'Número de hijos' || label === 'Edad' ? 1 : 100}
                 decimals={label === 'Número de hijos' || label === 'Edad' ? 0 : 2}
-                suffix={(suffix as string) || undefined}
+                suffix={suffix || undefined}
               />
             </div>
           ))}

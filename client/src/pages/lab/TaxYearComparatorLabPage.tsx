@@ -41,7 +41,7 @@ export default function TaxYearComparatorLabPage() {
   const [loadingAi, setLoadingAi] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  async function fetchCommentary(d: ReturnType<typeof compareTaxYears>, c: AnnualTaxSnapshot) {
+  async function fetchCommentary(d: ReturnType<typeof compareTaxYears>, _c: AnnualTaxSnapshot) {
     setLoadingAi(true);
     try {
       const flagsSummary =
