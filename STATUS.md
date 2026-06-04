@@ -6,6 +6,15 @@
 
 ---
 
+## Última Routine: 2026-06-04 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: FASE 0 — Validación inline NIF/CIF en formularios de cliente + fix build TypeScript
+- ✅ Validación inline del NIF/CIF en `NewClientModal` y `ClientsPage`: error visual mientras el usuario escribe si la letra de control es incorrecta. Submit bloqueado con NIF inválido.
+- ✅ 10 nuevos tests Vitest en client para `nifCifValidatorFull` (NIF, NIE, CIF, batch) — paridad con server.
+- ✅ Build TypeScript reparado: 15+ errores TS pre-existentes corregidos (hooks, tipos, imports, variables sin usar) en AiInsightsCard, SearchBox, DashboardPage, SettingsPage, lab pages y más.
+- 🧪 **Tests client: 80 verde (era ~70)** · Build: OK · Lint: sin errores
+- 🔗 PR: pendiente (ver sección PRs abiertas)
+
 ## Meta del día (2026-05-21)
 
 🎯 **Audit 303/130 + sello 99.99% completo.** 10 PRs mergeadas (#17–#26). Todos los hallazgos cerrados con código + tests. Trazabilidad visual al usuario implementada. Módulo fiscal con sello de fiabilidad 99.99% **en los 5 criterios**.
