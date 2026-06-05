@@ -102,7 +102,7 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - ✅ **server/vitest.config.ts** → creado con defaults seguros para entornos sin `.env` (Routines, clones frescos). Resuelve fallo pre-existente de 2 suites (`requireFeature`, `idempotencyCleanupCron`). 117→119/119 verde.
 - ✅ **BACKLOG.md** → marcados como hechos: 5 ítems de deuda técnica setup + confirmaciones destructivas (completados hace semanas, nunca tachados).
 - 🧪 **Tests**: 119/119 server + 66 client = 1774 casos verde
-- 🔗 **PR**: pendiente (ver abajo)
+- 🔗 **PR**: [#81](https://github.com/Kmanuu/gainora-app/pull/81)
 
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
