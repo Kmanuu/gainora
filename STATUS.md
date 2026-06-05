@@ -95,6 +95,15 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
 - 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
 
+## Última Routine: 2026-06-05 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Validación inline en formularios (Fase 0) — NewClientModal
+- ✅ **NewClientModal** → validación per-field: nombre obligatorio + formato NIF/NIE/CIF. Patrón `FieldErrors` igual a `RegisterPage`. Elimina el único error consolidado; cada campo limpia el suyo al escribir.
+- ✅ **server/vitest.config.ts** → creado con defaults seguros para entornos sin `.env` (Routines, clones frescos). Resuelve fallo pre-existente de 2 suites (`requireFeature`, `idempotencyCleanupCron`). 117→119/119 verde.
+- ✅ **BACKLOG.md** → marcados como hechos: 5 ítems de deuda técnica setup + confirmaciones destructivas (completados hace semanas, nunca tachados).
+- 🧪 **Tests**: 119/119 server + 66 client = 1774 casos verde
+- 🔗 **PR**: pendiente (ver abajo)
+
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
 - 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client
