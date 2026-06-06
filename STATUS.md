@@ -101,7 +101,7 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - ✅ Verificado en código: **FixedCostsPage, VarCostsPage y HorasPage** ya tienen `useConfirm()` con variante `danger` en sus `handleDelete` (el ítem de backlog estaba equivocado)
 - ✅ Marcados como hechos en BACKLOG.md: "Confirmaciones en acciones destructivas" + los 5 ítems de "Deuda técnica del setup" (todos cerrados en PRs anteriores #4, #6, #8, #9, #13 pero no marcados)
 - ⏭️ FASE 0 quedan solo 2 ítems abiertos: Validación inline + Autosave de borradores (necesitan sesión interactiva)
-- 🔗 PR: pendiente de número (rama `claude/auto-2026-06-06-1`)
+- 🔗 PR: **[#82](https://github.com/Kmanuu/gainora-app/pull/82)**
 
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
