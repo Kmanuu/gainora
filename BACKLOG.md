@@ -44,15 +44,15 @@ Antes que NADA del roadmap ambicioso.
 - [x] ~~Mensajes de error humanos~~ → PR #3 (errorHandler + traducción Prisma + referencias correlables)
 - [ ] Validación inline en formularios mientras se escribe
 - [ ] Autosave de borradores
-- [ ] Confirmaciones en acciones destructivas
+- [x] ~~Confirmaciones en acciones destructivas~~ → implementado en ClientsPage, InvoicesPage, PlansPage, ProjectsPage, FixedCostsPage, VarCostsPage, HorasPage, PaymentMarkModal (todos usan `useConfirm()` con variante `danger`)
 
 ### Deuda técnica del setup (a sacar de soft-fail)
 
-- [ ] Arreglar los 19 errores ESLint del client (unused-vars, setState in effect, react-refresh)
-- [ ] Configurar `webServer` en `playwright.config.ts` para que E2E arranque server+client en CI
-- [ ] Añadir Vitest config al client (tests unitarios) + primeros tests
-- [ ] Quitar `continue-on-error` del job de lint cuando estén los 0 errores
-- [ ] Quitar `continue-on-error` del job de E2E cuando los tests pasen
+- [x] ~~Arreglar los 19 errores ESLint del client~~ → **0 errores, 0 warnings** (PRs #4 + #6)
+- [x] ~~Configurar `webServer` en `playwright.config.ts` para que E2E arranque server+client en CI~~ → PR #9
+- [x] ~~Añadir Vitest config al client (tests unitarios) + primeros tests~~ → PR #8 (26 tests)
+- [x] ~~Quitar `continue-on-error` del job de lint~~ → PR #6 (lint hard-fail activo)
+- [x] ~~Quitar `continue-on-error` del job de E2E~~ → PR #13 (E2E hard-fail activo)
 
 ---
 

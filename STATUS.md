@@ -95,6 +95,14 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
 - 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
 
+## Última Routine: 2026-06-06 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Sincronizar BACKLOG.md con la realidad
+- ✅ Verificado en código: **FixedCostsPage, VarCostsPage y HorasPage** ya tienen `useConfirm()` con variante `danger` en sus `handleDelete` (el ítem de backlog estaba equivocado)
+- ✅ Marcados como hechos en BACKLOG.md: "Confirmaciones en acciones destructivas" + los 5 ítems de "Deuda técnica del setup" (todos cerrados en PRs anteriores #4, #6, #8, #9, #13 pero no marcados)
+- ⏭️ FASE 0 quedan solo 2 ítems abiertos: Validación inline + Autosave de borradores (necesitan sesión interactiva)
+- 🔗 PR: pendiente de número (rama `claude/auto-2026-06-06-1`)
+
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
 - 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client
