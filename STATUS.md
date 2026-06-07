@@ -95,6 +95,16 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
 - 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
 
+## Última Routine: 2026-06-07 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Validación inline NIF/CIF en `NewClientModal` + saneamiento del build TypeScript del client
+- ✅ **Nueva feature**: `NewClientModal.tsx` valida el NIF/CIF al salir del campo usando `validateNif` (ya existía en `nifCifValidatorFull.ts`, solo se usaba en la página de laboratorio). Feedback inline: error rojo si checksum AEAT inválido, hint verde con tipo (`NIF válido` / `CIF válido`). Submit bloqueado si NIF relleno e inválido.
+- 🔧 **Fix build**: 19 errores TypeScript pre-existentes que impedían `tsc -b`. El build del client estaba roto antes de este PR. Corregidos: 8 unused vars/imports (TS6133), 2 tipos de icono demasiado estrechos (TS2769), 2 campos faltantes en interfaces (TS2339), 1 conflicto de extensión (TS2430), 1 prop inexistente en lab (TS2322).
+- ✅ Confirmaciones en acciones destructivas: ya estaba 100% implementado (17 acciones con `useConfirm()` + `VoidInvoiceDialog`). Marcado como cerrado en BACKLOG.
+- ✅ Deuda técnica del setup: todos los ítems ya estaban cerrados (PRs #4–#13). Sincronizado BACKLOG.
+- 🧪 **Tests**: 1696 server verde + 66 client verde. Build client ✓.
+- 🔗 PR: pendiente de apertura (ver abajo)
+
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
 - 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client
