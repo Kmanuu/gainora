@@ -103,7 +103,7 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - ✅ Confirmaciones en acciones destructivas: ya estaba 100% implementado (17 acciones con `useConfirm()` + `VoidInvoiceDialog`). Marcado como cerrado en BACKLOG.
 - ✅ Deuda técnica del setup: todos los ítems ya estaban cerrados (PRs #4–#13). Sincronizado BACKLOG.
 - 🧪 **Tests**: 1696 server verde + 66 client verde. Build client ✓.
-- 🔗 PR: pendiente de apertura (ver abajo)
+- 🔗 PR: **[#83](https://github.com/Kmanuu/gainora-app/pull/83)**
 
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
