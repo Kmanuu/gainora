@@ -104,7 +104,7 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - ♿ Accesibilidad mejorada en `ConfirmDialog`: Escape para cancelar, foco automático, atributos ARIA
 - 🔧 `SearchBox.tsx`: corregido conflicto de tipos con `HTMLInputElement.size` usando `Omit`
 - 📊 Resultado: **lint 0 errores · build OK · 66 client tests + 1708 server tests pasan**
-- 🔗 PR: **#(pendiente)** en rama `claude/auto-2026-06-08-1`
+- 🔗 PR: **[#84](https://github.com/Kmanuu/gainora-app/pull/84)** en rama `claude/auto-2026-06-08-1`
 
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
