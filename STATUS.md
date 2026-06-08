@@ -95,6 +95,17 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
 - 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
 
+## Última Routine: 2026-06-08 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Fix de errores TypeScript y ESLint pre-existentes que rompían el CI
+- ✅ **18 errores TypeScript** corregidos en 16 archivos (TS6133 vars no usadas, TS2339 props inexistentes, TS2769 tipos de iconos, TS2430 conflicto extensión interfaz)
+- ✅ **26 errores ESLint** corregidos (react-hooks/rules-of-hooks, react-refresh, set-state-in-effect, no-unused-vars)
+- 🐛 Bug real resuelto: `useState` llamado condicionalmente en `AiInsightsCard.tsx` (violación de Rules of Hooks — movido antes de early returns)
+- ♿ Accesibilidad mejorada en `ConfirmDialog`: Escape para cancelar, foco automático, atributos ARIA
+- 🔧 `SearchBox.tsx`: corregido conflicto de tipos con `HTMLInputElement.size` usando `Omit`
+- 📊 Resultado: **lint 0 errores · build OK · 66 client tests + 1708 server tests pasan**
+- 🔗 PR: **#(pendiente)** en rama `claude/auto-2026-06-08-1`
+
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
 - 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client
