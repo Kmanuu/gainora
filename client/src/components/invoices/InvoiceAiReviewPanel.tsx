@@ -16,6 +16,7 @@ import {
   ChevronDown,
   ChevronUp,
   X,
+  type LucideIcon,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 
@@ -74,7 +75,7 @@ interface Props {
 const SEVERITY_CONFIG: Record<
   IssueSeverity,
   {
-    icon: React.ComponentType<{ className?: string }>;
+    icon: LucideIcon;
     bg: string;
     border: string;
     textColor: string;

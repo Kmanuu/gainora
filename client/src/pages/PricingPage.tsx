@@ -100,6 +100,7 @@ export default function PricingPage() {
     setLoadingPlan(plan);
     try {
       const { url } = await startCheckout({ plan, interval });
+      // eslint-disable-next-line react-hooks/immutability
       window.location.href = url;
     } catch (e) {
       if (e instanceof ApiError && e.status === 503) {
