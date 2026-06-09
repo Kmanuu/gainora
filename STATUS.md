@@ -2,7 +2,20 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-06-09 — **122 tests cliente · 1696 tests servidor · Sello de fiabilidad 99.99% COMPLETO ✅**
+
+> ℹ️ Este archivo refleja el estado hasta 2026-05-21. El proyecto ha avanzado significativamente — ver STATUS_MAIN.md para estado completo (1.649 tests, Stripe, Verifactu, AI everywhere, 22 olas completadas).
+
+---
+
+## Última Routine: 2026-06-09 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Cobertura de `invoiceComplianceValidator.ts` — línea de defensa final antes de emitir facturas (crítico, 0 tests en cliente)
+- ✅ Creado `client/src/lib/insights/invoiceComplianceValidator.test.ts` con **56 tests**
+- ✅ Cubre las 15 reglas RD 1619/2012 (I001-I015) + orquestador + score
+- ✅ Incluye NIFs verificados con módulo 23, IRPF 7%, INTRACOM, rectificativas
+- 📊 Cliente: 66 → **122 tests** (todos verde)
+- 🔗 PR: **[#85](https://github.com/Kmanuu/gainora-app/pull/85)**
 
 ---
 
