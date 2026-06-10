@@ -6,6 +6,23 @@
 
 ---
 
+## Última Routine: 2026-06-10 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: FASE 0 — Validación inline en formulario de clientes (email + NIF/CIF)
+- ✅ `ClientsPage.tsx`: validators puros `validateEmailFmt` y `validateTaxIdFmt`
+- ✅ Error en campo `NIF/CIF` al perder foco: detecta DNI (8D+L), NIE (X/Y/Z+7D+L), CIF (letra+7D+ctrl) para régimen NACIONAL
+- ✅ Error en campo `Email` al perder foco: formato básico `@dominio.ext`
+- ✅ Errores se limpian al volver a escribir; re-valida al cambiar régimen fiscal
+- ✅ `handleSave()` valida antes de enviar (captura si el usuario nunca salió del campo)
+- ✅ 66 tests client verde · 1696 tests server verde
+- 🔗 PR: pendiente de push (ver abajo)
+
+**Hallazgo Routine**: los ítems de "deuda técnica del setup" en el BACKLOG estaban como `[ ]` pero ya están resueltos (PRs #4, #6, #8, #9). BACKLOG necesita actualizarse — no bloqueante, anotar para próxima sesión interactiva.
+
+**PRs abiertas**: ver `## PRs abiertas` actualizado al final.
+
+---
+
 ## Meta del día (2026-05-21)
 
 🎯 **Audit 303/130 + sello 99.99% completo.** 10 PRs mergeadas (#17–#26). Todos los hallazgos cerrados con código + tests. Trazabilidad visual al usuario implementada. Módulo fiscal con sello de fiabilidad 99.99% **en los 5 criterios**.
