@@ -15,11 +15,11 @@
 - ✅ Errores se limpian al volver a escribir; re-valida al cambiar régimen fiscal
 - ✅ `handleSave()` valida antes de enviar (captura si el usuario nunca salió del campo)
 - ✅ 66 tests client verde · 1696 tests server verde
-- 🔗 PR: pendiente de push (ver abajo)
+- 🔗 PR: **[#86](https://github.com/Kmanuu/gainora-app/pull/86)**
 
 **Hallazgo Routine**: los ítems de "deuda técnica del setup" en el BACKLOG estaban como `[ ]` pero ya están resueltos (PRs #4, #6, #8, #9). BACKLOG necesita actualizarse — no bloqueante, anotar para próxima sesión interactiva.
 
-**PRs abiertas**: ver `## PRs abiertas` actualizado al final.
+**PRs abiertas**: [#86](https://github.com/Kmanuu/gainora-app/pull/86) — feat(clients): validación inline email + NIF/CIF
 
 ---
 
