@@ -76,6 +76,25 @@ function clientToForm(c: Client): ClientFormState {
 }
 
 // ---------------------------------------------------------------------------
+// Validadores de formato de campo (sin llamadas de red)
+// ---------------------------------------------------------------------------
+
+function validateEmailFmt(val: string): string | undefined {
+  if (!val.trim()) return undefined;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val) ? undefined : 'Formato de email inválido';
+}
+
+function validateTaxIdFmt(val: string, regime: ClientFormState['taxRegime']): string | undefined {
+  if (!val.trim()) return undefined;
+  if (regime !== 'NATIONAL') return undefined;
+  const v = val.toUpperCase().replace(/[\s.-]/g, '');
+  if (/^\d{8}[A-Z]$/.test(v)) return undefined; // DNI
+  if (/^[XYZ]\d{7}[A-Z]$/.test(v)) return undefined; // NIE
+  if (/^[ABCDEFGHJKLMNPQRSUVW]\d{7}[0-9A-J]$/.test(v)) return undefined; // CIF
+  return 'Formato NIF/CIF no reconocido';
+}
+
+// ---------------------------------------------------------------------------
 // Componente principal
 // ---------------------------------------------------------------------------
 
@@ -92,6 +111,7 @@ export default function ClientsPage() {
   const [form, setForm] = useState<ClientFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; taxId?: string }>({});
 
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const canWrite = useCan('client:write');
@@ -121,6 +141,7 @@ export default function ClientsPage() {
     setEditTarget(null);
     setForm(EMPTY_FORM);
     setFormError('');
+    setFieldErrors({});
     setModalOpen(true);
   }
 
@@ -128,6 +149,7 @@ export default function ClientsPage() {
     setEditTarget(c);
     setForm(clientToForm(c));
     setFormError('');
+    setFieldErrors({});
     setModalOpen(true);
     setMenuOpen(null);
   }
@@ -136,12 +158,21 @@ export default function ClientsPage() {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       setForm((prev) => ({ ...prev, [field]: e.target.value }));
       setFormError('');
+      if (field === 'email' || field === 'taxId') {
+        setFieldErrors((p) => ({ ...p, [field]: undefined }));
+      }
     };
   }
 
   async function handleSave() {
     if (!form.name.trim()) {
       setFormError('El nombre del cliente es obligatorio');
+      return;
+    }
+    const emailErr = validateEmailFmt(form.email);
+    const taxIdErr = validateTaxIdFmt(form.taxId, form.taxRegime);
+    if (emailErr || taxIdErr) {
+      setFieldErrors({ email: emailErr, taxId: taxIdErr });
       return;
     }
     setSaving(true);
@@ -341,9 +372,30 @@ export default function ClientsPage() {
       >
         <div className="space-y-3">
           <Input label="Nombre *" type="text" value={form.name} onChange={handleField('name')} />
-          <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
+          <Input
+            label="NIF / CIF"
+            type="text"
+            value={form.taxId}
+            onChange={handleField('taxId')}
+            onBlur={(e) =>
+              setFieldErrors((p) => ({
+                ...p,
+                taxId: validateTaxIdFmt(e.target.value, form.taxRegime),
+              }))
+            }
+            error={fieldErrors.taxId}
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Input label="Email" type="email" value={form.email} onChange={handleField('email')} />
+            <Input
+              label="Email"
+              type="email"
+              value={form.email}
+              onChange={handleField('email')}
+              onBlur={(e) =>
+                setFieldErrors((p) => ({ ...p, email: validateEmailFmt(e.target.value) }))
+              }
+              error={fieldErrors.email}
+            />
             <Input label="Teléfono" type="tel" value={form.phone} onChange={handleField('phone')} />
           </div>
           <Textarea
@@ -356,9 +408,11 @@ export default function ClientsPage() {
           <Select
             label="Régimen fiscal"
             value={form.taxRegime}
-            onChange={(e) =>
-              setForm((p) => ({ ...p, taxRegime: e.target.value as ClientFormState['taxRegime'] }))
-            }
+            onChange={(e) => {
+              const regime = e.target.value as ClientFormState['taxRegime'];
+              setForm((p) => ({ ...p, taxRegime: regime }));
+              setFieldErrors((p) => ({ ...p, taxId: validateTaxIdFmt(form.taxId, regime) }));
+            }}
             options={[
               { value: 'NATIONAL', label: 'Nacional (España) — IVA estándar' },
               { value: 'EU_INTRA', label: 'Intracomunitario (UE) — IVA 0% art. 25 LIVA' },
