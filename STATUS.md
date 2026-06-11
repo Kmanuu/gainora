@@ -2,7 +2,20 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-06-11 — **Build cliente verde (0 errores TS) · Validación inline NIF/CIF añadida · PR #87 abierta**
+
+---
+
+## Última Routine: 2026-06-11 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: FASE 0 — validación inline NIF/CIF + desbloqueador de build
+- ✅ **Build roto desbloqueado**: 19 errores TypeScript pre-existentes corregidos en 13 archivos del cliente (introducidos por PRs de AI everywhere + Stripe desde última sesión interactiva)
+- ✅ **FASE 0 — validación inline NIF/CIF**: `ClientsPage.tsx` conecta `validateNif` (checksum AEAT oficial) al campo NIF mientras se escribe. Error visible ≥9 chars, campo vacío sin error, submit bloqueado si NIF inválido.
+- 🔗 **PR**: [#87](https://github.com/Kmanuu/gainora-app/pull/87)
+
+## PRs abiertas
+
+- [#87](https://github.com/Kmanuu/gainora-app/pull/87) — fix(client): 19 errores TypeScript + validación inline NIF/CIF ← **pendiente revisión manual**
 
 ---
 
