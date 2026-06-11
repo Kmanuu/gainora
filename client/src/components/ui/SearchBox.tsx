@@ -5,7 +5,7 @@
 import { type CSSProperties, type InputHTMLAttributes } from 'react';
 import { Search, X, Loader2 } from 'lucide-react';
 
-interface SearchBoxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
+interface SearchBoxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'size'> {
   value: string;
   onChange: (val: string) => void;
   onClear?: () => void;
