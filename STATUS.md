@@ -102,7 +102,7 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - ✅ Lint: **36 errores → 24 errores** (12 resueltos: imports unused, vars unused, dead code)
 - ✅ Validación NIF/CIF inline en `ClientsPage.tsx` + `NewClientModal.tsx`: on-blur + on-submit, usando `validateNif()` ya existente en `@/lib/insights/nifCifValidatorFull.ts`
 - ⚠️ 24 errores lint complejos pre-existentes quedan (react-refresh, setState-in-effect, impure-function) — requieren refactor arquitectónico, anotados en BACKLOG como `AUTO_SAFE`
-- 🔗 PR: **pendiente de apertura**
+- 🔗 PR: **[#88](https://github.com/Kmanuu/gainora-app/pull/88)**
 
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
