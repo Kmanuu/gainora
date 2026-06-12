@@ -5,6 +5,7 @@ import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { useToast } from '@/components/ui/Toast';
+import { validateNif } from '@/lib/insights/nifCifValidatorFull';
 
 /**
  * Modal de creación rápida de Cliente desde otros formularios (Project, Contract).
@@ -25,19 +26,47 @@ export default function NewClientModal({
   const [taxId, setTaxId] = useState('');
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
+  const [taxIdError, setTaxIdError] = useState('');
 
   useEffect(() => {
     if (open) {
       setName('');
       setTaxId('');
       setErr('');
+      setTaxIdError('');
     }
   }, [open]);
+
+  function handleTaxIdBlur() {
+    const trimmed = taxId.trim();
+    if (!trimmed) { setTaxIdError(''); return; }
+    const r = validateNif(trimmed);
+    if (!r.isValid) {
+      setTaxIdError(
+        r.type === 'INVALID'
+          ? 'Formato no reconocido — escribe un DNI, NIE o CIF'
+          : 'Dígito de control incorrecto',
+      );
+    } else {
+      setTaxIdError('');
+    }
+  }
 
   async function submit() {
     if (!name.trim()) {
       setErr('El nombre es obligatorio');
       return;
+    }
+    if (taxId.trim()) {
+      const r = validateNif(taxId.trim());
+      if (!r.isValid) {
+        setTaxIdError(
+          r.type === 'INVALID'
+            ? 'Formato no reconocido — escribe un DNI, NIE o CIF'
+            : 'Dígito de control incorrecto',
+        );
+        return;
+      }
     }
     setSaving(true);
     setErr('');
@@ -87,8 +116,13 @@ export default function NewClientModal({
           label="NIF / CIF"
           type="text"
           value={taxId}
-          onChange={(e) => setTaxId(e.target.value)}
-          hint="Opcional. Necesario para facturación legal."
+          onChange={(e) => {
+            setTaxId(e.target.value);
+            if (taxIdError) setTaxIdError('');
+          }}
+          onBlur={handleTaxIdBlur}
+          error={taxIdError || undefined}
+          hint={taxIdError ? undefined : 'Opcional. Necesario para facturación legal.'}
         />
         {err && (
           <div className="flex items-center gap-2 px-3 py-2.5 rounded-[10px] bg-[var(--color-red-subtle)] border border-[rgba(255,69,58,0.20)]">

@@ -95,6 +95,15 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
 - 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
 
+## Última Routine: 2026-06-12 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Arreglar build TypeScript roto + validación inline NIF/CIF en formularios de cliente
+- ✅ Build TypeScript cliente: **ERA ROTO en main → ahora PASA** (19 archivos con errores TS fijados)
+- ✅ Lint: **36 errores → 24 errores** (12 resueltos: imports unused, vars unused, dead code)
+- ✅ Validación NIF/CIF inline en `ClientsPage.tsx` + `NewClientModal.tsx`: on-blur + on-submit, usando `validateNif()` ya existente en `@/lib/insights/nifCifValidatorFull.ts`
+- ⚠️ 24 errores lint complejos pre-existentes quedan (react-refresh, setState-in-effect, impure-function) — requieren refactor arquitectónico, anotados en BACKLOG como `AUTO_SAFE`
+- 🔗 PR: **pendiente de apertura**
+
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
 - 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client

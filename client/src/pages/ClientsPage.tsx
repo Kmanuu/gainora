@@ -24,6 +24,7 @@ import {
 import clsx from 'clsx';
 import { api } from '@/lib/api';
 import type { Client } from '@/types';
+import { validateNif } from '@/lib/insights/nifCifValidatorFull';
 import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
@@ -92,6 +93,7 @@ export default function ClientsPage() {
   const [form, setForm] = useState<ClientFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [taxIdError, setTaxIdError] = useState('');
 
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const canWrite = useCan('client:write');
@@ -121,6 +123,7 @@ export default function ClientsPage() {
     setEditTarget(null);
     setForm(EMPTY_FORM);
     setFormError('');
+    setTaxIdError('');
     setModalOpen(true);
   }
 
@@ -128,6 +131,7 @@ export default function ClientsPage() {
     setEditTarget(c);
     setForm(clientToForm(c));
     setFormError('');
+    setTaxIdError('');
     setModalOpen(true);
     setMenuOpen(null);
   }
@@ -139,10 +143,36 @@ export default function ClientsPage() {
     };
   }
 
+  function handleTaxIdBlur() {
+    const trimmed = form.taxId.trim();
+    if (!trimmed) { setTaxIdError(''); return; }
+    const r = validateNif(trimmed);
+    if (!r.isValid) {
+      setTaxIdError(
+        r.type === 'INVALID'
+          ? 'Formato no reconocido — escribe un DNI, NIE o CIF'
+          : 'Dígito de control incorrecto',
+      );
+    } else {
+      setTaxIdError('');
+    }
+  }
+
   async function handleSave() {
     if (!form.name.trim()) {
       setFormError('El nombre del cliente es obligatorio');
       return;
+    }
+    if (form.taxId.trim()) {
+      const r = validateNif(form.taxId.trim());
+      if (!r.isValid) {
+        setTaxIdError(
+          r.type === 'INVALID'
+            ? 'Formato no reconocido — escribe un DNI, NIE o CIF'
+            : 'Dígito de control incorrecto',
+        );
+        return;
+      }
     }
     setSaving(true);
     setFormError('');
@@ -341,7 +371,18 @@ export default function ClientsPage() {
       >
         <div className="space-y-3">
           <Input label="Nombre *" type="text" value={form.name} onChange={handleField('name')} />
-          <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
+          <Input
+            label="NIF / CIF"
+            type="text"
+            value={form.taxId}
+            onChange={(e) => {
+              setForm((prev) => ({ ...prev, taxId: e.target.value }));
+              setFormError('');
+              if (taxIdError) setTaxIdError('');
+            }}
+            onBlur={handleTaxIdBlur}
+            error={taxIdError || undefined}
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Email" type="email" value={form.email} onChange={handleField('email')} />
             <Input label="Teléfono" type="tel" value={form.phone} onChange={handleField('phone')} />
