@@ -36,7 +36,6 @@ import { useConfirm } from '@/components/ui/ConfirmDialog';
 import VoidInvoiceDialog, {
   type RectificationReason,
 } from '@/components/invoices/VoidInvoiceDialog';
-import InvoicesHeaderStats from '@/components/invoices/InvoicesHeaderStats';
 import InvoiceAiReviewPanel from '@/components/invoices/InvoiceAiReviewPanel';
 import { useDraftPersistence } from '@/hooks/useDraftPersistence';
 import DraftStatusIndicator from '@/components/ui/DraftStatusIndicator';
@@ -146,6 +145,14 @@ export default function InvoicesPage() {
 
   async function issueInvoice(inv: Invoice) {
     setMenuOpen(null);
+    const ok = await confirm({
+      title: 'Emitir factura',
+      message:
+        'Se asignará un número definitivo y quedará registrada en la cadena Verifactu.\nUna vez emitida solo podrás anularla mediante una rectificativa.',
+      confirmText: 'Emitir',
+      variant: 'primary',
+    });
+    if (!ok) return;
     try {
       await api.post(`/v1/invoices/${inv.id}/issue`, {});
       toast('success', 'Factura emitida');

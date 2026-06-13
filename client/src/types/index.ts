@@ -406,6 +406,10 @@ export interface CollectionsHealth {
   };
   totalPendingGross: number;
   totalPendingNet: number;
+  /** Importe total de cobros vencidos (campo opcional, si el endpoint lo devuelve) */
+  overdueAmount?: number;
+  /** Número de cobros vencidos (campo opcional, si el endpoint lo devuelve) */
+  overdueCount?: number;
 }
 
 export type DashboardRangeKey = 'week' | 'month' | 'quarter' | 'year' | 'custom';
