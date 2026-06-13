@@ -2,9 +2,18 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-06-13 — **Routine nocturna: build verde restaurado + confirmación emitir factura**
 
 ---
+
+## Última Routine: 2026-06-13 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Fase 0 — confirmaciones en acciones destructivas + deuda técnica
+- 🔴 **Hallazgo**: Build del client roto con 16 errores TypeScript desde commits de AI+Stripe+Verifactu (entre mayo 21 y hoy)
+- ✅ **Build restaurado**: 16 errores TypeScript → 0. Tipos, unused imports, props incompatibles corregidos en 16 archivos
+- ✅ **Confirmación emitir factura**: `issueInvoice` ahora muestra `ConfirmDialog` antes de emitir (acción irreversible: número definitivo + cadena Verifactu). Cierra ítem Fase 0
+- ✅ **BACKLOG.md sincronizado**: marcados ítems de deuda técnica ya completados en sesiones anteriores
+- 🔗 **PR**: [#89](https://github.com/Kmanuu/gainora-app/pull/89) — pendiente review de Manuel
 
 ## Meta del día (2026-05-21)
 
@@ -12,7 +21,7 @@
 
 ## En curso
 
-✅ Sello 99.99% conseguido. Nada bloqueado.
+✅ PR #89 abierto — pendiente merge. Build verde.
 
 ## Sesión 2026-05-21 08:00-09:40 — Audit 303/130 a fondo
 
