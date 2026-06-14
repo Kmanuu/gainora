@@ -42,9 +42,9 @@ Antes que NADA del roadmap ambicioso.
 - [x] ~~Surfacing UI: "ver desglose" del 303/130~~ → PRs #25 (backend) + #26 (frontend)
 - [x] ~~**Sello de fiabilidad 99.99%** sobre el módulo fiscal~~ → **CONCEDIDO** 2026-05-21 (5/5 criterios)
 - [x] ~~Mensajes de error humanos~~ → PR #3 (errorHandler + traducción Prisma + referencias correlables)
-- [ ] Validación inline en formularios mientras se escribe
-- [ ] Autosave de borradores
-- [ ] Confirmaciones en acciones destructivas
+- [ ] Validación inline en formularios mientras se escribe (NIF hecho en PR routine — faltan email, teléfono, otros campos)
+- [x] ~~Autosave de borradores~~ → `useDraftPersistence` + `DraftStatusIndicator` en `NewInvoiceModal` (implementado en InvoicesPage)
+- [x] ~~Confirmaciones en acciones destructivas~~ → `useConfirm` / `ConfirmDialog` implementado en todas las páginas (auditado routine 2026-06-14)
 
 ### Deuda técnica del setup (a sacar de soft-fail)
 

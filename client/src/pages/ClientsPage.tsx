@@ -36,6 +36,7 @@ import DemoBadge from '@/components/ui/DemoBadge';
 import { useToast } from '@/components/ui/Toast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { useCan } from '@/hooks/useCan';
+import { validateNif } from '@/lib/insights/nifCifValidatorFull';
 import ClientsHeaderStats from '@/components/clients/ClientsHeaderStats';
 import ClientStatusPill from '@/components/clients/ClientStatusPill';
 
@@ -341,7 +342,10 @@ export default function ClientsPage() {
       >
         <div className="space-y-3">
           <Input label="Nombre *" type="text" value={form.name} onChange={handleField('name')} />
-          <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
+          <div>
+            <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
+            <NifHint taxId={form.taxId} regime={form.taxRegime} />
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Email" type="email" value={form.email} onChange={handleField('email')} />
             <Input label="Teléfono" type="tel" value={form.phone} onChange={handleField('phone')} />
@@ -408,6 +412,35 @@ export default function ClientsPage() {
         </div>
       </Modal>
     </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// NifHint — validación inline de NIF/NIE/CIF (solo régimen nacional)
+// ---------------------------------------------------------------------------
+
+function NifHint({ taxId, regime }: { taxId: string; regime: string }) {
+  if (regime !== 'NATIONAL' || taxId.length < 9) return null;
+  const { isValid, type } = validateNif(taxId);
+  if (type === 'INVALID') {
+    return (
+      <p className="text-[11.5px] text-[var(--color-orange)] mt-1 pl-1">
+        Formato no reconocido — NIF (8 dígitos + letra), NIE (X/Y/Z + 7 + letra) o CIF (letra + 7
+        dígitos)
+      </p>
+    );
+  }
+  if (!isValid) {
+    return (
+      <p className="text-[11.5px] text-[var(--color-red)] mt-1 pl-1">
+        Dígito de control incorrecto en {type} — revisa los caracteres
+      </p>
+    );
+  }
+  return (
+    <p className="text-[11.5px] text-[#34C759] mt-1 pl-1">
+      {type} correcto ✓
+    </p>
   );
 }
 
