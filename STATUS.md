@@ -6,6 +6,17 @@
 
 ---
 
+## Última Routine: 2026-06-14 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Validación inline de NIF/NIE/CIF en formulario de cliente (Fase 0)
+- ✅ Componente `NifHint` añadido a `ClientsPage.tsx` — usa `validateNif` existente del client
+- ✅ Feedback visual en 3 estados: correcto (verde), checksum erróneo (rojo), formato no reconocido (naranja)
+- ✅ Solo se activa con régimen NACIONAL y ≥ 9 chars — no bloquea guardado
+- 📋 Auditado BACKLOG: marcados como completos `autosave de borradores` y `confirmaciones en acciones destructivas`
+- 🔗 PR: **[#90](https://github.com/Kmanuu/gainora-app/pull/90)**
+
+---
+
 ## Meta del día (2026-05-21)
 
 🎯 **Audit 303/130 + sello 99.99% completo.** 10 PRs mergeadas (#17–#26). Todos los hallazgos cerrados con código + tests. Trazabilidad visual al usuario implementada. Módulo fiscal con sello de fiabilidad 99.99% **en los 5 criterios**.
