@@ -3,6 +3,7 @@
 // ============================================================================
 
 import { useEffect, useState, useCallback } from 'react';
+import { validateNif } from '@/lib/insights/nifCifValidatorFull';
 import {
   Plus,
   Users,
@@ -92,6 +93,7 @@ export default function ClientsPage() {
   const [form, setForm] = useState<ClientFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [taxIdError, setTaxIdError] = useState<string | null>(null);
 
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const canWrite = useCan('client:write');
@@ -121,6 +123,7 @@ export default function ClientsPage() {
     setEditTarget(null);
     setForm(EMPTY_FORM);
     setFormError('');
+    setTaxIdError(null);
     setModalOpen(true);
   }
 
@@ -128,6 +131,7 @@ export default function ClientsPage() {
     setEditTarget(c);
     setForm(clientToForm(c));
     setFormError('');
+    setTaxIdError(null);
     setModalOpen(true);
     setMenuOpen(null);
   }
@@ -137,6 +141,29 @@ export default function ClientsPage() {
       setForm((prev) => ({ ...prev, [field]: e.target.value }));
       setFormError('');
     };
+  }
+
+  function handleTaxIdChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const value = e.target.value;
+    setForm((prev) => ({ ...prev, taxId: value }));
+    setFormError('');
+    const cleaned = value.trim().toUpperCase().replace(/[\s-.]/g, '');
+    if (!cleaned) {
+      setTaxIdError(null);
+      return;
+    }
+    if (cleaned.length >= 9) {
+      const result = validateNif(value);
+      setTaxIdError(
+        result.isValid
+          ? null
+          : result.type === 'INVALID'
+            ? 'Formato no reconocido (NIF, NIE o CIF español)'
+            : 'Dígito de control incorrecto',
+      );
+    } else {
+      setTaxIdError(null);
+    }
   }
 
   async function handleSave() {
@@ -341,7 +368,13 @@ export default function ClientsPage() {
       >
         <div className="space-y-3">
           <Input label="Nombre *" type="text" value={form.name} onChange={handleField('name')} />
-          <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
+          <Input
+            label="NIF / CIF"
+            type="text"
+            value={form.taxId}
+            onChange={handleTaxIdChange}
+            error={taxIdError ?? undefined}
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Email" type="email" value={form.email} onChange={handleField('email')} />
             <Input label="Teléfono" type="tel" value={form.phone} onChange={handleField('phone')} />

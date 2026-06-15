@@ -136,7 +136,6 @@ Dame 1-2 apuntes sobre cómo optimizar el IGIC o qué aspectos del Modelo 420 de
                     min={0}
                     step={50}
                     decimals={2}
-                    size="sm"
                     showSteppers={false}
                   />
                 </td>
