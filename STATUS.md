@@ -95,6 +95,13 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
 - 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
 
+## Última Routine: 2026-06-15 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Validación NIF inline en formulario de clientes + reparación build TS roto
+- ✅ **ClientsPage**: validación inline de NIF/NIE/CIF mientras se escribe usando `validateNif()` ya existente. Muestra error rojo si dígito de control incorrecto o formato no reconocido. Campo opcional (no bloquea guardado).
+- 🔧 **Build roto reparado**: 17 errores TypeScript preexistentes en 17 archivos del client. Tipos incompletos (`CollectionsHealth`, `MeResponse.tenant`, props de Icon), imports/vars sin usar, conflicto `SearchBox.size`, prop inválida en lab.
+- 🔗 PR: **pendiente** (rama `claude/auto-2026-06-15-1`)
+
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
 - 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client
