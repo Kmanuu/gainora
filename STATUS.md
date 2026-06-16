@@ -139,6 +139,16 @@ Según [[feedback_proceso_trabajo]] sección H, un módulo está al 99.99% cuand
 
 **Estado:** **5/5 criterios cumplidos**. **Sello CONCEDIDO al módulo fiscal de Gainora.**
 
+## Última Routine: 2026-06-16 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: deuda técnica ESLint del client (ítem AUTO_SAFE de Fase 0)
+- ✅ 12 errores `no-unused-vars` eliminados en 10 archivos (imports/vars muertas, sin cambio de comportamiento)
+- 📉 Lint del client: 36 → 24 errores
+- 🔴 **Hallazgo importante**: CI en `main` lleva rota desde el commit `534fce8` (2026-05-27, hace ~3 semanas) — el job "Lint client" falla y `build-client` depende de él, así que el build real no se ejecuta desde entonces. Nadie lo notó porque no se abrió ninguna PR en ese tiempo.
+- 📋 Quedan 24 errores de lint (violaciones reales de `react-hooks`/`react-compiler`, no mecánicas) + 8 errores de TypeScript preexistentes e independientes en el build. Catalogados en BACKLOG.md sección "CI en `main` rota desde 2026-05-27" para próximas rutinas — excede el bounded de una sola noche.
+- 🧪 Tests verdes: 1708 server + 66 client.
+- 🔗 PR: **[#92](https://github.com/Kmanuu/gainora-app/pull/92)**
+
 ## Próximo objetivo
 
 Con el módulo fiscal cerrado al 99.99%, el foco de Fase 0 se desplaza:
