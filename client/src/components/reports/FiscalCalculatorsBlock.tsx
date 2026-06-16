@@ -5,7 +5,7 @@
 // pesados — cada una en su Card colapsable con datos prellenados.
 // ============================================================================
 
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Calculator, LineChart, Sparkles, Download, ChevronRight } from 'lucide-react';
 import { calculateModelo100 } from '@/lib/insights/modelo100Calc';

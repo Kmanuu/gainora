@@ -48,11 +48,30 @@ Antes que NADA del roadmap ambicioso.
 
 ### Deuda técnica del setup (a sacar de soft-fail)
 
-- [ ] Arreglar los 19 errores ESLint del client (unused-vars, setState in effect, react-refresh)
-- [ ] Configurar `webServer` en `playwright.config.ts` para que E2E arranque server+client en CI
-- [ ] Añadir Vitest config al client (tests unitarios) + primeros tests
-- [ ] Quitar `continue-on-error` del job de lint cuando estén los 0 errores
-- [ ] Quitar `continue-on-error` del job de E2E cuando los tests pasen
+- [x] ~~Configurar `webServer` en `playwright.config.ts` para que E2E arranque server+client en CI~~ → ya configurado.
+- [x] ~~Añadir Vitest config al client (tests unitarios) + primeros tests~~ → ya configurado, 66 tests verdes.
+- [x] ~~Quitar `continue-on-error` de lint/E2E~~ → ya no existen en `ci.yml` (hard-fail activo).
+
+### 🔴 CI en `main` rota desde 2026-05-27 (hallazgo Routine 2026-06-16)
+
+El último commit en `main` (`534fce8`, 2026-05-27) dejó el job **"Lint client"** en rojo, y como `build-client` depende de `lint-client` en `ci.yml`, lleva ~3 semanas sin ejecutarse el build real. Nadie lo ha notado porque no se ha abierto ninguna PR desde entonces.
+
+- **AUTO_SAFE** (hecho parcialmente esta noche, PR pendiente de revisión): 12 errores ESLint `no-unused-vars` eliminados (imports/variables muertas, sin tocar lógica) → de 36 a 24 errores.
+- **Quedan 24 errores ESLint**, todos de `eslint-plugin-react-compiler` / `react-hooks`, requieren revisar lógica (no son mecánicos):
+  - "Cannot call impure function during render" (`DevComponentsPage.tsx`)
+  - "Calling setState synchronously within an effect" (`FixedCostsPage.tsx`, `InvoicesPage.tsx`, `ValidarNifPage.tsx`, `VarCostsPage.tsx`)
+  - "This value cannot be modified" (`UpgradeModal.tsx`, `Tooltip.tsx`, `PricingPage.tsx`)
+  - Hook condicional (`AiInsightsCard.tsx:128`, posible bug real, revisar con cuidado)
+  - `react-refresh/only-export-components` en varios `components/ui/*` (requiere separar constantes/componentes a ficheros nuevos)
+- **Además, el `npm run build` del client falla con 8 errores de TypeScript pre-existentes** (no relacionados con lint, verificado con `git stash`), independientes de lo anterior:
+  - `AiInsightsCard.tsx`, `InvoiceAiReviewPanel.tsx` — prop `style` no existe en el tipo de icono
+  - `SearchBox.tsx` — `size` choca con `InputHTMLAttributes.size` (number vs 'sm'|'md')
+  - `DashboardPage.tsx` — `overdueAmount`/`overdueCount` no existen en `CollectionsHealth`
+  - `SettingsPage.tsx` — `activeClientsCount` no existe en el tipo de tenant
+  - `IgicCalculatorLabPage.tsx` — prop `size` no existe en `NumberInputProps`
+  - `Modelo100LabPage.tsx` — `Dispatch<SetStateAction<number>>` usado como `ReactNode`
+
+**Por qué no lo arreglé todo esta noche:** son ~9 archivos con fixes de lógica real (no mecánicos), excede el bounded de una Routine nocturna. Mejor trocear en 2-3 PRs pequeñas las próximas noches.
 
 ---
 
