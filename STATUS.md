@@ -2,7 +2,24 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-06-17 — **1741 tests server verde · PR #94 abierto · Issue #93 bloqueante build TS**
+
+---
+
+## Última Routine: 2026-06-17 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: tests unitarios de `profitability.ts` (servicio puro, 0 tests previos)
+- ✅ **45 tests nuevos** — normalizeToMonthly, calculatePartBreakdown, calculateSharedMaintenance, calculateBusinessMetrics, calculateContractProfitability (FIXED/HOURLY/SUBSCRIPTION/HYBRID), calculateProjectProfitability (legacy)
+- 🔧 **Fix bonus**: 8 errores TypeScript pre-existentes en el client (imports sin usar, props inválidas, tipo incorrecto)
+- 🔗 **PR**: [#94](https://github.com/Kmanuu/gainora-app/pull/94)
+- 🔴 **Issue abierto**: [#93](https://github.com/Kmanuu/gainora-app/issues/93) — ~7 errores TS restantes en client build que necesitan decisión del CEO (SearchBox.size, DashboardPage.overdueAmount, etc.)
+
+## Estado del repo a 2026-06-17
+
+- **Server tests**: 1741 passed (2 files fallan por falta de DB en entorno Routine — pre-existente)
+- **Client build**: ROTO pre-existente — ~7 errores TS pendientes, documentados en Issue #93
+- **Última fecha de STATUS_MAIN.md**: 2026-05-25 (ver STATUS_MAIN.md para detalle de waves U1-U12 + Lab)
+- **PRs abiertas**: [#94](https://github.com/Kmanuu/gainora-app/pull/94) — esperando revisión del CEO
 
 ---
 
