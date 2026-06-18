@@ -95,6 +95,15 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
 - 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
 
+## Última Routine: 2026-06-18 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Reparar build del cliente roto (16 errores TypeScript)
+- ✅ Build cliente: **verde** (de broken → `tsc -b && vite build` OK)
+- ✅ 66 tests client verde · 1696 tests server verde
+- 🔧 Fixes: SearchBox colisión `size` (opción B — Omit), DashboardPage mapeo CollectionsHealth, SettingsPage prop inexistente, Lucide icons con `style` inválido (×2), 9 imports no usados, 6 variables no usadas, IgicCalculator prop inválida, Modelo100 cast tipo
+- 🔗 PR: **[pendiente de push]** — ver más abajo
+- ⚠️ 2 suites server fallan (pre-existentes): requireFeature + idempotencyCleanupCron — error Prisma v7/Vitest interop, 0 tests en ambas, no relacionado con cambios del cliente
+
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
 - 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client
