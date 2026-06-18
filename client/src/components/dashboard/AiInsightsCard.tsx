@@ -227,7 +227,9 @@ export default function AiInsightsCard() {
                 style={{ background: cfg.bg, borderColor: cfg.border }}
               >
                 <div className="w-7 h-7 rounded-[8px] inline-flex items-center justify-center shrink-0 bg-white/50">
-                  <Icon className="w-3.5 h-3.5" style={{ color: cfg.icon }} />
+                  <span style={{ color: cfg.icon }} className="inline-flex">
+                    <Icon className="w-3.5 h-3.5" />
+                  </span>
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-[12.5px] font-semibold text-[var(--color-text)] leading-none mb-0.5">

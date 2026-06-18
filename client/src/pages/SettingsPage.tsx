@@ -1519,7 +1519,6 @@ export default function SettingsPage() {
                   ? 'essential'
                   : 'free') as 'free' | 'essential' | 'pro' | 'max'
           }
-          activeClients={meData?.tenant.activeClientsCount ?? 0}
         />
 
         {/* Capacidad y rentabilidad */}
