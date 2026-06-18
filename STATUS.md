@@ -101,7 +101,7 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - ✅ Build cliente: **verde** (de broken → `tsc -b && vite build` OK)
 - ✅ 66 tests client verde · 1696 tests server verde
 - 🔧 Fixes: SearchBox colisión `size` (opción B — Omit), DashboardPage mapeo CollectionsHealth, SettingsPage prop inexistente, Lucide icons con `style` inválido (×2), 9 imports no usados, 6 variables no usadas, IgicCalculator prop inválida, Modelo100 cast tipo
-- 🔗 PR: **[pendiente de push]** — ver más abajo
+- 🔗 PR: **[#95](https://github.com/Kmanuu/gainora-app/pull/95)** — fix(client): build verde — 16 errores TypeScript corregidos
 - ⚠️ 2 suites server fallan (pre-existentes): requireFeature + idempotencyCleanupCron — error Prisma v7/Vitest interop, 0 tests en ambas, no relacionado con cambios del cliente
 
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
