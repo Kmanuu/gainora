@@ -3,6 +3,7 @@
 // ============================================================================
 // PLAN_DISENO_FRONT D1 — Stripe y Mercury usan font-variant-numeric:
 // tabular-nums para que los números alineen perfectamente en columnas.
+/* eslint-disable react-refresh/only-export-components */
 // Este componente lo aplica automáticamente.
 //
 // Uso: <Money value={1234.56} /> → "1.234,56€" con dígitos monoespaciados.

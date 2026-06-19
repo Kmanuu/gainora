@@ -3,6 +3,7 @@
 // ============================================================================
 // PLAN_DISENO_FRONT D38 — input numérico que respeta formato es-ES
 // (coma como decimal), con step buttons, min/max y opcionalmente sufijo €.
+/* eslint-disable react-refresh/only-export-components */
 //
 // Uso:
 //   <NumberInput value={42} onChange={setValue} step={1} min={0} suffix="€" />

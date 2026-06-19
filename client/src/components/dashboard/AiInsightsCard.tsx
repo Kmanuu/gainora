@@ -88,6 +88,7 @@ export default function AiInsightsCard() {
   const [data, setData] = useState<InsightsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   async function load(invalidate = false) {
     if (invalidate) setRefreshing(true);
@@ -106,8 +107,7 @@ export default function AiInsightsCard() {
 
   useEffect(() => {
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loading) {
     return (
@@ -125,7 +125,6 @@ export default function AiInsightsCard() {
   if (!data) return null;
 
   const colors = scoreColor(data.score);
-  const [showAll, setShowAll] = useState(false);
   const visibleInsights = showAll ? data.insights : data.insights.slice(0, 2);
 
   return (
@@ -227,7 +226,9 @@ export default function AiInsightsCard() {
                 style={{ background: cfg.bg, borderColor: cfg.border }}
               >
                 <div className="w-7 h-7 rounded-[8px] inline-flex items-center justify-center shrink-0 bg-white/50">
-                  <Icon className="w-3.5 h-3.5" style={{ color: cfg.icon }} />
+                  <span style={{ color: cfg.icon }} className="inline-flex">
+                    <Icon className="w-3.5 h-3.5" />
+                  </span>
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-[12.5px] font-semibold text-[var(--color-text)] leading-none mb-0.5">
