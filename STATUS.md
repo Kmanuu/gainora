@@ -95,6 +95,17 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
 - 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
 
+## Última Routine: 2026-06-19 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Reparar build+lint del cliente roto — TS + ESLint 0 errores
+- ✅ ESLint client: **0 errores** (de 35 en main → 0)
+- ✅ Build cliente: **verde** (`tsc -b && vite build` ✅)
+- ✅ 66 tests client ✅ · 1696 tests server ✅
+- 🔧 Fixes TS: SearchBox colisión size, DashboardPage CollectionsHealth, SettingsPage prop inexistente, Lucide icons style (×2), 9 imports/vars no usados
+- 🔧 Fixes ESLint: hook condicional AiInsightsCard (real bug), react-refresh en 4 UI components, Date.now() en render (DevPage), setState en effect (4 páginas), TaxYearComparatorLabPage `_c`, DocumentVersioningLabPage state no leído, capture-baseline.spec.ts
+- 🔗 PR: **[#96](https://github.com/Kmanuu/gainora-app/pull/96)** — fix(client): build + lint completamente verdes
+- ⚠️ **IMPORTANTE**: Hay 30+ PRs abiertos acumulados (#65–#95). Este PR supersede #95. Se recomienda revisar y cerrar los PRs duplicados.
+
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
 - 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client
