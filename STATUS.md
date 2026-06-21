@@ -2,7 +2,17 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-06-21 — **Nightly Auto-Coder**
+
+---
+
+## Última Routine: 2026-06-21
+
+- 🐛 **Build del client estaba roto desde ~2026-05-27** (integración AI everywhere). 16 errores TypeScript preexistentes en 15 archivos. Todos resueltos.
+- ✨ **Autosave en "Nuevo cliente"** — `useDraftPersistence` cableado en `ClientsPage.tsx`, patrón idéntico a `InvoicesPage.tsx`.
+- ✅ **Build verde** (`tsc -b && vite build` en 683ms)
+- ✅ **1696 tests server pasan** (2 suites con env vars faltantes pre-existentes, no relacionadas)
+- 🔗 **PR #98**: https://github.com/Kmanuu/gainora-app/pull/98
 
 ---
 
