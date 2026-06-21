@@ -2,7 +2,7 @@
 // ClientsPage.tsx — CRUD de clientes (la cartera del tenant)
 // ============================================================================
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   Plus,
   Users,
@@ -36,6 +36,8 @@ import DemoBadge from '@/components/ui/DemoBadge';
 import { useToast } from '@/components/ui/Toast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { useCan } from '@/hooks/useCan';
+import { useDraftPersistence } from '@/hooks/useDraftPersistence';
+import DraftStatusIndicator from '@/components/ui/DraftStatusIndicator';
 import ClientsHeaderStats from '@/components/clients/ClientsHeaderStats';
 import ClientStatusPill from '@/components/clients/ClientStatusPill';
 
@@ -62,6 +64,8 @@ const EMPTY_FORM: ClientFormState = {
   taxRegime: 'NATIONAL',
   hasSurcharge: false,
 };
+
+const DRAFT_KEY_NEW_CLIENT = 'gainora.draft.new-client';
 
 function clientToForm(c: Client): ClientFormState {
   return {
@@ -95,6 +99,23 @@ export default function ClientsPage() {
 
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const canWrite = useCan('client:write');
+
+  const restoreDraft = useCallback((d: ClientFormState) => {
+    setForm(d);
+  }, []);
+  const isMeaningful = useCallback(
+    (d: ClientFormState) =>
+      d.name.trim() !== '' || d.taxId.trim() !== '' || d.email.trim() !== '',
+    [],
+  );
+  const draftActive = useMemo(() => modalOpen && !editTarget, [modalOpen, editTarget]);
+  const draft = useDraftPersistence(
+    DRAFT_KEY_NEW_CLIENT,
+    draftActive,
+    form,
+    restoreDraft,
+    isMeaningful,
+  );
 
   const load = useCallback((silent = false) => {
     if (!silent) setLoading(true);
@@ -161,6 +182,7 @@ export default function ClientsPage() {
         toast('success', 'Cliente actualizado');
       } else {
         await api.post<Client>('/v1/clients', payload);
+        draft.clear();
         toast('success', 'Cliente creado');
       }
       setModalOpen(false);
@@ -340,6 +362,23 @@ export default function ClientsPage() {
         }
       >
         <div className="space-y-3">
+          {!editTarget && (
+            <div className="flex items-center justify-between -mt-1">
+              <DraftStatusIndicator status={draft.status} lastSavedAt={draft.lastSavedAt} />
+              {draft.restoredFromDraft && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    draft.clear();
+                    setForm(EMPTY_FORM);
+                  }}
+                  className="text-[11px] text-[var(--color-blue)] hover:underline"
+                >
+                  Descartar borrador y empezar de cero
+                </button>
+              )}
+            </div>
+          )}
           <Input label="Nombre *" type="text" value={form.name} onChange={handleField('name')} />
           <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

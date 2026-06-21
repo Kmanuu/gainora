@@ -406,6 +406,10 @@ export interface CollectionsHealth {
   };
   totalPendingGross: number;
   totalPendingNet: number;
+  /** Importe total pendiente con antigüedad >60 días. */
+  overdueAmount: number;
+  /** Número de cobros pendientes con antigüedad >60 días. */
+  overdueCount: number;
 }
 
 export type DashboardRangeKey = 'week' | 'month' | 'quarter' | 'year' | 'custom';

@@ -542,6 +542,8 @@ export async function getCollectionsHealth(
     const buckets = { d0_30: 0, d30_60: 0, d60_90: 0, d90_plus: 0 };
     let totalPendingGross = 0;
     let totalPendingNet = 0;
+    let overdueAmount = 0;
+    let overdueCount = 0;
 
     for (const p of payments) {
       if (p.status === 'PAID') continue;
@@ -561,8 +563,15 @@ export async function getCollectionsHealth(
 
       if (ageDays < 30) buckets.d0_30 += remaining;
       else if (ageDays < 60) buckets.d30_60 += remaining;
-      else if (ageDays < 90) buckets.d60_90 += remaining;
-      else buckets.d90_plus += remaining;
+      else if (ageDays < 90) {
+        buckets.d60_90 += remaining;
+        overdueAmount += remaining;
+        overdueCount++;
+      } else {
+        buckets.d90_plus += remaining;
+        overdueAmount += remaining;
+        overdueCount++;
+      }
     }
 
     res.json({
@@ -579,6 +588,8 @@ export async function getCollectionsHealth(
         },
         totalPendingGross: round2(totalPendingGross),
         totalPendingNet: round2(totalPendingNet),
+        overdueAmount: round2(overdueAmount),
+        overdueCount,
       },
     });
   } catch (error) {
