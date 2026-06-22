@@ -102,7 +102,7 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - ✅ Client: build production verde (de ~13 errores TS preexistentes)
 - 🔧 `requireFeature.test.ts` + `idempotencyCleanupCron.test.ts`: añadido `vi.mock('../lib/prisma.js')` — la import top-level de prisma causaba `process.exit(1)` en env sin DB
 - 🔧 17 errores TS corregidos: 9×TS6133 (unused), 3×TS2339 (tipos opcionales), 2×TS2322 (props), 2×TS2769 (icon types), 1×TS2430 (interface extends)
-- 🔗 PR: pendiente de abrir (push a continuación)
+- 🔗 PR: **[#99](https://github.com/Kmanuu/gainora-app/pull/99)**
 
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
