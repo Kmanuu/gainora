@@ -392,6 +392,9 @@ export interface CollectionsHealth {
   /** DSO global = días promedio entre creación de pago y cobro. null si aún no hay pagos PAID. */
   dsoGlobalDays: number | null;
   invoicesPaid: number;
+  /** Cobros vencidos — opcionales, el backend puede no devolverlos todavía. */
+  overdueAmount?: number;
+  overdueCount?: number;
   slowestClients: Array<{
     clientId: string;
     name: string;

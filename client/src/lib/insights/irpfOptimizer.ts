@@ -49,11 +49,9 @@ export interface IrpfOptimizerResult {
 
 function marginalRateAt(income: number): number {
   let last = TRAMOS_IRPF_2026[0]!.rate;
-  let acc = 0;
   for (const b of TRAMOS_IRPF_2026) {
     if (b.upTo === null) return b.rate;
     if (income < b.upTo) return b.rate;
-    acc = b.upTo;
     last = b.rate;
   }
   return last;
@@ -169,7 +167,6 @@ export function optimizeIrpf(input: IrpfOptimizerInput): IrpfOptimizerResult {
 }
 
 function monthsToYearEnd(iso: string): number {
-  const year = parseInt(iso.slice(0, 4), 10);
   const month = parseInt(iso.slice(5, 7), 10);
   return Math.max(0, 12 - month);
 }

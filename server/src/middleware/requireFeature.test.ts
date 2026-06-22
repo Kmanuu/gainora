@@ -3,6 +3,11 @@ import { requireFeature, type ResolvedPlan, type PlanResolver } from './requireF
 import type { Request, Response, NextFunction } from 'express';
 import type { Plan } from '../../../shared/features';
 
+// requireFeature.ts imports prisma at the top level, but these tests always
+// inject a custom planResolver — prisma is never called. Mock it so that
+// env.ts does not try to validate DATABASE_URL/JWT_SECRET and call process.exit.
+vi.mock('../lib/prisma.js', () => ({ default: {} }));
+
 function mkRes() {
   const json = vi.fn();
   const status = vi.fn(() => ({ json }));
