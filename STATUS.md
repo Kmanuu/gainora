@@ -2,7 +2,25 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-06-23 — **Routine nocturna: build TypeScript saneado · 119/119 tests servidor verde**
+
+---
+
+## Última Routine: 2026-06-23 (Nightly Auto-Coder)
+
+- 🎯 **Situación encontrada**: main tenía 19 errores TypeScript que impedían `tsc -b && vite build`. 29 PRs de routines anteriores acumuladas sin mergear (ver más abajo).
+- ✅ **Tarea realizada**: cerrar los 19 errores TS en client + mockear Prisma en 2 suites de servidor.
+- 📊 **Resultado**: `tsc` 0 errores · `vite build ✓` · 119/119 tests verde
+- 🔗 **PR**: pendiente de abrir (ver abajo)
+
+### ⚠️ ATENCIÓN — 29 PRs acumuladas sin mergear
+
+Las routines nocturnas anteriores han generado 29 PRs abiertas (todas en `claude/*`), la mayoría duplicadas intentando resolver los mismos errores TypeScript + validación NIF inline. Necesitas revisar y limpiar este backlog de PRs antes de que siga acumulándose. Las más recientes (#98, #99) abordan los mismos problemas que esta PR.
+
+**Acción recomendada para Manuel:**
+1. Cerrar las PRs duplicadas antiguas (aprox. #68–#97 que tratan TS + NIF)
+2. Mergear esta PR (#30 aprox.) que es la más limpia y está verificada con 0 errores y 119 tests verde
+3. Revisar PR #85 (tests `invoiceComplianceValidator`) y PR #70 (autosave `FixedCostsPage`) por separado
 
 ---
 
