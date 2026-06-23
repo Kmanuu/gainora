@@ -11,7 +11,8 @@
 - 🎯 **Situación encontrada**: main tenía 19 errores TypeScript que impedían `tsc -b && vite build`. 29 PRs de routines anteriores acumuladas sin mergear (ver más abajo).
 - ✅ **Tarea realizada**: cerrar los 19 errores TS en client + mockear Prisma en 2 suites de servidor.
 - 📊 **Resultado**: `tsc` 0 errores · `vite build ✓` · 119/119 tests verde
-- 🔗 **PR**: pendiente de abrir (ver abajo)
+- 🔗 **PR**: [#100 fix(build): cerrar 19 errores TypeScript](https://github.com/Kmanuu/gainora-app/pull/100)
+- 🔴 **Issue needs-input**: [#101 — 29 PRs acumuladas sin mergear](https://github.com/Kmanuu/gainora-app/issues/101)
 
 ### ⚠️ ATENCIÓN — 29 PRs acumuladas sin mergear
 
