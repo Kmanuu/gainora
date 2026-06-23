@@ -56,8 +56,7 @@ export default function DevComponentsPage() {
   const [exportActive, setExportActive] = useState<string>('csv');
   const [searchValue, setSearchValue] = useState('');
   const [comboValue, setComboValue] = useState<string | null>(null);
-  const [pickedDate, setPickedDate] = useState('2026-05-25');
-  const { toast } = useToast();
+const { toast } = useToast();
 
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-6 lg:py-8 max-w-[1100px] mx-auto space-y-10">
