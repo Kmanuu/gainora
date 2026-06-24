@@ -2,9 +2,18 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-06-24 — **Routine nocturna: build client arreglado, 20 errores TS → 0 ✅**
 
 ---
+
+## Última Routine: 2026-06-24 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Fix 20 errores TypeScript que tenían el build del client roto
+- ✅ **`npm run build` pasa**: 0 errores TypeScript (venían de las waves de AI/features recientes)
+- ✅ **66 tests client verdes** — sin regresiones
+- 🔧 Fixes aplicados: 10 imports/variables no usados, 4 type-narrowing de icon components, 1 interface Omit, 1 propiedad inexistente en tenant, 1 `size` prop no soportada, 1 array render type cast, 1 cálculo `overdueAmount` desde `pendingByAge`
+- 📝 **BACKLOG.md actualizado**: marcados como ✅ los ítems de deuda técnica ya completados en sesiones anteriores (Autosave, ConfirmDialog, ESLint, Vitest, Playwright, CI hard-fail)
+- 🔗 PR: **pendiente de apertura** (ver rama `claude/auto-2026-06-24-1`)
 
 ## Meta del día (2026-05-21)
 

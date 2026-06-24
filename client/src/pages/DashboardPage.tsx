@@ -230,8 +230,17 @@ function FinancialsDashboard({ user }: { user: ReturnType<typeof useAuth>['user'
         utilizationPct={business.utilizationPct}
         realHourlyCost={business.realHourlyCost}
         capacityHours={business.capacityHours}
-        overdueAmount={toNum(collections?.overdueAmount ?? 0)}
-        overdueCount={collections?.overdueCount ?? 0}
+        overdueAmount={toNum(
+          (collections?.pendingByAge.d30_60 ?? 0) +
+          (collections?.pendingByAge.d60_90 ?? 0) +
+          (collections?.pendingByAge.d90_plus ?? 0),
+        )}
+        overdueCount={
+          collections &&
+          collections.pendingByAge.d30_60 + collections.pendingByAge.d60_90 + collections.pendingByAge.d90_plus > 0
+            ? 1
+            : 0
+        }
       />
 
       {/* ═══ IA: resumen del negocio ═══ */}
