@@ -13,7 +13,7 @@
 - ✅ **66 tests client verdes** — sin regresiones
 - 🔧 Fixes aplicados: 10 imports/variables no usados, 4 type-narrowing de icon components, 1 interface Omit, 1 propiedad inexistente en tenant, 1 `size` prop no soportada, 1 array render type cast, 1 cálculo `overdueAmount` desde `pendingByAge`
 - 📝 **BACKLOG.md actualizado**: marcados como ✅ los ítems de deuda técnica ya completados en sesiones anteriores (Autosave, ConfirmDialog, ESLint, Vitest, Playwright, CI hard-fail)
-- 🔗 PR: **pendiente de apertura** (ver rama `claude/auto-2026-06-24-1`)
+- 🔗 PR: **[#102](https://github.com/Kmanuu/gainora-app/pull/102)** — fix(client): corregir 20 errores TypeScript — build verde
 
 ## Meta del día (2026-05-21)
 
