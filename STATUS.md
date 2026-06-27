@@ -2,7 +2,20 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-06-27 — **210 tests (STATUS.md) → ver STATUS_MAIN.md para estado real post-maratón (1.708 tests server verde)**
+
+---
+
+## Última Routine: 2026-06-27 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Fix 2 suites de tests que fallaban sin Prisma generado
+- ✅ **`requireFeature.test.ts`** + **`idempotencyCleanupCron.test.ts`** — añadido `vi.mock('../lib/prisma.js')` para interceptar el import antes de que `@prisma/client` falle (no generado sin binario disponible en red)
+- 🧪 **Resultado**: 2 suites fallidas → **119 suites, 1.708 tests, todos verde**
+- 🔗 PR: pendiente de push (ver abajo)
+
+**Nota sobre estado real**: el proyecto ha avanzado significativamente desde la última actualización de este archivo (2026-05-21). Consulta STATUS_MAIN.md para el estado post-maratón (1.649+ tests, Stripe, Auth, Lab pages, AI everywhere, Verifactu backend).
+
+---
 
 ---
 
