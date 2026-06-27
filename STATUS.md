@@ -11,7 +11,7 @@
 - 🎯 **Tarea**: Fix 2 suites de tests que fallaban sin Prisma generado
 - ✅ **`requireFeature.test.ts`** + **`idempotencyCleanupCron.test.ts`** — añadido `vi.mock('../lib/prisma.js')` para interceptar el import antes de que `@prisma/client` falle (no generado sin binario disponible en red)
 - 🧪 **Resultado**: 2 suites fallidas → **119 suites, 1.708 tests, todos verde**
-- 🔗 PR: pendiente de push (ver abajo)
+- 🔗 PR: **[#104](https://github.com/Kmanuu/gainora-app/pull/104)**
 
 **Nota sobre estado real**: el proyecto ha avanzado significativamente desde la última actualización de este archivo (2026-05-21). Consulta STATUS_MAIN.md para el estado post-maratón (1.649+ tests, Stripe, Auth, Lab pages, AI everywhere, Verifactu backend).
 
