@@ -53,6 +53,8 @@ interface ClientFormState {
   hasSurcharge: boolean;
 }
 
+type ClientFieldErrors = Partial<Record<'name' | 'taxId' | 'email' | 'phone', string>>;
+
 const EMPTY_FORM: ClientFormState = {
   name: '',
   taxId: '',
@@ -62,6 +64,42 @@ const EMPTY_FORM: ClientFormState = {
   taxRegime: 'NATIONAL',
   hasSurcharge: false,
 };
+
+// Validación de campo individual — reglas de formato básicas (el backend hace la validación completa)
+function validateClientField(
+  field: keyof ClientFieldErrors,
+  value: string,
+  taxRegime: ClientFormState['taxRegime'],
+): string | undefined {
+  const v = value.trim();
+  switch (field) {
+    case 'name':
+      if (!v) return 'El nombre es obligatorio';
+      if (v.length < 2) return 'Mínimo 2 caracteres';
+      return undefined;
+    case 'email':
+      if (!v) return undefined;
+      // RFC 5322 simplificado
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return 'Email no válido';
+      return undefined;
+    case 'taxId': {
+      if (!v) return undefined;
+      // NIF/NIE español: letra o dígito inicial, 7-8 alfanuméricos, termina en letra/dígito
+      const isSpanish = /^[0-9XYZ]\d{7}[A-Z]$/i.test(v) || /^[A-HJ-NP-SUVW]\d{7}[0-9A-J]$/i.test(v);
+      // VAT intracomunitario: 2 letras de país + hasta 12 alfanuméricos
+      const isEuVat = taxRegime === 'EU_INTRA' && /^[A-Z]{2}[A-Z0-9]{2,12}$/i.test(v);
+      if (!isSpanish && !isEuVat) return 'Formato no reconocido (ej. 12345678A, B12345678 o EU: FR12345678)';
+      return undefined;
+    }
+    case 'phone':
+      if (!v) return undefined;
+      // Permite +, dígitos, espacios, guiones — mínimo 7 dígitos en total
+      if (!/^[+\d][\d\s\-().]{5,19}$/.test(v)) return 'Teléfono no válido';
+      return undefined;
+    default:
+      return undefined;
+  }
+}
 
 function clientToForm(c: Client): ClientFormState {
   return {
@@ -92,6 +130,7 @@ export default function ClientsPage() {
   const [form, setForm] = useState<ClientFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<ClientFieldErrors>({});
 
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const canWrite = useCan('client:write');
@@ -121,6 +160,7 @@ export default function ClientsPage() {
     setEditTarget(null);
     setForm(EMPTY_FORM);
     setFormError('');
+    setFieldErrors({});
     setModalOpen(true);
   }
 
@@ -128,6 +168,7 @@ export default function ClientsPage() {
     setEditTarget(c);
     setForm(clientToForm(c));
     setFormError('');
+    setFieldErrors({});
     setModalOpen(true);
     setMenuOpen(null);
   }
@@ -136,12 +177,28 @@ export default function ClientsPage() {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       setForm((prev) => ({ ...prev, [field]: e.target.value }));
       setFormError('');
+      // Limpia el error del campo mientras el usuario escribe (evita frustración)
+      setFieldErrors((prev) => ({ ...prev, [field as keyof ClientFieldErrors]: undefined }));
+    };
+  }
+
+  function handleBlur(field: keyof ClientFieldErrors) {
+    return () => {
+      const error = validateClientField(field, form[field] as string, form.taxRegime);
+      setFieldErrors((prev) => ({ ...prev, [field]: error }));
     };
   }
 
   async function handleSave() {
-    if (!form.name.trim()) {
-      setFormError('El nombre del cliente es obligatorio');
+    // Valida todos los campos con validación inline antes de enviar
+    const validatedFields = (['name', 'email', 'taxId', 'phone'] as const);
+    const errors: ClientFieldErrors = {};
+    for (const field of validatedFields) {
+      const err = validateClientField(field, form[field], form.taxRegime);
+      if (err) errors[field] = err;
+    }
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
       return;
     }
     setSaving(true);
@@ -340,11 +397,40 @@ export default function ClientsPage() {
         }
       >
         <div className="space-y-3">
-          <Input label="Nombre *" type="text" value={form.name} onChange={handleField('name')} />
-          <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
+          <Input
+            label="Nombre *"
+            type="text"
+            value={form.name}
+            onChange={handleField('name')}
+            onBlur={handleBlur('name')}
+            error={fieldErrors.name}
+          />
+          <Input
+            label="NIF / CIF"
+            type="text"
+            value={form.taxId}
+            onChange={handleField('taxId')}
+            onBlur={handleBlur('taxId')}
+            error={fieldErrors.taxId}
+            hint={form.taxRegime === 'EU_INTRA' ? 'Ej. FR12345678901 (prefijo país UE + número)' : undefined}
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Input label="Email" type="email" value={form.email} onChange={handleField('email')} />
-            <Input label="Teléfono" type="tel" value={form.phone} onChange={handleField('phone')} />
+            <Input
+              label="Email"
+              type="email"
+              value={form.email}
+              onChange={handleField('email')}
+              onBlur={handleBlur('email')}
+              error={fieldErrors.email}
+            />
+            <Input
+              label="Teléfono"
+              type="tel"
+              value={form.phone}
+              onChange={handleField('phone')}
+              onBlur={handleBlur('phone')}
+              error={fieldErrors.phone}
+            />
           </div>
           <Textarea
             label="Notas"

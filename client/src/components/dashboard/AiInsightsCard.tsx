@@ -19,6 +19,7 @@ import {
   ChevronDown,
   ChevronUp,
   RefreshCw,
+  type LucideIcon,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 
@@ -59,7 +60,7 @@ interface InsightsResponse {
 // Helpers
 // ---------------------------------------------------------------------------
 
-const INSIGHT_ICON: Record<InsightType, React.ComponentType<{ className?: string }>> = {
+const INSIGHT_ICON: Record<InsightType, LucideIcon> = {
   fiscal: AlertTriangle,
   cashflow: TrendingUp,
   clients: Users,
