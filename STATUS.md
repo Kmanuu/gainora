@@ -2,7 +2,17 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-07-01 — **Routine nocturna · PR #106 abierta · Autosave clientes implementado**
+
+---
+
+## Última Routine: 2026-07-01 (Nightly Auto-Coder)
+
+- **Tarea**: Conectar `useDraftPersistence` al formulario de creación de clientes (Fase 0 — Autosave de borradores)
+- **Archivo**: `client/src/pages/ClientsPage.tsx` (+34 líneas, único archivo modificado)
+- **Comportamiento**: borrador de "Nuevo cliente" persiste en `localStorage` al cerrar el modal; se restaura en la próxima apertura; `DraftStatusIndicator` + botón "Descartar borrador" idéntico al patrón de InvoicesPage
+- **Build**: cliente verde (status 0); server tests no ejecutables localmente (npm install falla por red al descargar Prisma engines — problema ambiental, no de código)
+- **PR**: [#106](https://github.com/Kmanuu/gainora-app/pull/106) — pendiente revisión y merge por Manuel
 
 ---
 
