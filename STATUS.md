@@ -6,6 +6,16 @@
 
 ---
 
+## Última Routine: 2026-07-02 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Validación inline de NIF/CIF/NIE en formularios de cliente (FASE 0)
+- ✅ Creado `client/src/lib/validateNif.ts` — porta el validador AEAT con checksum de `nifCifValidatorFull.ts` del server. Función `nifError(value)` devuelve mensaje legible o undefined.
+- ✅ `NewClientModal.tsx` — campo NIF/CIF valida on-blur, bloquea submit si dígito de control incorrecto.
+- ✅ `ClientsPage.tsx` — mismo patrón en el modal de crear/editar cliente.
+- ✅ 66/66 tests cliente verdes. 0 errores lint ni TS en los 3 archivos modificados.
+- ⚠️  **ALERTA**: CI `build-client` y `lint-client` tienen 19 errores TS y 36 errores ESLint PRE-EXISTENTES (archivos lab/, AiInsightsCard, SearchBox, DashboardPage...) NO introducidos por esta Routine. Ver Issue `#XX` para seguimiento.
+- 🔗 PR: pendiente de número tras push
+
 ## Meta del día (2026-05-21)
 
 🎯 **Audit 303/130 + sello 99.99% completo.** 10 PRs mergeadas (#17–#26). Todos los hallazgos cerrados con código + tests. Trazabilidad visual al usuario implementada. Módulo fiscal con sello de fiabilidad 99.99% **en los 5 criterios**.
