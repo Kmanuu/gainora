@@ -13,8 +13,8 @@
 - ✅ `NewClientModal.tsx` — campo NIF/CIF valida on-blur, bloquea submit si dígito de control incorrecto.
 - ✅ `ClientsPage.tsx` — mismo patrón en el modal de crear/editar cliente.
 - ✅ 66/66 tests cliente verdes. 0 errores lint ni TS en los 3 archivos modificados.
-- ⚠️  **ALERTA**: CI `build-client` y `lint-client` tienen 19 errores TS y 36 errores ESLint PRE-EXISTENTES (archivos lab/, AiInsightsCard, SearchBox, DashboardPage...) NO introducidos por esta Routine. Ver Issue `#XX` para seguimiento.
-- 🔗 PR: pendiente de número tras push
+- ⚠️  **ALERTA**: CI `build-client` y `lint-client` tienen 19 errores TS y 36 errores ESLint PRE-EXISTENTES (archivos lab/, AiInsightsCard, SearchBox, DashboardPage...) NO introducidos por esta Routine. Ver [Issue #107](https://github.com/Kmanuu/gainora-app/issues/107) para opciones.
+- 🔗 PR: [#108](https://github.com/Kmanuu/gainora-app/pull/108)
 
 ## Meta del día (2026-05-21)
 
