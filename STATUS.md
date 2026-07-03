@@ -18,7 +18,7 @@
 ⚠️ **16 errores restantes** (necesitan revisión humana) + **5 errores TypeScript** (build roto pre-existente):
 - 🔴 Issue #109 abierto con label `needs-input` — detalles y opciones documentados
 
-🔗 **PR**: https://github.com/Kmanuu/gainora-app/pull/TBD (ver abajo)
+🔗 **PR**: https://github.com/Kmanuu/gainora-app/pull/110
 
 ---
 
