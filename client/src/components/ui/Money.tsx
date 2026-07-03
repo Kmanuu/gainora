@@ -59,9 +59,7 @@ export function Money({
   );
 }
 
-/**
- * Helper imperativo para casos donde necesitas el texto sin renderizar.
- */
+// eslint-disable-next-line react-refresh/only-export-components
 export function formatMoney(
   value: number,
   options: { decimals?: number; showSymbol?: boolean } = {},

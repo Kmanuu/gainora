@@ -58,7 +58,7 @@ const HISTORY: DocumentVersion<InvoiceDoc>[] = [
 ];
 
 export default function DocumentVersioningLabPage() {
-  const [_selected, setSelected] = useState<string | null>(null);
+  const [, setSelected] = useState<string | null>(null);
   const timeline = useMemo(() => buildTimeline(HISTORY), []);
 
   return (
