@@ -2,7 +2,27 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-07-03 — **Routine nocturna: lint ESLint 36→16 errores (PR abierto)**
+
+---
+
+## Última Routine: 2026-07-03
+
+**Tarea**: Deuda técnica — regresión ESLint en client (36 errores acumulados desde PR #6).
+
+✅ **Reducción 36 → 16 errores** (56%) en 15 archivos:
+- Eliminados imports y variables sin usar (`no-unused-vars`) en 10 archivos
+- Añadidos `eslint-disable` para `react-refresh/only-export-components` en 4 componentes UI (Avatar, Money, NumberInput, TimeAgo)
+- `eslint.config.js` mejorado: `argsIgnorePattern: '^_'` para que el prefijo `_` funcione con parámetros
+
+⚠️ **16 errores restantes** (necesitan revisión humana) + **5 errores TypeScript** (build roto pre-existente):
+- 🔴 Issue #109 abierto con label `needs-input` — detalles y opciones documentados
+
+🔗 **PR**: https://github.com/Kmanuu/gainora-app/pull/TBD (ver abajo)
+
+---
+
+**Última actualización anterior:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
 
 ---
 
