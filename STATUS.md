@@ -10,7 +10,7 @@
 - ✅ `client/src/lib/profitability.test.ts` creado: 21 tests unitarios para `partBreakdown` y `computeProjectMetrics`
 - 🧪 Tests verde: 210 → 231 (+21 en client, ahora 47 client total)
 - 📋 **Hallazgo colateral**: el build de `client` falla con errores TS pre-existentes (no causados por esta Routine) en páginas `lab/*`, `DashboardPage`, `SettingsPage` y otros. Main ya tenía este estado. Se abre como Issues si Manuel quiere prioritizar.
-- 🔗 PR: pendiente de link (ver abajo)
+- 🔗 PR: **[#111](https://github.com/Kmanuu/gainora-app/pull/111)**
 
 ---
 
