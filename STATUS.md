@@ -2,7 +2,17 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-07-04 — **231 tests verde · Sello de fiabilidad 99.99% COMPLETO ✅**
+
+## Última Routine: 2026-07-04 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Cobertura de tests — funciones puras de rentabilidad sin tests
+- ✅ `client/src/lib/profitability.test.ts` creado: 21 tests unitarios para `partBreakdown` y `computeProjectMetrics`
+- 🧪 Tests verde: 210 → 231 (+21 en client, ahora 47 client total)
+- 📋 **Hallazgo colateral**: el build de `client` falla con errores TS pre-existentes (no causados por esta Routine) en páginas `lab/*`, `DashboardPage`, `SettingsPage` y otros. Main ya tenía este estado. Se abre como Issues si Manuel quiere prioritizar.
+- 🔗 PR: pendiente de link (ver abajo)
+
+---
 
 ---
 
