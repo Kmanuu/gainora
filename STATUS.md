@@ -2,6 +2,23 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
+**Última actualización:** 2026-07-05 — **1708 tests server verde · build client verde · Routine nocturna**
+
+## Última Routine: 2026-07-05 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Reparar 2 suites de test fallidas + build client roto (TypeScript)
+- ✅ **Server tests**: 117/119 → 119/119 suites pasando (1708 tests). Causa: `idempotencyCleanupCron.test.ts` y `requireFeature.test.ts` importaban módulos con `prisma` sin mockear, lo que disparaba `env.ts → process.exit(1)`. Fix: `vi.mock('../lib/prisma.js', () => ({ default: {} }))` en ambos test files.
+- ✅ **Client build**: 0 errores TypeScript (de 19 pre-existentes). Fixes:
+  - 6 errores en páginas `/lab/`: imports no usados + prop `size` inexistente en `NumberInput` + cast de tipo + parámetro sin usar
+  - `executiveSummary.ts`: función `round2` sin usar
+  - `irpfOptimizer.ts`: variables `acc` y `year` sin usar
+  - `FiscalCalculatorsBlock.tsx`, `DevComponentsPage.tsx`, `InvoicesPage.tsx`: imports/estado sin usar
+  - `SearchBox.tsx`: `size` prop colisionaba con `InputHTMLAttributes` (faltaba `'size'` en `Omit`)
+  - `AiInsightsCard.tsx`, `InvoiceAiReviewPanel.tsx`: `React.ComponentType` sin `style`/`strokeWidth`
+  - `CollectionsHealth` type: faltaban `overdueAmount?`/`overdueCount?` usados en DashboardPage
+  - `MeResponse.tenant`: faltaba `activeClientsCount?` usado en SettingsPage
+- 🔗 PR: pendiente (ver abajo)
+
 **Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
 
 ---
