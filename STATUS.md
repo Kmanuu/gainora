@@ -17,7 +17,7 @@
   - `AiInsightsCard.tsx`, `InvoiceAiReviewPanel.tsx`: `React.ComponentType` sin `style`/`strokeWidth`
   - `CollectionsHealth` type: faltaban `overdueAmount?`/`overdueCount?` usados en DashboardPage
   - `MeResponse.tenant`: faltaba `activeClientsCount?` usado en SettingsPage
-- 🔗 PR: pendiente (ver abajo)
+- 🔗 PR: **[#112](https://github.com/Kmanuu/gainora-app/pull/112)**
 
 **Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
 
