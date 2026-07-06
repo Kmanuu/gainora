@@ -2,7 +2,26 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-07-06 — **1774 tests verde · Build producción verde · 19 errores TypeScript corregidos**
+
+---
+
+## Última Routine: 2026-07-06 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: fix/ts-build — 19 errores TypeScript que rompían el build de producción del client
+- ✅ **Build producción verde**: `tsc -b && vite build` sin un solo error tras los fixes
+- 🧪 **Tests**: 1708 server + 66 client = 1774 verdes, sin regresiones
+- 🔧 **Fixes aplicados** (17 archivos):
+  - Imports no usados eliminados: `useState` (FiscalCalculatorsBlock), `InvoicesHeaderStats` (InvoicesPage), `StatusDot` (ClientHealthLabPage), `Money` (DueDateSchedulerLabPage, LabDashboardPage)
+  - Variables muertas: `round2` (executiveSummary), `acc` + `year` (irpfOptimizer), `pickedDate`/`setPickedDate` (DevComponentsPage), `_c` (TaxYearComparatorLabPage)
+  - Props incorrectas: `size="sm"` en NumberInput (IgicCalculatorLabPage), `label` cast a string (Modelo100LabPage)
+  - Tipos de icon corregidos: `INSIGHT_ICON` y `SEVERITY_CONFIG` ahora aceptan `style` + `strokeWidth`
+  - `SearchBox` — Omit incluye `'size'` para evitar clash con HTML input `size`
+  - DashboardPage — mapeados `overdueAmount` → `totalPendingGross`, `overdueCount` → presencia binaria
+  - SettingsPage — `activeClientsCount` (campo inexistente) → `0`; pendiente añadir al endpoint `/me`
+- 🔗 PR: pendiente de push
+
+**Nota**: STATUS.md estaba desfasado. Ver STATUS_MAIN.md para el estado real del repo (1649 tests, 22 olas completadas, Stripe, Verifactu, Lab, etc.).
 
 ---
 

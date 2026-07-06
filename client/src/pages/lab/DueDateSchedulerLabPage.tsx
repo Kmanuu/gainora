@@ -2,7 +2,6 @@ import { useState, useMemo } from 'react';
 import LabPageShell from './LabPageShell';
 import { recommendIssueDate } from '@/lib/insights/dueDateScheduler';
 import NumberInput from '@/components/ui/NumberInput';
-import { Money } from '@/components/ui/Money';
 import KpiTrend from '@/components/ui/KpiTrend';
 import Pill from '@/components/ui/Pill';
 import { CheckCircle2, XCircle } from 'lucide-react';
