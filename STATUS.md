@@ -19,7 +19,7 @@
   - `SearchBox` — Omit incluye `'size'` para evitar clash con HTML input `size`
   - DashboardPage — mapeados `overdueAmount` → `totalPendingGross`, `overdueCount` → presencia binaria
   - SettingsPage — `activeClientsCount` (campo inexistente) → `0`; pendiente añadir al endpoint `/me`
-- 🔗 PR: pendiente de push
+- 🔗 PR: **[#113](https://github.com/Kmanuu/gainora-app/pull/113)**
 
 **Nota**: STATUS.md estaba desfasado. Ver STATUS_MAIN.md para el estado real del repo (1649 tests, 22 olas completadas, Stripe, Verifactu, Lab, etc.).
 
