@@ -4,6 +4,7 @@
 // Humaniza fechas pasadas (y futuras) en castellano. Auto-actualiza cada
 // minuto si está montado. Acepta Date o ISO string.
 // ============================================================================
+/* eslint-disable react-refresh/only-export-components */
 
 import { useEffect, useState, type CSSProperties } from 'react';
 

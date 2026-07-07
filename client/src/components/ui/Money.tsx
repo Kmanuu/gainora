@@ -7,6 +7,7 @@
 //
 // Uso: <Money value={1234.56} /> → "1.234,56€" con dígitos monoespaciados.
 // ============================================================================
+/* eslint-disable react-refresh/only-export-components */
 
 import { type CSSProperties } from 'react';
 

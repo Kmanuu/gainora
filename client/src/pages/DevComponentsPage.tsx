@@ -56,8 +56,18 @@ export default function DevComponentsPage() {
   const [exportActive, setExportActive] = useState<string>('csv');
   const [searchValue, setSearchValue] = useState('');
   const [comboValue, setComboValue] = useState<string | null>(null);
-  const [pickedDate, setPickedDate] = useState('2026-05-25');
   const { toast } = useToast();
+
+  // eslint-disable-next-line react-hooks/purity
+  const now = Date.now();
+  const timeAgoExamples = [
+    { label: 'Hace 30s', date: new Date(now - 30_000) },
+    { label: 'Hace 5 min', date: new Date(now - 5 * 60_000) },
+    { label: 'Hace 3 horas', date: new Date(now - 3 * 3600_000) },
+    { label: 'Ayer', date: new Date(now - 24 * 3600_000) },
+    { label: 'Mañana', date: new Date(now + 24 * 3600_000) },
+    { label: 'En 30 días', date: new Date(now + 30 * 24 * 3600_000) },
+  ];
 
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-6 lg:py-8 max-w-[1100px] mx-auto space-y-10">
@@ -581,14 +591,7 @@ export default function DevComponentsPage() {
         desc="ahora, hace X min/h/d/mes/año. Auto-refresca cada minuto."
       >
         <div className="space-y-1.5 text-[13.5px] max-w-[400px]">
-          {[
-            { label: 'Hace 30s', date: new Date(Date.now() - 30_000) },
-            { label: 'Hace 5 min', date: new Date(Date.now() - 5 * 60_000) },
-            { label: 'Hace 3 horas', date: new Date(Date.now() - 3 * 3600_000) },
-            { label: 'Ayer', date: new Date(Date.now() - 24 * 3600_000) },
-            { label: 'Mañana', date: new Date(Date.now() + 24 * 3600_000) },
-            { label: 'En 30 días', date: new Date(Date.now() + 30 * 24 * 3600_000) },
-          ].map((row, i) => (
+          {timeAgoExamples.map((row, i) => (
             <div key={i} className="flex justify-between">
               <span className="text-[var(--color-text-tertiary)]">{row.label}:</span>
               <TimeAgo date={row.date} />
