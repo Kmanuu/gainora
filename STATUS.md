@@ -2,7 +2,7 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-07-07 — **Última Routine: lint client 36→0 errores · PR #27 abierta**
+**Última actualización:** 2026-07-07 — **Última Routine: lint client 36→0 errores · PR #114 abierta**
 
 ---
 
@@ -16,7 +16,7 @@
 - **Resultado**: 0 errores (de 36). Job `lint-client` del CI debería pasar.
 - **1 bug real corregido**: `AiInsightsCard` tenía `useState` después de early returns (viola rules-of-hooks).
 - **Errores TypeScript preexistentes**: el `build-client` CI sigue roto por TS errors en DashboardPage, SettingsPage, SearchBox y algunos lab — NO introducidos por este PR, pendiente fix independiente.
-- **PR**: #27 (pendiente revisión y merge de Manuel)
+- **PR**: [#114](https://github.com/Kmanuu/gainora-app/pull/114) (pendiente revisión y merge de Manuel)
 
 ## En curso
 
