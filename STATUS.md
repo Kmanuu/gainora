@@ -2,13 +2,21 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-07-07 — **Última Routine: lint client 36→0 errores · PR #27 abierta**
 
 ---
 
 ## Meta del día (2026-05-21)
 
 🎯 **Audit 303/130 + sello 99.99% completo.** 10 PRs mergeadas (#17–#26). Todos los hallazgos cerrados con código + tests. Trazabilidad visual al usuario implementada. Módulo fiscal con sello de fiabilidad 99.99% **en los 5 criterios**.
+
+## Última Routine: 2026-07-07 (Nightly Auto-Coder)
+
+- **Tarea**: fix lint client — regresión de 36 errores ESLint tras features recientes
+- **Resultado**: 0 errores (de 36). Job `lint-client` del CI debería pasar.
+- **1 bug real corregido**: `AiInsightsCard` tenía `useState` después de early returns (viola rules-of-hooks).
+- **Errores TypeScript preexistentes**: el `build-client` CI sigue roto por TS errors en DashboardPage, SettingsPage, SearchBox y algunos lab — NO introducidos por este PR, pendiente fix independiente.
+- **PR**: #27 (pendiente revisión y merge de Manuel)
 
 ## En curso
 
