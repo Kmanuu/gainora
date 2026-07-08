@@ -36,7 +36,6 @@ import { useConfirm } from '@/components/ui/ConfirmDialog';
 import VoidInvoiceDialog, {
   type RectificationReason,
 } from '@/components/invoices/VoidInvoiceDialog';
-import InvoicesHeaderStats from '@/components/invoices/InvoicesHeaderStats';
 import InvoiceAiReviewPanel from '@/components/invoices/InvoiceAiReviewPanel';
 import { useDraftPersistence } from '@/hooks/useDraftPersistence';
 import DraftStatusIndicator from '@/components/ui/DraftStatusIndicator';
@@ -338,6 +337,7 @@ function InvoicesAiCoach({ invoices }: { invoices: Invoice[] }) {
   useEffect(() => {
     if (dismissed || invoices.length === 0 || fetched.current) return;
     fetched.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
 
     const today = new Date().toISOString().slice(0, 10);
