@@ -399,6 +399,13 @@ export default function ContractDetailPage() {
                     index={i}
                     onMark={() => setMarkTarget(p)}
                     onRegenerate={async () => {
+                      const ok = await confirm({
+                        title: '¿Regenerar pago?',
+                        message: 'Se actualizará el importe al precio actual del contrato. El dato original se perderá.',
+                        confirmText: 'Regenerar',
+                        variant: 'danger',
+                      });
+                      if (!ok) return;
                       try {
                         await api.post(`/v1/payments/${p.id}/regenerate`, {});
                         toast('success', 'Pago regenerado con el precio actual');

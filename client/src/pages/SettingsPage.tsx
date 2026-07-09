@@ -1065,6 +1065,12 @@ function TeamSection() {
   }, [load]);
 
   async function changeRole(u: TeamUser, role: TeamUser['role']) {
+    const ok = await confirm({
+      title: `¿Cambiar rol de ${u.fullName}?`,
+      message: `Se cambiará a "${TEAM_ROLE_LABEL[role] ?? role}". Los permisos se aplican de inmediato.`,
+      confirmText: 'Cambiar rol',
+    });
+    if (!ok) return;
     try {
       await api.patch(`/v1/team/${u.id}`, { role });
       toast('success', `Rol de ${u.fullName} actualizado a ${role}`);
@@ -1075,6 +1081,15 @@ function TeamSection() {
   }
 
   async function toggleActive(u: TeamUser) {
+    const ok = await confirm({
+      title: u.isActive ? `¿Desactivar a ${u.fullName}?` : `¿Activar a ${u.fullName}?`,
+      message: u.isActive
+        ? 'Perderá el acceso al workspace de forma inmediata.'
+        : 'Recuperará el acceso al workspace.',
+      confirmText: u.isActive ? 'Desactivar' : 'Activar',
+      variant: u.isActive ? 'danger' : 'primary',
+    });
+    if (!ok) return;
     try {
       await api.patch(`/v1/team/${u.id}`, { isActive: !u.isActive });
       toast('success', `${u.fullName} ${!u.isActive ? 'activado' : 'desactivado'}`);

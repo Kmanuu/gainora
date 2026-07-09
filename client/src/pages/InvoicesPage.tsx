@@ -146,6 +146,13 @@ export default function InvoicesPage() {
 
   async function issueInvoice(inv: Invoice) {
     setMenuOpen(null);
+    const ok = await confirm({
+      title: '¿Emitir factura?',
+      message: 'Se asignará un número correlativo definitivo. Esta acción no se puede deshacer.',
+      confirmText: 'Emitir',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       await api.post(`/v1/invoices/${inv.id}/issue`, {});
       toast('success', 'Factura emitida');
