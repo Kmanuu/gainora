@@ -103,7 +103,7 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
   - `ContractDetailPage.tsx` — regenerar pago (sobreescribe importe guardado)
   - `SettingsPage.tsx` — cambiar rol de miembro del equipo
   - `SettingsPage.tsx` — desactivar/activar usuario del workspace
-- 🔗 PR: **abierto tras el push** (ver abajo)
+- 🔗 PR: **[#116](https://github.com/Kmanuu/gainora-app/pull/116)**
 - 📦 No hay ítems AUTO_SAFE pendientes — próximo ítem Fase 0: validación inline en formularios o autosave de borradores (requieren sesión interactiva para decidir alcance)
 
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
