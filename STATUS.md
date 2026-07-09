@@ -95,6 +95,17 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
 - 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
 
+## Última Routine: 2026-07-09 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Confirmaciones en acciones destructivas (BACKLOG Fase 0)
+- ✅ **4 gaps cerrados** con `useConfirm` ya disponible en el scope de cada función:
+  - `InvoicesPage.tsx` — emitir factura (irreversible: asigna nº correlativo legal)
+  - `ContractDetailPage.tsx` — regenerar pago (sobreescribe importe guardado)
+  - `SettingsPage.tsx` — cambiar rol de miembro del equipo
+  - `SettingsPage.tsx` — desactivar/activar usuario del workspace
+- 🔗 PR: **abierto tras el push** (ver abajo)
+- 📦 No hay ítems AUTO_SAFE pendientes — próximo ítem Fase 0: validación inline en formularios o autosave de borradores (requieren sesión interactiva para decidir alcance)
+
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
 - 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client
