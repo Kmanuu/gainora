@@ -2,7 +2,7 @@
 // ClientsPage.tsx — CRUD de clientes (la cartera del tenant)
 // ============================================================================
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   Plus,
   Users,
@@ -20,7 +20,9 @@ import {
   TrendingUp,
   TrendingDown,
   Minus,
+  CheckCircle2,
 } from 'lucide-react';
+import { validateNif } from '@/lib/insights/nifCifValidatorFull';
 import clsx from 'clsx';
 import { api } from '@/lib/api';
 import type { Client } from '@/types';
@@ -95,6 +97,16 @@ export default function ClientsPage() {
 
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const canWrite = useCan('client:write');
+
+  // Validación inline del NIF/CIF mientras el usuario escribe. Solo para
+  // clientes nacionales (NATIONAL): los europeos/extracomunitarios usan
+  // formatos de VAT distintos que este validador no cubre.
+  const taxIdValidation = useMemo(() => {
+    if (form.taxRegime !== 'NATIONAL') return null;
+    const clean = form.taxId.replace(/[\s-.]/g, '');
+    if (clean.length < 9) return null;
+    return validateNif(form.taxId);
+  }, [form.taxId, form.taxRegime]);
 
   const load = useCallback((silent = false) => {
     if (!silent) setLoading(true);
@@ -341,7 +353,26 @@ export default function ClientsPage() {
       >
         <div className="space-y-3">
           <Input label="Nombre *" type="text" value={form.name} onChange={handleField('name')} />
-          <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
+          <Input
+            label="NIF / CIF"
+            type="text"
+            value={form.taxId}
+            onChange={handleField('taxId')}
+            icon={
+              taxIdValidation != null ? (
+                taxIdValidation.isValid ? (
+                  <CheckCircle2 className="w-4 h-4 text-[var(--color-green)]" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 text-[var(--color-orange)]" />
+                )
+              ) : undefined
+            }
+            error={
+              taxIdValidation && !taxIdValidation.isValid
+                ? 'Dígito de control incorrecto'
+                : undefined
+            }
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Email" type="email" value={form.email} onChange={handleField('email')} />
             <Input label="Teléfono" type="tel" value={form.phone} onChange={handleField('phone')} />
