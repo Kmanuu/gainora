@@ -2,7 +2,21 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-07-10 (Nightly Auto-Coder) — **PR #117 abierto · Regresión de lint CI descubierta (issue #118)**
+
+---
+
+## Routine 2026-07-10 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Fase 0 — Validación inline NIF/CIF en formulario de clientes
+- ✅ `client/src/pages/ClientsPage.tsx` modificado: integra `validateNif` (ya existente en `nifCifValidatorFull.ts`) en el campo NIF/CIF del modal alta/edición
+  - CheckCircle2 verde cuando el checksum es correcto
+  - AlertCircle naranja + "Dígito de control incorrecto" cuando la longitud es ≥9 pero el dígito falla
+  - Solo para régimen NATIONAL (los EU/extracomunitarios usan formatos de VAT distintos)
+  - Validación informativa, no bloqueante
+- ⚠️ **Regresión CI descubierta**: commits anteriores directos a `main` dejaron 36 errores de lint en ~20 ficheros (lab pages, insights, componentes UI). El PR #117 es limpio (0 nuevos errores) pero el check `lint-client` fallará por los pre-existentes.
+- 🔗 **PR abierto**: [#117](https://github.com/Kmanuu/gainora-app/pull/117) — feat(client): validación inline NIF/CIF en formulario de clientes
+- 🐛 **Issue abierto**: [#118](https://github.com/Kmanuu/gainora-app/issues/118) — fix(ci): 36 errores de lint pre-existentes bloquean todos los PRs futuros
 
 ---
 
@@ -74,7 +88,7 @@ Las 5 visiones debatieron 3 opciones (A=todo Q emisión / B=todo Q original / C=
 
 ## PRs abiertas
 
-Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
+- 🔄 **#117** feat(client): validación inline NIF/CIF en formulario de clientes (rama `claude/auto-2026-07-10-1`) — esperando fix lint CI (#118) para poder mergear
 
 ## Métricas finales del día
 
