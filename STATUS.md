@@ -101,7 +101,7 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - ✅ `ClientsPage.tsx`: extendido `useDraftPersistence` + `DraftStatusIndicator` al modal "Nuevo cliente" siguiendo el patrón ya implementado en `InvoicesPage.tsx`.
 - ✅ Solo activo al crear (no al editar), `isMeaningful` cuando hay nombre, limpieza automática al guardar o al hacer clic en "Descartar borrador".
 - 🧪 **Tests server**: 1696 verde (2 suites sin tests por env vars ausentes — preexistente, no regresión)
-- 🔗 PR: enlace pendiente (ver PR abierta en rama `claude/auto-2026-07-11-1`)
+- 🔗 PR: **[#119](https://github.com/Kmanuu/gainora-app/pull/119)**
 
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
