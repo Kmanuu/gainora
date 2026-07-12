@@ -56,7 +56,6 @@ export default function DevComponentsPage() {
   const [exportActive, setExportActive] = useState<string>('csv');
   const [searchValue, setSearchValue] = useState('');
   const [comboValue, setComboValue] = useState<string | null>(null);
-  const [pickedDate, setPickedDate] = useState('2026-05-25');
   const { toast } = useToast();
 
   return (

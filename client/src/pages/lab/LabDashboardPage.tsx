@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import LabPageShell from './LabPageShell';
 import { buildExecutiveSummary } from '@/lib/insights/executiveSummary';
-import { Money } from '@/components/ui/Money';
 import KpiTrend from '@/components/ui/KpiTrend';
 import Banner from '@/components/ui/Banner';
 import ProgressDonut from '@/components/ui/ProgressDonut';

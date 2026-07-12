@@ -1,4 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
+
+// requireFeature.ts importa prisma en scope aunque los tests inyectan su
+// propio planResolver. Sin este mock, el import dispara validación de env.
+vi.mock('../lib/prisma.js', () => ({ default: {} }));
+
 import { requireFeature, type ResolvedPlan, type PlanResolver } from './requireFeature';
 import type { Request, Response, NextFunction } from 'express';
 import type { Plan } from '../../../shared/features';

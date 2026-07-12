@@ -1,4 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
+
+// El módulo importa prisma en scope (para startIdempotencyCleanupCron).
+// Los tests usan DI y nunca tocan la BD, pero sin este mock el import de
+// prisma.ts dispara la validación de env → process.exit(1).
+vi.mock('../lib/prisma.js', () => ({ default: {} }));
+
 import { purgeExpiredIdempotencyKeys } from './idempotencyCleanupCron';
 
 describe('purgeExpiredIdempotencyKeys', () => {

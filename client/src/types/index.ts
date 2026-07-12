@@ -406,6 +406,10 @@ export interface CollectionsHealth {
   };
   totalPendingGross: number;
   totalPendingNet: number;
+  /** Importe total de cobros vencidos (pendientes). Pendiente de que backend lo exponga. */
+  overdueAmount?: number;
+  /** Número de cobros vencidos. Pendiente de que backend lo exponga. */
+  overdueCount?: number;
 }
 
 export type DashboardRangeKey = 'week' | 'month' | 'quarter' | 'year' | 'custom';
