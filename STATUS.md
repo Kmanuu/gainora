@@ -95,6 +95,19 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
 - 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
 
+## Última Routine: 2026-07-12 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Deuda técnica — 2 suites server fallando + errores TS preexistentes en client
+- ✅ Server: 117 → **119 suites verdes**, 1696 → **1708 tests**
+  - `idempotencyCleanupCron.test.ts` y `requireFeature.test.ts` añaden `vi.mock('../lib/prisma.js')` para evitar que el import de prisma dispare `env.ts → process.exit(1)` cuando no hay DATABASE_URL en el entorno de test
+- ✅ Client: **18 errores TS → 0**, build `✓ en 673ms`
+  - TS6133: 10 imports y variables sin uso eliminados
+  - TS2339: `overdueAmount?`/`overdueCount?` añadidos a `CollectionsHealth`; `activeClientsCount?` al tipo Tenant local
+  - TS2322: `size="sm"` eliminado de `IgicCalculatorLabPage`; cast `as string` en `Modelo100LabPage`
+  - TS2769: tipos de icono ampliados con `style` y `strokeWidth` en `AiInsightsCard` e `InvoiceAiReviewPanel`
+  - TS2430: `SearchBox` omite `size` del tipo HTML base para evitar conflicto `number` vs `'sm'|'md'`
+- 🔗 PR: **[#120](https://github.com/Kmanuu/gainora-app/pull/120)**
+
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
 - 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client
