@@ -2,7 +2,7 @@
 // ClientsPage.tsx — CRUD de clientes (la cartera del tenant)
 // ============================================================================
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   Plus,
   Users,
@@ -36,6 +36,7 @@ import DemoBadge from '@/components/ui/DemoBadge';
 import { useToast } from '@/components/ui/Toast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { useCan } from '@/hooks/useCan';
+import { validateNif } from '@/lib/insights/nifCifValidatorFull';
 import ClientsHeaderStats from '@/components/clients/ClientsHeaderStats';
 import ClientStatusPill from '@/components/clients/ClientStatusPill';
 
@@ -197,6 +198,13 @@ export default function ClientsPage() {
     }
   }
 
+  const taxIdValidation = useMemo(() => {
+    if (!form.taxId.trim()) return null;
+    const result = validateNif(form.taxId);
+    if (result.cleaned.length < 9) return null;
+    return result;
+  }, [form.taxId]);
+
   const visible = clients.filter((c) => {
     if (!search) return true;
     const q = search.toLowerCase();
@@ -341,7 +349,24 @@ export default function ClientsPage() {
       >
         <div className="space-y-3">
           <Input label="Nombre *" type="text" value={form.name} onChange={handleField('name')} />
-          <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
+          <Input
+            label="NIF / CIF"
+            type="text"
+            value={form.taxId}
+            onChange={handleField('taxId')}
+            error={
+              taxIdValidation && !taxIdValidation.isValid
+                ? 'NIF / CIF no válido, revísalo'
+                : undefined
+            }
+            hint={
+              taxIdValidation?.isValid
+                ? `${taxIdValidation.type} válido`
+                : !form.taxId.trim()
+                  ? 'Opcional. Necesario para facturación legal.'
+                  : undefined
+            }
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Email" type="email" value={form.email} onChange={handleField('email')} />
             <Input label="Teléfono" type="tel" value={form.phone} onChange={handleField('phone')} />
