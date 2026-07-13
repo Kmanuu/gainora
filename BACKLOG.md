@@ -42,17 +42,18 @@ Antes que NADA del roadmap ambicioso.
 - [x] ~~Surfacing UI: "ver desglose" del 303/130~~ → PRs #25 (backend) + #26 (frontend)
 - [x] ~~**Sello de fiabilidad 99.99%** sobre el módulo fiscal~~ → **CONCEDIDO** 2026-05-21 (5/5 criterios)
 - [x] ~~Mensajes de error humanos~~ → PR #3 (errorHandler + traducción Prisma + referencias correlables)
-- [ ] Validación inline en formularios mientras se escribe
+- [~] Validación inline en formularios mientras se escribe → **Parcial**: NIF/CIF en ClientsPage + NewClientModal (PR esta noche). Pendiente: email, IBAN, otros campos
 - [ ] Autosave de borradores
-- [ ] Confirmaciones en acciones destructivas
+- [x] ~~Confirmaciones en acciones destructivas~~ → Implementado en todas las páginas (delete + void + wipe). Audit 2026-07-13.
 
 ### Deuda técnica del setup (a sacar de soft-fail)
 
-- [ ] Arreglar los 19 errores ESLint del client (unused-vars, setState in effect, react-refresh)
-- [ ] Configurar `webServer` en `playwright.config.ts` para que E2E arranque server+client en CI
-- [ ] Añadir Vitest config al client (tests unitarios) + primeros tests
-- [ ] Quitar `continue-on-error` del job de lint cuando estén los 0 errores
-- [ ] Quitar `continue-on-error` del job de E2E cuando los tests pasen
+- [x] ~~Arreglar los 19 errores ESLint del client~~ → **0 errores** (PRs #4 + #6)
+- [x] ~~Configurar `webServer` en `playwright.config.ts`~~ → PR #9
+- [x] ~~Añadir Vitest config al client (tests unitarios)~~ → PR #8
+- [x] ~~Quitar `continue-on-error` del job de lint~~ → PR #6
+- [x] ~~Quitar `continue-on-error` del job de E2E~~ → PR #13
+- [ ] **[NUEVA DEUDA]** Arreglar ~18 errores TypeScript en build client — archivos de insights/lab/AI añadidos recientemente tienen TS2769, TS2339, TS6133. `npm run build` falla en local (exit 2). CI también afectado. Archivos: `AiInsightsCard`, `InvoiceAiReviewPanel`, `DashboardPage`, `SettingsPage`, `SearchBox`, varios labs. AUTO_SAFE.
 
 ---
 
