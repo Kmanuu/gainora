@@ -101,7 +101,7 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - ✅ `validateNif` (ya existía en `nifCifValidatorFull.ts`) conectado a `ClientsPage` y `NewClientModal`
 - ��� **Deuda descubierta**: ~18 errores TypeScript pre-existentes en `npm run build` — archivos AI/lab/insights. `AiInsightsCard`, `InvoiceAiReviewPanel`, `DashboardPage`, `SettingsPage`, `SearchBox`. CI build-client probablemente rojo. Anotado en BACKLOG como nueva deuda AUTO_SAFE.
 - 📋 BACKLOG.md sincronizado: deuda técnica del setup marcada como [x], confirmaciones destructivas auditadas y marcadas como [x].
-- 🔗 **PR abierta**: pendiente de crear
+- 🔗 **PR abierta**: [#121 feat(clients): validación inline NIF/CIF](https://github.com/Kmanuu/gainora-app/pull/121)
 - ⚠️ **Para Manuel**: hay ~18 errores TS en el build del cliente que no vienen de esta routine (todos en archivos no tocados). Necesita revisión y fix antes de que CI quede verde.
 
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
