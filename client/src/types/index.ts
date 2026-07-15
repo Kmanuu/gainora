@@ -406,6 +406,9 @@ export interface CollectionsHealth {
   };
   totalPendingGross: number;
   totalPendingNet: number;
+  /** Campos que el backend puede añadir en el futuro; frontend usa ?? 0. */
+  overdueAmount?: number;
+  overdueCount?: number;
 }
 
 export type DashboardRangeKey = 'week' | 'month' | 'quarter' | 'year' | 'custom';

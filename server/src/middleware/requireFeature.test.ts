@@ -1,5 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
 import { requireFeature, type ResolvedPlan, type PlanResolver } from './requireFeature';
+
+// requireFeature.ts importa prisma al nivel del módulo para defaultPlanResolver.
+// Los tests nunca usan defaultPlanResolver (inyectan planResolver), así que
+// mockear prisma evita arrancar el cliente real sin DATABASE_URL.
+vi.mock('../lib/prisma.js', () => ({ default: {} }));
 import type { Request, Response, NextFunction } from 'express';
 import type { Plan } from '../../../shared/features';
 

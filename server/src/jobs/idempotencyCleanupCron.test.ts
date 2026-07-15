@@ -1,6 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
 import { purgeExpiredIdempotencyKeys } from './idempotencyCleanupCron';
 
+// idempotencyCleanupCron.ts importa prisma al nivel del módulo para el cron
+// productivo. purgeExpiredIdempotencyKeys usa inyección de dependencias, así
+// que mockear prisma evita inicializar el cliente real sin DATABASE_URL.
+vi.mock('../lib/prisma.js', () => ({ default: {} }));
+
 describe('purgeExpiredIdempotencyKeys', () => {
   it('invoca deleteExpired con el now actual y devuelve el conteo', async () => {
     const now = new Date('2026-05-25T12:00:00Z');
