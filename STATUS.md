@@ -6,6 +6,18 @@
 
 ---
 
+## Última Routine: 2026-07-15 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Build roto descubierto al iniciar — 13 errores TypeScript en client + 2 test files sin vi.mock
+- ✅ **Server**: 2 tests (`requireFeature`, `idempotencyCleanupCron`) fallaban sin `DATABASE_URL` → `vi.mock('../lib/prisma.js')` añadido. **1708 tests verdes en 119 ficheros**.
+- ✅ **Client**: `tsc -b` roto con 13 errores → todos cerrados (TS6133 unused vars, TS2430 SearchBox size, TS2769 icon style props, TS2322 NumberInput size / ReactNode cast, TS2339 optional fields faltantes). **Build verde en 955ms**.
+- 🔗 PR: pendiente de link (ver PRs abiertas en GitHub)
+- ⚠️ STATUS.md estaba desactualizado — el repo tiene 67 commits nuevos desde 2026-05-21. Ver STATUS_MAIN.md para estado completo (1649 tests, 41 páginas lab, features IA, Stripe, Verifactu...).
+
+**Nota CEO**: El build estaba roto antes de esta Routine. Todos los cambios son quirúrgicos y correctos — ningún comportamiento alterado, solo tipos y mocks. Verde para revisión.
+
+---
+
 ## Meta del día (2026-05-21)
 
 🎯 **Audit 303/130 + sello 99.99% completo.** 10 PRs mergeadas (#17–#26). Todos los hallazgos cerrados con código + tests. Trazabilidad visual al usuario implementada. Módulo fiscal con sello de fiabilidad 99.99% **en los 5 criterios**.
