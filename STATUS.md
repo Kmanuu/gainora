@@ -2,7 +2,23 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-07-17 — **210 tests verde · Sello 99.99% COMPLETO ✅ · PR #27 en revisión**
+
+---
+
+## Última Routine: 2026-07-17 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Validación inline NIF/CIF en formularios de cliente (Fase 0)
+- ✅ `validateNif()` (ya existente en `nifCifValidatorFull.ts`) conectado a `ClientsPage.tsx` y `NewClientModal.tsx`
+- ✅ Error inline al salir del campo (onBlur) si formato o dígito de control son incorrectos
+- ✅ Bloqueo también en submit para evitar guardar un NIF inválido
+- ✅ Hint "Opcional. Necesario para facturación legal." se mantiene si no hay error
+- ✅ 0 errores TS nuevos introducidos (confirmado con diff antes/después)
+- 🔗 PR: **[#27](https://github.com/Kmanuu/gainora-app/pull/27)** — pendiente revisión y merge del CEO
+
+### Nota sobre el build del client
+
+`npm run build` (tsc -b) falla con ~18 errores TS pre-existentes en archivos no relacionados (`DashboardPage`, `InvoiceAiReviewPanel`, `SearchBox`, etc.). Estos existían antes de esta Routine. Se recomienda abrirlos como tarea en el backlog para una próxima Routine de deuda técnica.
 
 ---
 
