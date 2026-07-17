@@ -2,7 +2,7 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-07-17 — **210 tests verde · Sello 99.99% COMPLETO ✅ · PR #27 en revisión**
+**Última actualización:** 2026-07-17 — **210 tests verde · Sello 99.99% COMPLETO ✅ · PR #125 en revisión**
 
 ---
 
@@ -14,7 +14,7 @@
 - ✅ Bloqueo también en submit para evitar guardar un NIF inválido
 - ✅ Hint "Opcional. Necesario para facturación legal." se mantiene si no hay error
 - ✅ 0 errores TS nuevos introducidos (confirmado con diff antes/después)
-- 🔗 PR: **[#27](https://github.com/Kmanuu/gainora-app/pull/27)** — pendiente revisión y merge del CEO
+- 🔗 PR: **[#125](https://github.com/Kmanuu/gainora-app/pull/125)** — pendiente revisión y merge del CEO
 
 ### Nota sobre el build del client
 
