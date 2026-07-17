@@ -38,6 +38,7 @@ import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { useCan } from '@/hooks/useCan';
 import ClientsHeaderStats from '@/components/clients/ClientsHeaderStats';
 import ClientStatusPill from '@/components/clients/ClientStatusPill';
+import { validateNif } from '@/lib/insights/nifCifValidatorFull';
 
 // ---------------------------------------------------------------------------
 // Formulario
@@ -92,6 +93,7 @@ export default function ClientsPage() {
   const [form, setForm] = useState<ClientFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [taxIdError, setTaxIdError] = useState('');
 
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const canWrite = useCan('client:write');
@@ -121,6 +123,7 @@ export default function ClientsPage() {
     setEditTarget(null);
     setForm(EMPTY_FORM);
     setFormError('');
+    setTaxIdError('');
     setModalOpen(true);
   }
 
@@ -128,6 +131,7 @@ export default function ClientsPage() {
     setEditTarget(c);
     setForm(clientToForm(c));
     setFormError('');
+    setTaxIdError('');
     setModalOpen(true);
     setMenuOpen(null);
   }
@@ -136,13 +140,40 @@ export default function ClientsPage() {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       setForm((prev) => ({ ...prev, [field]: e.target.value }));
       setFormError('');
+      if (field === 'taxId') setTaxIdError('');
     };
+  }
+
+  function handleTaxIdBlur() {
+    const val = form.taxId.trim();
+    if (!val) { setTaxIdError(''); return; }
+    const result = validateNif(val);
+    if (!result.isValid) {
+      setTaxIdError(
+        result.type === 'INVALID'
+          ? 'Formato no reconocido. Ej: NIF 12345678A · NIE X1234567A · CIF A1234567B'
+          : 'El dígito de control no es correcto',
+      );
+    } else {
+      setTaxIdError('');
+    }
   }
 
   async function handleSave() {
     if (!form.name.trim()) {
       setFormError('El nombre del cliente es obligatorio');
       return;
+    }
+    if (form.taxId.trim()) {
+      const nifResult = validateNif(form.taxId.trim());
+      if (!nifResult.isValid) {
+        setTaxIdError(
+          nifResult.type === 'INVALID'
+            ? 'Formato no reconocido. Ej: NIF 12345678A · NIE X1234567A · CIF A1234567B'
+            : 'El dígito de control no es correcto',
+        );
+        return;
+      }
     }
     setSaving(true);
     setFormError('');
@@ -341,7 +372,15 @@ export default function ClientsPage() {
       >
         <div className="space-y-3">
           <Input label="Nombre *" type="text" value={form.name} onChange={handleField('name')} />
-          <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
+          <Input
+            label="NIF / CIF"
+            type="text"
+            value={form.taxId}
+            onChange={handleField('taxId')}
+            onBlur={handleTaxIdBlur}
+            error={taxIdError}
+            hint={taxIdError ? undefined : 'Opcional. Necesario para facturación legal.'}
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Email" type="email" value={form.email} onChange={handleField('email')} />
             <Input label="Teléfono" type="tel" value={form.phone} onChange={handleField('phone')} />
