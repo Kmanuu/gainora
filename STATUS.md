@@ -6,6 +6,17 @@
 
 ---
 
+## Última Routine: 2026-07-18 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Fase 0 — Confirmaciones en acciones destructivas (parcial)
+- ✅ `ContractDetailPage.tsx`: botón "Regenerar pago" ahora muestra diálogo de confirmación danger antes de llamar a `POST /v1/payments/:id/regenerate`
+- 🔍 Audit previo: todos los demás botones destructivos ya tenían `useConfirm` — este era el único hueco
+- 🧪 Server: 1696 tests verde (2 suites fallan por DATABASE_URL ausente en entorno Routine — pre-existente)
+- 📦 Client build: verde (exit 0)
+- 🔗 PR: pendiente de abrir (ver abajo)
+
+---
+
 ## Meta del día (2026-05-21)
 
 🎯 **Audit 303/130 + sello 99.99% completo.** 10 PRs mergeadas (#17–#26). Todos los hallazgos cerrados con código + tests. Trazabilidad visual al usuario implementada. Módulo fiscal con sello de fiabilidad 99.99% **en los 5 criterios**.
