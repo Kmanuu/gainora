@@ -13,7 +13,7 @@
 - 🔍 Audit previo: todos los demás botones destructivos ya tenían `useConfirm` — este era el único hueco
 - 🧪 Server: 1696 tests verde (2 suites fallan por DATABASE_URL ausente en entorno Routine — pre-existente)
 - 📦 Client build: verde (exit 0)
-- 🔗 PR: pendiente de abrir (ver abajo)
+- 🔗 PR: **[#126](https://github.com/Kmanuu/gainora-app/pull/126)**
 
 ---
 
