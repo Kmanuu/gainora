@@ -19,6 +19,7 @@ export interface AuthTenant {
   id: string;
   name: string;
   slug: string;
+  activeClientsCount?: number;
 }
 
 export interface AuthResponse {
@@ -406,6 +407,8 @@ export interface CollectionsHealth {
   };
   totalPendingGross: number;
   totalPendingNet: number;
+  overdueAmount?: number;
+  overdueCount?: number;
 }
 
 export type DashboardRangeKey = 'week' | 'month' | 'quarter' | 'year' | 'custom';

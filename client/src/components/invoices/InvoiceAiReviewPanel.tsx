@@ -297,11 +297,9 @@ export default function InvoiceAiReviewPanel({
                   onClick={() => setExpandedIssue(isExpanded ? null : issue.code)}
                   className="w-full flex items-start gap-2 px-3 py-2 text-left"
                 >
-                  <Icon
-                    className="w-3.5 h-3.5 shrink-0 mt-0.5"
-                    style={{ color: cfg.iconColor }}
-                    strokeWidth={2}
-                  />
+                  <span style={{ color: cfg.iconColor }} className="shrink-0 mt-0.5">
+                    <Icon className="w-3.5 h-3.5" />
+                  </span>
                   <p className="flex-1 text-[12.5px] leading-snug" style={{ color: cfg.textColor }}>
                     {issue.message}
                   </p>

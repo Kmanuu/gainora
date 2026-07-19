@@ -1,6 +1,7 @@
 // ============================================================================
 // NumberInput.tsx — Input numérico con tabular-nums + step buttons
 // ============================================================================
+/* eslint-disable react-refresh/only-export-components */
 // PLAN_DISENO_FRONT D38 — input numérico que respeta formato es-ES
 // (coma como decimal), con step buttons, min/max y opcionalmente sufijo €.
 //

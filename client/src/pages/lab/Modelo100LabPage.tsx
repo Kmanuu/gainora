@@ -83,7 +83,8 @@ Dame 1-2 consejos accionables para optimizar mi IRPF el próximo año o reducir 
             ['Pagos 130 acumulados', payments, setPayments, '€'],
             ['Número de hijos', children, setChildren, ''],
             ['Edad', age, setAge, 'años'],
-          ].map(([label, val, setter, suffix]) => (
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          ].map(([label, val, setter, suffix]: any[]) => (
             <div key={label as string} className="flex items-center justify-between gap-3">
               <span className="text-[13px] text-[var(--color-text-secondary)]">{label}</span>
               <NumberInput

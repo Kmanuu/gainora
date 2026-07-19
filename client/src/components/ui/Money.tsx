@@ -1,6 +1,7 @@
 // ============================================================================
 // Money.tsx — Renderiza importes monetarios con tabular-nums + formato es-ES
 // ============================================================================
+/* eslint-disable react-refresh/only-export-components */
 // PLAN_DISENO_FRONT D1 — Stripe y Mercury usan font-variant-numeric:
 // tabular-nums para que los números alineen perfectamente en columnas.
 // Este componente lo aplica automáticamente.

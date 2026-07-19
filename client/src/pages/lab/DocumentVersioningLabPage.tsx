@@ -58,6 +58,7 @@ const HISTORY: DocumentVersion<InvoiceDoc>[] = [
 ];
 
 export default function DocumentVersioningLabPage() {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_selected, setSelected] = useState<string | null>(null);
   const timeline = useMemo(() => buildTimeline(HISTORY), []);
 

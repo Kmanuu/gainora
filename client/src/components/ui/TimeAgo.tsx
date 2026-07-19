@@ -1,6 +1,7 @@
 // ============================================================================
 // TimeAgo.tsx — "hace 3 días", "ayer", "hace 5 minutos"
 // ============================================================================
+/* eslint-disable react-refresh/only-export-components */
 // Humaniza fechas pasadas (y futuras) en castellano. Auto-actualiza cada
 // minuto si está montado. Acepta Date o ISO string.
 // ============================================================================

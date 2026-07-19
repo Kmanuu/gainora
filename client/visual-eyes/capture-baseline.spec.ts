@@ -101,5 +101,5 @@ for (const vp of VIEWPORTS) {
   });
 }
 
-// silencia lint
-expect;
+// eslint-disable-next-line @typescript-eslint/no-unused-expressions
+void expect;

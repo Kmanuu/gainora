@@ -4,6 +4,7 @@
 // PLAN_DISENO_FRONT D36 — cliente con avatar+nombre estilo Mercury.
 // Genera color determinista basado en el nombre.
 // ============================================================================
+/* eslint-disable react-refresh/only-export-components */
 
 import { type CSSProperties } from 'react';
 
