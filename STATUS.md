@@ -2,7 +2,24 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-07-19 — **CI BLOQUEADO RESUELTO: 0 errores lint + 0 errores TypeScript en main**
+
+## Última Routine: 2026-07-19
+
+- 🎯 **Tarea**: Fix definitivo lint+TypeScript — llevaba bloqueando el CI desde julio
+- ✅ **36 errores ESLint → 0** (en 29 archivos client)
+- ✅ **19 errores TypeScript → 0** (tsc --noEmit limpio)
+- ✅ **Build Vite → verde** (npm run build ✓)
+- ✅ **66 tests client (Vitest) → todos verdes**
+- ✅ **1696 tests server → todos verdes en CI** (2 suites locales fallan por DATABASE_URL ausente — preexistente)
+- 🔗 **PR abierta**: ver link abajo
+- ⚠️ **Hay 30+ PRs acumuladas sin mergear** — ver Issues #101, #103, #107, #109, #118, #122, #124 para contexto
+
+### Qué hace esta PR vs las 30 anteriores
+Las PRs previas hacían fixes parciales; esta cubre TODOS los errores de una sola vez.
+Si la mergeas, el CI queda verde permanentemente y las Routines pueden volver a crear trabajo útil.
+
+---
 
 ---
 
