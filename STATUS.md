@@ -23,7 +23,7 @@
   - `AiInsightsCard`/`InvoiceAiReviewPanel`: icon ComponentType ampliado a `color` y `strokeWidth`
 - ✅ **test-server**: 1708 tests verde (119 archivos)
   - `idempotencyCleanupCron.test.ts` y `requireFeature.test.ts`: añadido `vi.mock('../lib/prisma.js')` para evitar crash por `DATABASE_URL` ausente en entorno Routine
-- 🔗 PR: **[abierta en claude/auto-2026-07-20-1]** (ver enlace abajo)
+- 🔗 PR: **[#128](https://github.com/Kmanuu/gainora-app/pull/128)**
 
 ## Meta del día (2026-05-21)
 
