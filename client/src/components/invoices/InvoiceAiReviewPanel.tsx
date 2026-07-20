@@ -74,7 +74,7 @@ interface Props {
 const SEVERITY_CONFIG: Record<
   IssueSeverity,
   {
-    icon: React.ComponentType<{ className?: string }>;
+    icon: React.ComponentType<{ className?: string; color?: string; strokeWidth?: number }>;
     bg: string;
     border: string;
     textColor: string;
@@ -299,7 +299,7 @@ export default function InvoiceAiReviewPanel({
                 >
                   <Icon
                     className="w-3.5 h-3.5 shrink-0 mt-0.5"
-                    style={{ color: cfg.iconColor }}
+                    color={cfg.iconColor}
                     strokeWidth={2}
                   />
                   <p className="flex-1 text-[12.5px] leading-snug" style={{ color: cfg.textColor }}>

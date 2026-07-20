@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { purgeExpiredIdempotencyKeys } from './idempotencyCleanupCron';
 
+vi.mock('../lib/prisma.js', () => ({ default: {} }));
+
 describe('purgeExpiredIdempotencyKeys', () => {
   it('invoca deleteExpired con el now actual y devuelve el conteo', async () => {
     const now = new Date('2026-05-25T12:00:00Z');

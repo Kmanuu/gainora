@@ -31,6 +31,7 @@ const COLORS = [
   '#14B8A6', // teal
 ];
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function hashString(s: string): number {
   let h = 0;
   for (let i = 0; i < s.length; i++) {
@@ -39,10 +40,12 @@ export function hashString(s: string): number {
   return Math.abs(h);
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function colorFor(name: string): string {
   return COLORS[hashString(name) % COLORS.length]!;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function initialsOf(name: string): string {
   const trimmed = name.trim();
   if (trimmed.length === 0) return '?';
