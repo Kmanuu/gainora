@@ -740,6 +740,7 @@ function VarCostsAiAdvisor({ costs }: { costs: VarCost[] }) {
   useEffect(() => {
     if (dismissed || costs.length === 0 || fetched.current) return;
     fetched.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
 
     const uncategorized = costs.filter((c) => !c.category).length;
