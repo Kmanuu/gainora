@@ -95,6 +95,16 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
 - 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
 
+## Última Routine: 2026-07-21 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Desbloquear CI — 19 errores TypeScript + 35 errores ESLint en `main`
+- ✅ 28 archivos corregidos en `client/src/` (TS errors: tipos incorrectos, propiedades inexistentes, hooks condicionales; ESLint: imports no usados, directivas disable, expresiones bare)
+- ✅ `tsc -b`: 0 errores · `eslint src/`: 0 errores · `vite build`: verde en 708ms
+- ✅ 1.696 tests server + 66 tests client — todos verdes
+- ✅ Segunda vuelta: fix en `visual-eyes/capture-baseline.spec.ts` (error en `eslint .`) y directiva sobrante en `ValidarNifPage.tsx`
+- 🔗 PR: **[#129](https://github.com/Kmanuu/gainora-app/pull/129)** — `fix(client): build verde — 19 errores TS + 35 errores ESLint corregidos`
+- ℹ️ La CI llevaba **~2 meses bloqueada** (desde commits masivos de mayo 2026). Este PR la desbloquea.
+
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
 - 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client
