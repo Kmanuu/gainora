@@ -34,7 +34,6 @@ function ViesAiNote({ result }: { result: ViesResult }) {
     prevKey.current = key;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setAiText('');
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
 
     const status =
