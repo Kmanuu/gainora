@@ -97,10 +97,11 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 
 ## Última Routine: 2026-07-22 (Nightly Auto-Coder)
 
-- 🎯 **Tarea**: Tests unitarios para `nifCifValidatorFull.ts` (validador NIF/NIE/CIF)
+- 🎯 **Tarea**: Tests unitarios para `nifCifValidatorFull.ts` (validador NIF/NIE/CIF) + fix lint pre-existente
 - ✅ Creado `client/src/lib/insights/nifCifValidatorFull.test.ts` — 26 tests, todos verde
-- 🧪 Suite client: **92 tests verde** (de 66 antes de esta routine)
-- 📋 Casos cubiertos: NIF persona física (checksum mod 23), NIE (prefijos X/Y/Z), CIF (checksum AEAT, tipos de organización SA/SL/ASOCIACION/etc.), batch, INVALID
+- ✅ Cerrados 36 errores ESLint pre-existentes en 23 archivos (react-hooks/* + react-refresh/only-export-components)
+- 🧪 Suite client: **92 tests verde** · **0 errores lint** (de 36 errores antes de esta routine)
+- 📋 Casos cubiertos: NIF persona física (checksum mod 23), NIE (prefijos X/Y/Z), CIF (checksum AEAT, tipos SA/SL/ASOCIACION/etc.), batch, INVALID
 - 🔗 PR: **[#130](https://github.com/Kmanuu/gainora-app/pull/130)**
 
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
