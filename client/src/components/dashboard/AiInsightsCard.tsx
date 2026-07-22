@@ -104,9 +104,10 @@ export default function AiInsightsCard() {
     }
   }
 
+  const [showAll, setShowAll] = useState(false);
+
   useEffect(() => {
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (loading) {
@@ -125,7 +126,6 @@ export default function AiInsightsCard() {
   if (!data) return null;
 
   const colors = scoreColor(data.score);
-  const [showAll, setShowAll] = useState(false);
   const visibleInsights = showAll ? data.insights : data.insights.slice(0, 2);
 
   return (

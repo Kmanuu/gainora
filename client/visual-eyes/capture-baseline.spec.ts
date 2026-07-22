@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-floating-promises */
 // ============================================================================
 // capture-baseline.spec.ts — "Ojos" automáticos para el agente
 // ============================================================================
@@ -102,4 +101,4 @@ for (const vp of VIEWPORTS) {
 }
 
 // silencia lint
-expect;
+void expect;
