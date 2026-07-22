@@ -101,7 +101,7 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - ✅ Creado `client/src/lib/insights/nifCifValidatorFull.test.ts` — 26 tests, todos verde
 - 🧪 Suite client: **92 tests verde** (de 66 antes de esta routine)
 - 📋 Casos cubiertos: NIF persona física (checksum mod 23), NIE (prefijos X/Y/Z), CIF (checksum AEAT, tipos de organización SA/SL/ASOCIACION/etc.), batch, INVALID
-- 🔗 PR: pendiente (ver STATUS para enlace tras apertura)
+- 🔗 PR: **[#130](https://github.com/Kmanuu/gainora-app/pull/130)**
 
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
