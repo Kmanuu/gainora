@@ -53,9 +53,8 @@ describe('validateVatNumber', () => {
   });
 
   it('limpia espacios y guiones del input antes de validar', async () => {
-    // No llamamos a la API: usamos un input mal formado para forzar fallback
-    // y verificamos que el clean se aplicó. "ES 12 34" → "ES1234" → vatNumber "1234" (válido en len)
-    // No mockeamos fetch: la llamada real probablemente falle por sandbox; aceptamos source=fallback.
+    // Mock fetch to avoid real network call in CI (VIES endpoint may be unreachable)
+    vi.spyOn(global, 'fetch').mockRejectedValue(new Error('Network unavailable'));
     const r = await validateVatNumber('  e s - 1 2 3 4 ');
     expect(r.countryCode).toBe('ES');
     expect(r.vatNumber).toBe('1234');
