@@ -95,6 +95,14 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
 - 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
 
+## Última Routine: 2026-07-22 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Tests unitarios para `nifCifValidatorFull.ts` (validador NIF/NIE/CIF)
+- ✅ Creado `client/src/lib/insights/nifCifValidatorFull.test.ts` — 26 tests, todos verde
+- 🧪 Suite client: **92 tests verde** (de 66 antes de esta routine)
+- 📋 Casos cubiertos: NIF persona física (checksum mod 23), NIE (prefijos X/Y/Z), CIF (checksum AEAT, tipos de organización SA/SL/ASOCIACION/etc.), batch, INVALID
+- 🔗 PR: pendiente (ver STATUS para enlace tras apertura)
+
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
 - 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client
