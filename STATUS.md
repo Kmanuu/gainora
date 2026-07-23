@@ -22,7 +22,7 @@
   - `IgicCalculatorLabPage`: eliminado `size="sm"` (prop no existe en NumberInput)
   - `Modelo100LabPage`: cast `label as string` en JSX
 - **Resultado**: 119/119 archivos test · 1708 tests verde · build client limpio
-- **PR**: enlace pendiente (ver abajo)
+- **PR**: [#131](https://github.com/Kmanuu/gainora-app/pull/131)
 
 ---
 
