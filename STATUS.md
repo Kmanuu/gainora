@@ -6,6 +6,26 @@
 
 ---
 
+## Última Routine: 2026-07-23 (Nightly Auto-Coder)
+
+- **Tarea**: chore(ci) — reparar CI roto: vitest discovery + 19 errores TypeScript
+- **Problema detectado**: `npm test` fallaba con 121 archivos (vitest encontraba test compilados en `dist/` y los intentaba cargar como CJS). `npm run build` (client) fallaba con 19 errores TypeScript en 14 archivos.
+- **Fixes server**:
+  - `server/vitest.config.ts` creado: excluye `dist/**` del discovery (121 → 0 fallos dist)
+  - `idempotencyCleanupCron.test.ts` y `requireFeature.test.ts`: `vi.mock` para prisma (previene `process.exit` por falta de DATABASE_URL)
+- **Fixes client (19 errores TS)**:
+  - Tipos icon: `style?` y `strokeWidth?` en `AiInsightsCard` e `InvoiceAiReviewPanel`
+  - `SearchBox`: omitir `'size'` de InputHTMLAttributes (conflicto number vs 'sm'|'md')
+  - Imports no usados eliminados: `useState` (FiscalCalculatorsBlock), `StatusDot`, `Money`×2, `InvoicesHeaderStats`
+  - Variables no usadas: `round2`, `acc`, `year`, `c` → eliminadas/renombradas
+  - Tipos enriquecidos: `overdueAmount?`, `overdueCount?` en `CollectionsHealth`; `activeClientsCount?` en `MeResponse.tenant`
+  - `IgicCalculatorLabPage`: eliminado `size="sm"` (prop no existe en NumberInput)
+  - `Modelo100LabPage`: cast `label as string` en JSX
+- **Resultado**: 119/119 archivos test · 1708 tests verde · build client limpio
+- **PR**: enlace pendiente (ver abajo)
+
+---
+
 ## Meta del día (2026-05-21)
 
 🎯 **Audit 303/130 + sello 99.99% completo.** 10 PRs mergeadas (#17–#26). Todos los hallazgos cerrados con código + tests. Trazabilidad visual al usuario implementada. Módulo fiscal con sello de fiabilidad 99.99% **en los 5 criterios**.
