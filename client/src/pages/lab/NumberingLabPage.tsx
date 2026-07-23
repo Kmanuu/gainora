@@ -14,11 +14,10 @@ const EXAMPLES = {
 
 export default function NumberingLabPage() {
   const [raw, setRaw] = useState(EXAMPLES.ok);
-  const numbers = raw
-    .split('\n')
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const result = useMemo(() => auditSeries(numbers, 2026), [numbers.join('|')]);
+  const result = useMemo(() => {
+    const nums = raw.split('\n').map((s) => s.trim()).filter(Boolean);
+    return auditSeries(nums, 2026);
+  }, [raw]);
 
   return (
     <LabPageShell

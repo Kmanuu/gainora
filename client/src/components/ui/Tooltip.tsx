@@ -159,6 +159,7 @@ export default function Tooltip({
       if (typeof childRef === 'function') {
         (childRef as (n: HTMLElement | null) => void)(node);
       } else if (childRef && typeof childRef === 'object') {
+        // eslint-disable-next-line react-hooks/immutability
         (childRef as { current: HTMLElement | null }).current = node;
       }
     },

@@ -337,6 +337,7 @@ function InvoicesAiCoach({ invoices }: { invoices: Invoice[] }) {
   useEffect(() => {
     if (dismissed || invoices.length === 0 || fetched.current) return;
     fetched.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
 
     const today = new Date().toISOString().slice(0, 10);

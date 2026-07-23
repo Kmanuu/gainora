@@ -41,6 +41,16 @@ import ButtonGroup from '@/components/ui/ButtonGroup';
 import SearchBox from '@/components/ui/SearchBox';
 import Combobox from '@/components/ui/Combobox';
 
+const _now = Date.now();
+const TIME_AGO_ROWS = [
+  { label: 'Hace 30s', date: new Date(_now - 30_000) },
+  { label: 'Hace 5 min', date: new Date(_now - 5 * 60_000) },
+  { label: 'Hace 3 horas', date: new Date(_now - 3 * 3600_000) },
+  { label: 'Ayer', date: new Date(_now - 24 * 3600_000) },
+  { label: 'Mañana', date: new Date(_now + 24 * 3600_000) },
+  { label: 'En 30 días', date: new Date(_now + 30 * 24 * 3600_000) },
+];
+
 export default function DevComponentsPage() {
   const [tab, setTab] = useState<string>('overview');
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -580,14 +590,7 @@ export default function DevComponentsPage() {
         desc="ahora, hace X min/h/d/mes/año. Auto-refresca cada minuto."
       >
         <div className="space-y-1.5 text-[13.5px] max-w-[400px]">
-          {[
-            { label: 'Hace 30s', date: new Date(Date.now() - 30_000) },
-            { label: 'Hace 5 min', date: new Date(Date.now() - 5 * 60_000) },
-            { label: 'Hace 3 horas', date: new Date(Date.now() - 3 * 3600_000) },
-            { label: 'Ayer', date: new Date(Date.now() - 24 * 3600_000) },
-            { label: 'Mañana', date: new Date(Date.now() + 24 * 3600_000) },
-            { label: 'En 30 días', date: new Date(Date.now() + 30 * 24 * 3600_000) },
-          ].map((row, i) => (
+          {TIME_AGO_ROWS.map((row, i) => (
             <div key={i} className="flex justify-between">
               <span className="text-[var(--color-text-tertiary)]">{row.label}:</span>
               <TimeAgo date={row.date} />

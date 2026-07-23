@@ -20,6 +20,7 @@ interface TimeAgoProps {
   style?: CSSProperties;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function formatRelative(date: Date, now: Date = new Date()): string {
   const diffMs = date.getTime() - now.getTime();
   const isFuture = diffMs > 0;
