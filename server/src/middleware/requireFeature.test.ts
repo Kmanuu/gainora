@@ -1,4 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
+
+vi.mock('../lib/prisma.js', () => ({ default: {} }));
+
 import { requireFeature, type ResolvedPlan, type PlanResolver } from './requireFeature';
 import type { Request, Response, NextFunction } from 'express';
 import type { Plan } from '../../../shared/features';
