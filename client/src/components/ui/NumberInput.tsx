@@ -28,6 +28,7 @@ interface NumberInputProps {
   id?: string;
   ariaLabel?: string;
   className?: string;
+  size?: 'sm' | 'md';
 }
 
 const TABULAR: CSSProperties = {
