@@ -1,7 +1,6 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
 import LabPageShell from './LabPageShell';
 import { computeClientHealth, type ClientInvoiceSummary } from '@/lib/insights/clientHealthScore';
-import StatusDot from '@/components/ui/StatusDot';
 import { Avatar } from '@/components/ui/Avatar';
 import ProgressDonut from '@/components/ui/ProgressDonut';
 import DescriptionList from '@/components/ui/DescriptionList';
