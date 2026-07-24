@@ -2,7 +2,9 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-07-24 20:35 — **CI desbloqueado · PR #132 abierta · 66 tests client + 1708 server verde ✅**
+
+**Última Routine (2026-07-24):** Fix lint — eslint-plugin-react-hooks v7 introdujo 36 errores nuevos (React Compiler rules). Todos corregidos en 23 ficheros. PR #132 → `claude/auto-2026-07-24-1`. CI en progreso.
 
 ---
 
