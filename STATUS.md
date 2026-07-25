@@ -2,7 +2,24 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-07-25 (Routine nocturna) — **1708 tests verde · tsc verde · vite build verde · PR abierta**
+
+---
+
+## Última Routine: 2026-07-25 (Nightly Auto-Coder)
+
+- **Tarea**: Reparar 2 suites de tests fallando + build cliente roto con 15 errores TypeScript.
+- ✅ `idempotencyCleanupCron.test.ts` y `requireFeature.test.ts` fallaban por `process.exit` al cargar Prisma sin DB. Fix: `vi.mock('../lib/prisma.js')` (patrón ya usado en `idempotency.test.ts`).
+- ✅ 15 errores TypeScript del cliente eliminados:
+  - 9 imports/variables no usadas (TS6133)
+  - `SearchBox.tsx`: conflicto `size` HTML vs prop custom → `Omit<..., 'onChange' | 'size'>`
+  - `AiInsightsCard.tsx` + `InvoiceAiReviewPanel.tsx`: tipo de icon demasiado restrictivo (faltaban `style` y `strokeWidth`)
+  - `IgicCalculatorLabPage.tsx`: prop `size="sm"` no soportado por `NumberInput`
+  - `Modelo100LabPage.tsx`: cast `label as string` para evitar union con `Dispatch`
+  - `DashboardPage.tsx` + `CollectionsHealth`: `overdueAmount`/`overdueCount` usados en `InsightsStrip` pero ausentes del tipo y del endpoint → añadidos en backend y frontend
+  - `SettingsPage.tsx`: `activeClientsCount` no existe en tenant response → prop opcional removida
+- **Resultado**: 119 suites / 1708 tests verde · tsc verde · vite build verde
+- **PR**: [Enlace a añadir tras push]
 
 ---
 
