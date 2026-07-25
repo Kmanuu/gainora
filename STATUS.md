@@ -19,7 +19,7 @@
   - `DashboardPage.tsx` + `CollectionsHealth`: `overdueAmount`/`overdueCount` usados en `InsightsStrip` pero ausentes del tipo y del endpoint → añadidos en backend y frontend
   - `SettingsPage.tsx`: `activeClientsCount` no existe en tenant response → prop opcional removida
 - **Resultado**: 119 suites / 1708 tests verde · tsc verde · vite build verde
-- **PR**: [Enlace a añadir tras push]
+- **PR**: [#133](https://github.com/Kmanuu/gainora-app/pull/133)
 
 ---
 
