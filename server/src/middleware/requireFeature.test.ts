@@ -1,4 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
+
+// El módulo fuente importa prisma en el top-level; lo mockeamos para que
+// env.ts no intente validar variables de entorno ausentes en este entorno de test.
+vi.mock('../lib/prisma.js', () => ({ default: {} }));
+
 import { requireFeature, type ResolvedPlan, type PlanResolver } from './requireFeature';
 import type { Request, Response, NextFunction } from 'express';
 import type { Plan } from '../../../shared/features';
