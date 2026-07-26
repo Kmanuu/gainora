@@ -1,4 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
+
+// idempotencyCleanupCron.ts imports prisma at module level; mock it so
+// env.ts doesn't call process.exit when DATABASE_URL isn't set in this test.
+vi.mock('../lib/prisma.js', () => ({ default: {} }));
+
 import { purgeExpiredIdempotencyKeys } from './idempotencyCleanupCron';
 
 describe('purgeExpiredIdempotencyKeys', () => {
