@@ -2,7 +2,26 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-07-26 (Routine Nightly) — **1708 tests server verde (119 suites) · CI client lint roto (36 errores pre-existentes) · PR #134 abierta**
+
+---
+
+## Última Routine: 2026-07-26 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: 2 suites de server que fallaban con `process.exit(1)` por importación de Prisma
+- ✅ **Fix**: `vi.mock('../lib/prisma.js')` en `requireFeature.test.ts` e `idempotencyCleanupCron.test.ts`
+- 🧪 **Resultado**: 117 suites → **119 suites**, 1696 → **1708 tests, todos verdes**
+- ⚠️ **Pendiente**: CI `Lint client` falla por 36 errores pre-existentes en `main` (no causados por esta PR). PR #132 los ataca. Se recomienda mergear #132 primero.
+- 🔗 **PR**: [#134](https://github.com/Kmanuu/gainora-app/pull/134)
+
+### Contexto del repo (2026-07-26)
+
+El repo ha avanzado significativamente desde la última entrada de STATUS.md. Hay 20+ PRs abiertas compitiendo para arreglar los mismos problemas de lint/TypeScript. Se detectaron:
+- CI server tests: 2 suites fallaban (ahora corregidas en PR #134)
+- CI client lint: 36 errores (pre-existentes en `main`, varias PRs abiertas)
+- CI client build: errores TypeScript pre-existentes (varias PRs abiertas)
+
+**Acción necesaria del CEO**: revisar y mergear las PRs abiertas pendientes, especialmente #132 (lint) y #133 o #131 (TypeScript build).
 
 ---
 
