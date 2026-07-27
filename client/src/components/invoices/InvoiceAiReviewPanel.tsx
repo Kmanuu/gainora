@@ -74,7 +74,7 @@ interface Props {
 const SEVERITY_CONFIG: Record<
   IssueSeverity,
   {
-    icon: React.ComponentType<{ className?: string }>;
+    icon: React.ComponentType<{ className?: string; style?: React.CSSProperties; strokeWidth?: number | string }>;
     bg: string;
     border: string;
     textColor: string;

@@ -59,7 +59,7 @@ interface InsightsResponse {
 // Helpers
 // ---------------------------------------------------------------------------
 
-const INSIGHT_ICON: Record<InsightType, React.ComponentType<{ className?: string }>> = {
+const INSIGHT_ICON: Record<InsightType, React.ComponentType<{ className?: string; style?: React.CSSProperties }>> = {
   fiscal: AlertTriangle,
   cashflow: TrendingUp,
   clients: Users,
