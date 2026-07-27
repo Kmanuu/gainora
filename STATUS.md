@@ -95,6 +95,18 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
 - 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
 
+## Última Routine: 2026-07-27 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: Validación inline en formularios de cliente (Fase 0)
+- ✅ `name`: error en blur si vacío o < 2 caracteres (refleja Zod `min(2)` del servidor)
+- ✅ `email`: error en blur si formato inválido (refleja Zod `z.string().email()` del servidor)
+- ✅ `handleSave` valida ambos antes de llamar a la API (no espera respuesta del servidor)
+- ✅ Usa el prop `error` ya existente en `Input.tsx` (red border + mensaje debajo)
+- ✅ Aplicado en `ClientsPage.tsx` (form completo) y `NewClientModal.tsx` (quick-create)
+- ✅ BACKLOG.md sincronizado: marcados como hechos los ítems de deuda técnica ya completados
+- 🔗 PR: **pendiente de apertura — rama `claude/auto-2026-07-27-1`**
+- 🧪 Tests: 66 client verde · 1696 server verde (2 suites sin env vars: pre-existing)
+
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
 - 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client
