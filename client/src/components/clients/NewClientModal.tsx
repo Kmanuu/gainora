@@ -25,18 +25,27 @@ export default function NewClientModal({
   const [taxId, setTaxId] = useState('');
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
+  const [nameError, setNameError] = useState('');
 
   useEffect(() => {
     if (open) {
       setName('');
       setTaxId('');
       setErr('');
+      setNameError('');
     }
   }, [open]);
 
+  function validateName(value: string): string {
+    if (!value.trim()) return 'El nombre es obligatorio';
+    if (value.trim().length < 2) return 'El nombre debe tener al menos 2 caracteres';
+    return '';
+  }
+
   async function submit() {
-    if (!name.trim()) {
-      setErr('El nombre es obligatorio');
+    const nameErr = validateName(name);
+    if (nameErr) {
+      setNameError(nameErr);
       return;
     }
     setSaving(true);
@@ -81,7 +90,10 @@ export default function NewClientModal({
           onChange={(e) => {
             setName(e.target.value);
             setErr('');
+            if (nameError) setNameError('');
           }}
+          onBlur={() => setNameError(validateName(name))}
+          error={nameError || undefined}
         />
         <Input
           label="NIF / CIF"

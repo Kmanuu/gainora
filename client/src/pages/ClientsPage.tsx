@@ -92,6 +92,10 @@ export default function ClientsPage() {
   const [form, setForm] = useState<ClientFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ name: string; email: string }>({
+    name: '',
+    email: '',
+  });
 
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const canWrite = useCan('client:write');
@@ -117,10 +121,27 @@ export default function ClientsPage() {
     return () => document.removeEventListener('click', handler);
   }, [menuOpen]);
 
+  const EMPTY_FIELD_ERRORS = { name: '', email: '' };
+
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function validateName(value: string): string {
+    if (!value.trim()) return 'El nombre es obligatorio';
+    if (value.trim().length < 2) return 'El nombre debe tener al menos 2 caracteres';
+    return '';
+  }
+
+  function validateEmail(value: string): string {
+    if (!value.trim()) return '';
+    if (!EMAIL_RE.test(value.trim())) return 'Email no válido';
+    return '';
+  }
+
   function openCreate() {
     setEditTarget(null);
     setForm(EMPTY_FORM);
     setFormError('');
+    setFieldErrors(EMPTY_FIELD_ERRORS);
     setModalOpen(true);
   }
 
@@ -128,6 +149,7 @@ export default function ClientsPage() {
     setEditTarget(c);
     setForm(clientToForm(c));
     setFormError('');
+    setFieldErrors(EMPTY_FIELD_ERRORS);
     setModalOpen(true);
     setMenuOpen(null);
   }
@@ -139,9 +161,19 @@ export default function ClientsPage() {
     };
   }
 
+  function handleBlurName() {
+    setFieldErrors((prev) => ({ ...prev, name: validateName(form.name) }));
+  }
+
+  function handleBlurEmail() {
+    setFieldErrors((prev) => ({ ...prev, email: validateEmail(form.email) }));
+  }
+
   async function handleSave() {
-    if (!form.name.trim()) {
-      setFormError('El nombre del cliente es obligatorio');
+    const nameErr = validateName(form.name);
+    const emailErr = validateEmail(form.email);
+    if (nameErr || emailErr) {
+      setFieldErrors({ name: nameErr, email: emailErr });
       return;
     }
     setSaving(true);
@@ -340,10 +372,24 @@ export default function ClientsPage() {
         }
       >
         <div className="space-y-3">
-          <Input label="Nombre *" type="text" value={form.name} onChange={handleField('name')} />
+          <Input
+            label="Nombre *"
+            type="text"
+            value={form.name}
+            onChange={handleField('name')}
+            onBlur={handleBlurName}
+            error={fieldErrors.name || undefined}
+          />
           <Input label="NIF / CIF" type="text" value={form.taxId} onChange={handleField('taxId')} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Input label="Email" type="email" value={form.email} onChange={handleField('email')} />
+            <Input
+              label="Email"
+              type="email"
+              value={form.email}
+              onChange={handleField('email')}
+              onBlur={handleBlurEmail}
+              error={fieldErrors.email || undefined}
+            />
             <Input label="Teléfono" type="tel" value={form.phone} onChange={handleField('phone')} />
           </div>
           <Textarea
