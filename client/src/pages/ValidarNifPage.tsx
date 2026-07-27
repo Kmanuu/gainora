@@ -32,7 +32,9 @@ function ViesAiNote({ result }: { result: ViesResult }) {
     const key = `${result.vatNumber}-${result.valid}-${result.source}`;
     if (key === prevKey.current) return;
     prevKey.current = key;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setAiText('');
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
 
     const status =

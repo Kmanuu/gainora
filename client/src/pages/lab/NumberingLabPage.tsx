@@ -18,7 +18,9 @@ export default function NumberingLabPage() {
     .split('\n')
     .map((s) => s.trim())
     .filter(Boolean);
-  const result = useMemo(() => auditSeries(numbers, 2026), [numbers.join('|')]);
+  const numbersKey = numbers.join('|');
+  // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/preserve-manual-memoization
+  const result = useMemo(() => auditSeries(numbers, 2026), [numbersKey]);
 
   return (
     <LabPageShell

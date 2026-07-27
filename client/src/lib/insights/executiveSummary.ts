@@ -40,9 +40,6 @@ export interface ExecutiveSummary {
   tone: 'EXCELLENT' | 'GOOD' | 'WARNING' | 'CRITICAL';
 }
 
-function round2(n: number): number {
-  return Math.round(n * 100) / 100;
-}
 
 export function buildExecutiveSummary(input: ExecutiveSummaryInput): ExecutiveSummary {
   // Cálculo de overallHealthScore = combinación ponderada
