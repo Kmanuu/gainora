@@ -104,7 +104,7 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - ✅ Usa el prop `error` ya existente en `Input.tsx` (red border + mensaje debajo)
 - ✅ Aplicado en `ClientsPage.tsx` (form completo) y `NewClientModal.tsx` (quick-create)
 - ✅ BACKLOG.md sincronizado: marcados como hechos los ítems de deuda técnica ya completados
-- 🔗 PR: **pendiente de apertura — rama `claude/auto-2026-07-27-1`**
+- 🔗 PR: **[#135](https://github.com/Kmanuu/gainora-app/pull/135)**
 - 🧪 Tests: 66 client verde · 1696 server verde (2 suites sin env vars: pre-existing)
 
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
