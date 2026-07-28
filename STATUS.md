@@ -104,7 +104,7 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - 📋 BACKLOG.md actualizado: "Confirmaciones en acciones destructivas" marcada ✅ + 5 ítems de "Deuda técnica del setup" sincronizados con PRs ya mergeados (#4, #6, #8, #9, #13)
 - ✅ Servidor: 1696 tests verde (117/119 suites; 2 fallan por vars de entorno ausentes en el contenedor — preexistente, no relacionado)
 - ✅ Cliente: build OK (exit 0)
-- 🔗 PR: pendiente (se abrirá en esta misma sesión)
+- 🔗 PR: **[#136](https://github.com/Kmanuu/gainora-app/pull/136)**
 
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
