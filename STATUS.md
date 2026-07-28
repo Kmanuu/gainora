@@ -105,6 +105,7 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - ✅ Servidor: 1696 tests verde (117/119 suites; 2 fallan por vars de entorno ausentes en el contenedor — preexistente, no relacionado)
 - ✅ Cliente: build OK (exit 0)
 - 🔗 PR: **[#136](https://github.com/Kmanuu/gainora-app/pull/136)**
+- ⚠️ CI lint rojo por 36 errores ESLint pre-existentes en `main` (no introducidos por este PR). Issue: **[#137](https://github.com/Kmanuu/gainora-app/issues/137)** — necesita decisión de Manuel antes de mergear.
 
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
