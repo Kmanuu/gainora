@@ -273,7 +273,7 @@ export default function ProjectsPage() {
           preview.blockReason ??
           'El proyecto tiene pagos cobrados. Cámbialo a estado "Cancelado" en lugar de borrarlo.',
         confirmText: 'Entendido',
-        variant: 'danger',
+        variant: 'primary',
       });
       return;
     }

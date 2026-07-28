@@ -257,7 +257,7 @@ export default function HorasPage() {
         title: 'Timer demasiado corto',
         message: `Solo han pasado ${elapsedSec}s. ¿Seguro que quieres guardarlo como entrada?`,
         confirmText: 'Guardar igualmente',
-        variant: 'danger',
+        variant: 'primary',
       });
       if (!keep) {
         clearTimerState();

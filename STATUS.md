@@ -95,6 +95,17 @@ Ninguna ahora mismo — todo lo trabajado hoy está en `main`.
 - 🧪 **Tests añadidos: 32, todos verdes** (5 + 16 + 11)
 - 🤖 Routine `Nightly Auto-Coder` disparada manualmente → produjo PR #4
 
+## Última Routine: 2026-07-28 (Nightly Auto-Coder)
+
+- 🎯 **Tarea**: fix UX — variante `primary` en confirms no destructivos
+- 🔍 Audit: "Confirmaciones en acciones destructivas" ya estaba 100% implementado en el codebase. Todos los deletes/voids tienen `ConfirmDialog`.
+- 🐛 Hallazgo: 7 diálogos de confirmación usaban variante `danger` (rojo) incorrectamente para acciones no destructivas: info-gates ("Entendido"), archivados reversibles y acciones de creación ("Generar").
+- ✅ **7 fixes** en 6 archivos: `HorasPage`, `ProjectsPage`, `ProjectDetailPage`, `PlansPage` (x2), `CobrosPage`, `ContractDetailPage`
+- 📋 BACKLOG.md actualizado: "Confirmaciones en acciones destructivas" marcada ✅ + 5 ítems de "Deuda técnica del setup" sincronizados con PRs ya mergeados (#4, #6, #8, #9, #13)
+- ✅ Servidor: 1696 tests verde (117/119 suites; 2 fallan por vars de entorno ausentes en el contenedor — preexistente, no relacionado)
+- ✅ Cliente: build OK (exit 0)
+- 🔗 PR: pendiente (se abrirá en esta misma sesión)
+
 ## Última Routine: 2026-05-20 (Nightly Auto-Coder)
 
 - 🎯 **Tarea**: Deuda técnica Fase 0 — errores ESLint del client

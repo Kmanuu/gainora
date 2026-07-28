@@ -270,7 +270,7 @@ export default function PlansPage() {
       message:
         'El plan dejará de aparecer al crear contratos nuevos. Los contratos que ya lo usan no se ven afectados. Puedes reactivarlo en cualquier momento.',
       confirmText: 'Archivar',
-      variant: 'danger',
+      variant: 'primary',
     });
     if (!ok) return;
     try {
@@ -300,7 +300,7 @@ export default function PlansPage() {
         title: 'No se puede eliminar definitivamente',
         message: `"${p.name}" tiene ${p._count?.contracts} contrato(s) asociado(s). Solo puedes archivarlo. Si quieres eliminarlo del todo, primero migra esos contratos a otro plan.`,
         confirmText: 'Entendido',
-        variant: 'danger',
+        variant: 'primary',
       });
       return;
     }

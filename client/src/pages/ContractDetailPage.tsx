@@ -167,6 +167,7 @@ export default function ContractDetailPage() {
       title: 'Generar pago del periodo',
       message: 'Se creará un pago PENDING para el mes en curso (si aún no existe).',
       confirmText: 'Generar',
+      variant: 'primary',
     });
     if (!ok) return;
     try {

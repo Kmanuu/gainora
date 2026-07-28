@@ -89,6 +89,7 @@ export default function CobrosPage() {
       message:
         'Se creará un Payment PENDING para cada suscripción activa que aún no tenga uno este periodo.',
       confirmText: 'Generar',
+      variant: 'primary',
     });
     if (!ok) return;
     setRolling(true);

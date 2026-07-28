@@ -348,7 +348,7 @@ export default function ProjectDetailPage() {
                       preview.blockReason ??
                       'Tiene pagos cobrados. Cámbialo a "Cancelado" para archivarlo.',
                     confirmText: 'Entendido',
-                    variant: 'danger',
+                    variant: 'primary',
                   });
                   return;
                 }
