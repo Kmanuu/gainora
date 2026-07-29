@@ -2,7 +2,17 @@
 
 > Foto del momento actual. Lo actualizo (Claude) en cada milestone.
 
-**Última actualización:** 2026-05-21 10:35 — **210 tests verde · 5/5 hallazgos del audit 303/130 cerrados · Sello de fiabilidad 99.99% COMPLETO ✅**
+**Última actualización:** 2026-07-29 — **Routine noche: 19 errores TS client + 2 suites server → 0 errores. PR #138 abierta. CI en curso.**
+
+---
+
+## Última Routine: 2026-07-29
+
+- **Rama:** `claude/auto-2026-07-29-1`
+- **PR:** #138
+- **Trabajo:** Corregidos 19 errores TypeScript en build client (TS6133/2430/2769/2339/2322) + 2 suites server que morían por import Prisma en test sin env vars. Build client ✓, server tests 119/119 ✓.
+- **Fix post-CI:** Eliminado parámetro `_c` de `TaxYearComparatorLabPage.fetchCommentary` (ESLint `@typescript-eslint/no-unused-vars` no honra prefijo `_` sin `argsIgnorePattern`).
+- **Estado:** Push efectuado, esperando CI verde.
 
 ---
 
