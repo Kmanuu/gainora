@@ -41,8 +41,8 @@ import ButtonGroup from '@/components/ui/ButtonGroup';
 import SearchBox from '@/components/ui/SearchBox';
 import Combobox from '@/components/ui/Combobox';
 
-// Evaluated once at module load — avoids calling DEMO_NOW during render (react-hooks/purity).
-const DEMO_NOW = DEMO_NOW;
+// Evaluated once at module load — avoids calling Date.now() during render (react-hooks/purity).
+const DEMO_NOW = Date.now();
 
 export default function DevComponentsPage() {
   const [tab, setTab] = useState<string>('overview');

@@ -216,7 +216,7 @@ Dame 1-2 consejos concretos para evitar problemas con Hacienda dado este perfil 
             </div>
             {!loadingAi && (
               <button
-                onClick={() => fetchCommentary(diff, curr)}
+                onClick={() => fetchCommentary(diff)}
                 className="shrink-0 text-purple-400/60 hover:text-purple-400 transition-colors"
                 title="Regenerar"
               >
