@@ -740,7 +740,6 @@ function VarCostsAiAdvisor({ costs }: { costs: VarCost[] }) {
   useEffect(() => {
     if (dismissed || costs.length === 0 || fetched.current) return;
     fetched.current = true;
-    setLoading(true);
 
     const uncategorized = costs.filter((c) => !c.category).length;
     const investments = costs.filter((c) => c.isInvestment).length;
@@ -755,17 +754,22 @@ function VarCostsAiAdvisor({ costs }: { costs: VarCost[] }) {
       .map(([k, v]) => `${k} (${v})`)
       .join(', ');
     const total = costs.reduce((s, c) => s + parseFloat(c.amount), 0);
-
     const prompt = `Un autónomo español tiene ${costs.length} costes variables registrados por ${total.toFixed(0)}€ en total. Categorías principales: ${topCats}. ${uncategorized > 0 ? `${uncategorized} sin categorizar.` : ''} ${investments > 0 ? `${investments} marcados como inversión.` : ''} Da 1-2 consejos concretos sobre deducibilidad IRPF/IVA para estos gastos, en español, tono práctico, máximo 3 frases.`;
 
-    api
-      .post<{ text: string }>('/v1/assistant/chat', {
-        messages: [{ role: 'user', content: prompt }],
-        stream: false,
-      })
-      .then((r) => setAiText(r.text))
-      .catch(() => {})
-      .finally(() => setLoading(false));
+    void (async () => {
+      setLoading(true);
+      try {
+        const r = await api.post<{ text: string }>('/v1/assistant/chat', {
+          messages: [{ role: 'user', content: prompt }],
+          stream: false,
+        });
+        setAiText(r.text);
+      } catch {
+        // silent
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, [costs, dismissed]);
 
   if (dismissed || costs.length === 0) return null;

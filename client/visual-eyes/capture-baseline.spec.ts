@@ -102,4 +102,5 @@ for (const vp of VIEWPORTS) {
 }
 
 // silencia lint
+// eslint-disable-next-line @typescript-eslint/no-unused-expressions
 expect;

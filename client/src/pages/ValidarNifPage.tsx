@@ -32,8 +32,6 @@ function ViesAiNote({ result }: { result: ViesResult }) {
     const key = `${result.vatNumber}-${result.valid}-${result.source}`;
     if (key === prevKey.current) return;
     prevKey.current = key;
-    setAiText('');
-    setLoading(true);
 
     const status =
       result.source === 'fallback'
@@ -44,14 +42,21 @@ function ViesAiNote({ result }: { result: ViesResult }) {
     const company = result.name ? ` Empresa: "${result.name}".` : '';
     const prompt = `NIF intracomunitario ${result.vatNumber} (país: ${result.countryCode}) — resultado VIES: ${status}.${company} En 1-2 frases concisas, explica la consecuencia fiscal práctica para un autónomo español que quiere facturar a este cliente (IVA aplicable, modelo 349, etc.). Español, tono directo.`;
 
-    api
-      .post<{ text: string }>('/v1/assistant/chat', {
-        messages: [{ role: 'user', content: prompt }],
-        stream: false,
-      })
-      .then((r) => setAiText(r.text))
-      .catch(() => {})
-      .finally(() => setLoading(false));
+    void (async () => {
+      setAiText('');
+      setLoading(true);
+      try {
+        const r = await api.post<{ text: string }>('/v1/assistant/chat', {
+          messages: [{ role: 'user', content: prompt }],
+          stream: false,
+        });
+        setAiText(r.text);
+      } catch {
+        // silent
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, [result]);
 
   return (

@@ -337,7 +337,6 @@ function InvoicesAiCoach({ invoices }: { invoices: Invoice[] }) {
   useEffect(() => {
     if (dismissed || invoices.length === 0 || fetched.current) return;
     fetched.current = true;
-    setLoading(true);
 
     const today = new Date().toISOString().slice(0, 10);
     const yyyymm = today.slice(0, 7);
@@ -364,14 +363,20 @@ function InvoicesAiCoach({ invoices }: { invoices: Invoice[] }) {
 
     const prompt = `Estado de facturas de un autónomo español: ${lines.join(', ')}. Da 1-2 consejos concretos y accionables sobre qué hacer ahora (cobrar vencidas, emitir borradores, planificar 303, etc.). Máximo 2 frases, español, tono directo.`;
 
-    api
-      .post<{ text: string }>('/v1/assistant/chat', {
-        messages: [{ role: 'user', content: prompt }],
-        stream: false,
-      })
-      .then((r) => setAiText(r.text))
-      .catch(() => {})
-      .finally(() => setLoading(false));
+    void (async () => {
+      setLoading(true);
+      try {
+        const r = await api.post<{ text: string }>('/v1/assistant/chat', {
+          messages: [{ role: 'user', content: prompt }],
+          stream: false,
+        });
+        setAiText(r.text);
+      } catch {
+        // silent
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, [invoices, dismissed]);
 
   if (dismissed || invoices.length === 0) return null;

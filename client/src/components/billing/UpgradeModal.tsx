@@ -82,7 +82,7 @@ export function UpgradeModal({ open, onClose, currentPlan, suggestedPlan }: Upgr
     setLoadingPlan(plan);
     try {
       const { url } = await startCheckout({ plan, interval });
-      window.location.href = url;
+      window.location.assign(url);
     } catch (e) {
       if (e instanceof ApiError) {
         if (e.status === 503) {

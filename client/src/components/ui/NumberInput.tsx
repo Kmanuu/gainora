@@ -209,4 +209,5 @@ export default function NumberInput({
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export { format as formatNumberValue, parse as parseNumberValue, clamp as clampNumberValue };

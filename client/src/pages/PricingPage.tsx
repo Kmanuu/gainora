@@ -100,7 +100,7 @@ export default function PricingPage() {
     setLoadingPlan(plan);
     try {
       const { url } = await startCheckout({ plan, interval });
-      window.location.href = url;
+      window.location.assign(url);
     } catch (e) {
       if (e instanceof ApiError && e.status === 503) {
         setError('El servicio de pagos aún no está configurado en este entorno.');

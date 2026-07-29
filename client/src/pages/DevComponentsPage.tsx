@@ -41,6 +41,9 @@ import ButtonGroup from '@/components/ui/ButtonGroup';
 import SearchBox from '@/components/ui/SearchBox';
 import Combobox from '@/components/ui/Combobox';
 
+// Evaluated once at module load — avoids calling DEMO_NOW during render (react-hooks/purity).
+const DEMO_NOW = DEMO_NOW;
+
 export default function DevComponentsPage() {
   const [tab, setTab] = useState<string>('overview');
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -581,12 +584,12 @@ export default function DevComponentsPage() {
       >
         <div className="space-y-1.5 text-[13.5px] max-w-[400px]">
           {[
-            { label: 'Hace 30s', date: new Date(Date.now() - 30_000) },
-            { label: 'Hace 5 min', date: new Date(Date.now() - 5 * 60_000) },
-            { label: 'Hace 3 horas', date: new Date(Date.now() - 3 * 3600_000) },
-            { label: 'Ayer', date: new Date(Date.now() - 24 * 3600_000) },
-            { label: 'Mañana', date: new Date(Date.now() + 24 * 3600_000) },
-            { label: 'En 30 días', date: new Date(Date.now() + 30 * 24 * 3600_000) },
+            { label: 'Hace 30s', date: new Date(DEMO_NOW - 30_000) },
+            { label: 'Hace 5 min', date: new Date(DEMO_NOW - 5 * 60_000) },
+            { label: 'Hace 3 horas', date: new Date(DEMO_NOW - 3 * 3600_000) },
+            { label: 'Ayer', date: new Date(DEMO_NOW - 24 * 3600_000) },
+            { label: 'Mañana', date: new Date(DEMO_NOW + 24 * 3600_000) },
+            { label: 'En 30 días', date: new Date(DEMO_NOW + 30 * 24 * 3600_000) },
           ].map((row, i) => (
             <div key={i} className="flex justify-between">
               <span className="text-[var(--color-text-tertiary)]">{row.label}:</span>

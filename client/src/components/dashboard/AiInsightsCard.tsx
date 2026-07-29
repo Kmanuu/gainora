@@ -91,6 +91,7 @@ export default function AiInsightsCard() {
   const [data, setData] = useState<InsightsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   async function load(invalidate = false) {
     if (invalidate) setRefreshing(true);
@@ -128,7 +129,6 @@ export default function AiInsightsCard() {
   if (!data) return null;
 
   const colors = scoreColor(data.score);
-  const [showAll, setShowAll] = useState(false);
   const visibleInsights = showAll ? data.insights : data.insights.slice(0, 2);
 
   return (

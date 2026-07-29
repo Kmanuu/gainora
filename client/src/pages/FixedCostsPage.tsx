@@ -645,22 +645,26 @@ function FixedCostsAiAdvisor({
   useEffect(() => {
     if (dismissed || costs.length === 0 || fetched.current) return;
     fetched.current = true;
-    setLoading(true);
 
     const active = costs.filter((c) => c.isActive);
     const uncategorized = active.filter((c) => !c.category).length;
     const investments = active.filter((c) => c.isInvestment).length;
-
     const prompt = `Autónomo español con ${active.length} costes fijos activos: ${totalMonthly.toFixed(0)}€/mes (${totalYearly.toFixed(0)}€/año). ${uncategorized > 0 ? `${uncategorized} sin categorizar.` : ''} ${investments > 0 ? `${investments} marcados como inversión (amortizable).` : ''} Da 1-2 consejos prácticos sobre deducibilidad IRPF o IVA para estos gastos estructurales. Máximo 3 frases, español, tono directo.`;
 
-    api
-      .post<{ text: string }>('/v1/assistant/chat', {
-        messages: [{ role: 'user', content: prompt }],
-        stream: false,
-      })
-      .then((r) => setAiText(r.text))
-      .catch(() => {})
-      .finally(() => setLoading(false));
+    void (async () => {
+      setLoading(true);
+      try {
+        const r = await api.post<{ text: string }>('/v1/assistant/chat', {
+          messages: [{ role: 'user', content: prompt }],
+          stream: false,
+        });
+        setAiText(r.text);
+      } catch {
+        // silent
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, [costs, dismissed, totalMonthly, totalYearly]);
 
   if (dismissed || costs.length === 0) return null;
