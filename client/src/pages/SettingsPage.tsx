@@ -61,6 +61,7 @@ interface MeResponse {
     costingMode: CostingMode;
     reliabilityMinHours: number;
     taxCriterion?: 'ACCRUAL' | 'CASH';
+    activeClientsCount?: number;
   };
 }
 

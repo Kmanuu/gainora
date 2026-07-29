@@ -406,6 +406,10 @@ export interface CollectionsHealth {
   };
   totalPendingGross: number;
   totalPendingNet: number;
+  /** Importe pendiente vencido (>60 días). Calculado por el backend. */
+  overdueAmount?: number;
+  /** Número de cobros vencidos (>60 días). Calculado por el backend. */
+  overdueCount?: number;
 }
 
 export type DashboardRangeKey = 'week' | 'month' | 'quarter' | 'year' | 'custom';

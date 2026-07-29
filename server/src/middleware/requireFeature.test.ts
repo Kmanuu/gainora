@@ -1,5 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
 import { requireFeature, type ResolvedPlan, type PlanResolver } from './requireFeature';
+
+// requireFeature.ts importa prisma en el nivel de módulo para el resolver por
+// defecto. Los tests usan un planResolver inyectado, nunca tocan la DB real.
+vi.mock('../lib/prisma.js', () => ({ default: {} }));
 import type { Request, Response, NextFunction } from 'express';
 import type { Plan } from '../../../shared/features';
 
