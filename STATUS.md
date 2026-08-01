@@ -6,6 +6,42 @@
 
 ---
 
+## 🚨 Última Routine: 2026-08-01 — BUCLE CRÍTICO — ACCIÓN URGENTE REQUERIDA
+
+**Estado actual del repo (main, 2026-08-01 20:12 UTC):**
+
+- ❌ **Build cliente roto**: 18 errores TypeScript en main (AiInsightsCard, InvoiceAiReviewPanel, DashboardPage, SearchBox, SettingsPage, etc.)
+- ❌ **2 suites server rotas**: `idempotencyCleanupCron.test.ts` + `requireFeature.test.ts` — error `Cannot find module '.prisma/client/default'` (Prisma client no generado)
+- ✅ **1696 tests server pasan** (117/119 suites)
+- ✅ **66 tests client pasan** (8/8 suites)
+
+**El problema sistémico:**
+
+La routine lleva semanas en un bucle que no puede romper por sí sola:
+
+| Qué | Cuántos |
+|-----|---------|
+| PRs abiertas sin mergear | **30+** (desde 2026-06-24) |
+| Issues `needs-input` abiertas | **10** (incluyendo #139, #124, #122, #103, #101…) |
+| Semanas sin acción de Manuel en el repo | ~6 semanas |
+
+Muchas PRs intentan arreglar los **mismos** errores TypeScript y ESLint una y otra vez. Sin merge de las PRs más antiguas, las nuevas chocan con el mismo estado de main y el ciclo se repite.
+
+**Lo que NO tiene sentido hacer esta noche:**
+- Crear otra PR de fix TypeScript (ya hay 6 abiertas sobre esto: #138, #133, #131, #129, #128, #127)
+- Crear otra issue `needs-input` (ya hay 10 abiertas)
+- Crear más work sin que el trabajo acumulado sea revisado
+
+**Lo que NECESITAS hacer, Manuel:**
+
+1. **Abre GitHub y revisa las PRs abiertas** — empieza por la más reciente (#138) y cierra las obsoletas
+2. **Revisa los issues `needs-input`** — especialmente #139 (ayer) y #103 (hace 4 semanas)
+3. **Mergea o cierra el backlog** para desbloquear las routines
+
+**La routine para aquí. Sin acción tuya, cada noche que corra producirá más ruido sin valor.**
+
+---
+
 ## Meta del día (2026-05-21)
 
 🎯 **Audit 303/130 + sello 99.99% completo.** 10 PRs mergeadas (#17–#26). Todos los hallazgos cerrados con código + tests. Trazabilidad visual al usuario implementada. Módulo fiscal con sello de fiabilidad 99.99% **en los 5 criterios**.
