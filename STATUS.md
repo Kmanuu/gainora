@@ -6,7 +6,28 @@
 
 ---
 
-## 🚨 Última Routine: 2026-08-01 — BUCLE CRÍTICO — ACCIÓN URGENTE REQUERIDA
+## 🚨 Última Routine: 2026-08-06 — BUCLE CRÍTICO — SIN CAMBIOS DESDE 2026-08-01
+
+**Contexto:** Las routines llevan semanas generando PRs sobre el mismo main roto. Manuel no ha revisado el repo en ~11 semanas (desde mayo 2026).
+
+**Estado actual de main (2026-08-06):**
+- ❌ Build cliente roto: 18 errores TypeScript en varios archivos
+- ❌ 2 suites server rotas: `Cannot find module '.prisma/client/default'` (Prisma client no generado)
+- **50 PRs abiertas** sin mergear (de #80 a #138, desde 2026-06-04)
+- **10 issues `needs-input`** abiertas sin respuesta (desde 2026-05-28)
+- Sin commits nuevos útiles en main desde el 2026-08-01
+
+**Lo que se necesita de Manuel:**
+1. Abrir GitHub → revisar PRs → mergear #138 (la más reciente) → cerrar las obsoletas
+2. Revisar y cerrar los issues `needs-input` (#139, #124, #122, #103…)
+3. Con main verde, las routines podrán volver a aportar valor
+
+**Las routines NO crean nuevas PRs hasta que main sea revisado.** (ruido sin valor)
+**Se ha enviado notificación push.**
+
+---
+
+## 🚨 Routine 2026-08-01 — BUCLE CRÍTICO — ACCIÓN URGENTE REQUERIDA
 
 **Estado actual del repo (main, 2026-08-01 20:12 UTC):**
 
@@ -27,18 +48,10 @@ La routine lleva semanas en un bucle que no puede romper por sí sola:
 
 Muchas PRs intentan arreglar los **mismos** errores TypeScript y ESLint una y otra vez. Sin merge de las PRs más antiguas, las nuevas chocan con el mismo estado de main y el ciclo se repite.
 
-**Lo que NO tiene sentido hacer esta noche:**
-- Crear otra PR de fix TypeScript (ya hay 6 abiertas sobre esto: #138, #133, #131, #129, #128, #127)
-- Crear otra issue `needs-input` (ya hay 10 abiertas)
-- Crear más work sin que el trabajo acumulado sea revisado
-
-**Lo que NECESITAS hacer, Manuel:**
-
+**Lo que NECESITABAS hacer:**
 1. **Abre GitHub y revisa las PRs abiertas** — empieza por la más reciente (#138) y cierra las obsoletas
 2. **Revisa los issues `needs-input`** — especialmente #139 (ayer) y #103 (hace 4 semanas)
 3. **Mergea o cierra el backlog** para desbloquear las routines
-
-**La routine para aquí. Sin acción tuya, cada noche que corra producirá más ruido sin valor.**
 
 ---
 
