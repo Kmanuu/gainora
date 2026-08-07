@@ -6,6 +6,24 @@
 
 ---
 
+## 🚨 Última Routine: 2026-08-07 — DÍA 2 SIN ACCIÓN — SITUACIÓN IDÉNTICA
+
+**Resumen:** Sin cambios desde ayer. Manuel no ha revisado el repo. Routine no crea nuevas PRs (política activa). Sigue esperando revisión humana.
+
+**Estado a 2026-08-07:**
+- ❌ Build cliente roto (18 errores TypeScript en main)
+- ❌ 2 suites server rotas (Prisma client no generado)
+- **50 PRs abiertas** sin mergear (#80–#138, la más reciente: #138 `fix(types): build cliente verde`)
+- **10 issues `needs-input`** sin respuesta (#73, #101, #103, #107, #109, #118, #122, #124, #137, #139)
+- Routine DETENIDA: no genera más PRs hasta que main sea revisado
+
+**Acción requerida (igual que ayer):**
+1. Abrir GitHub → mergear o cerrar PRs empezando por #138
+2. Revisar issues `needs-input`, especialmente #139 (el bloqueo sistémico)
+3. Con main verde, las routines vuelven a aportar valor
+
+---
+
 ## 🚨 Última Routine: 2026-08-06 — BUCLE CRÍTICO — SIN CAMBIOS DESDE 2026-08-01
 
 **Contexto:** Las routines llevan semanas generando PRs sobre el mismo main roto. Manuel no ha revisado el repo en ~11 semanas (desde mayo 2026).
