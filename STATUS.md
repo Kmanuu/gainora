@@ -6,6 +6,16 @@
 
 ---
 
+## 🚨 Última Routine: 2026-08-19 — DÍA 14 SIN ACCIÓN — BUCLE CONTINÚA
+
+**Resumen:** Sin cambios desde hace 14 días. Manuel no ha revisado el repo. 93 PRs abiertas sin merge (más reciente #138), 10 issues `needs-input` sin respuesta. Main roto en el mismo SHA (`534fce8`) desde 2026-07-29. Routine sigue sin crear nuevas PRs (política activa). Se ha enviado notificación push.
+
+**Estado a 2026-08-19 (verificado via GitHub API):**
+- ❌ Build cliente roto (18 errores TypeScript — sin cambios desde 2026-07-25)
+- ❌ 2 suites server rotas (Prisma client no generado — sin cambios)
+
+---
+
 ## 🚨 Última Routine: 2026-08-18 — DÍA 13 SIN ACCIÓN — BUCLE CONTINÚA
 
 **Resumen:** Sin cambios desde hace 13 días. Manuel no ha revisado el repo. 93 PRs abiertas sin merge (más reciente #138), 10 issues `needs-input` sin respuesta. Main roto en el mismo SHA (`03f593a`) desde 2026-07-29. Routine sigue sin crear nuevas PRs (política activa). Se ha enviado notificación push.
