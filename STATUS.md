@@ -6,6 +6,25 @@
 
 ---
 
+## 🚨 Última Routine: 2026-09-14 — DÍA 39 SIN ACCIÓN — BUCLE CONTINÚA
+
+**Resumen:** Sin cambios desde hace 39 días. Manuel no ha revisado el repo. 93 PRs abiertas sin merge (más reciente #138), 10 issues `needs-input` sin respuesta. Main roto (confirmado: 18 errores TS verificados en esta sesión). Routine sigue sin crear nuevas PRs (política activa). Notificación push enviada.
+
+**Estado a 2026-09-14 (sin cambios desde 2026-07-29):**
+- ❌ Build cliente roto (18 errores TypeScript — verificados en esta sesión)
+- ❌ 2 suites server rotas (Prisma client no generado — sin cambios)
+- **93 PRs abiertas** sin mergear (#16–#138, más reciente: #138 `fix(types): build cliente verde` del 2026-07-29)
+- **10 issues `needs-input`** sin respuesta (#73, #101, #103, #107, #109, #118, #122, #124, #137, #139)
+- Routine DETENIDA: no genera más PRs hasta que main sea revisado
+
+**⚠️ DÍA 39 — 6 SEMANAS SIN REVISIÓN — ACCIÓN CRÍTICA REQUERIDA:**
+1. Abrir GitHub → mergear **#138** primero (arregla build + 18 errores TS + 2 suites)
+2. Después **#134** (mock Prisma en tests), luego el resto cronológicamente
+3. Revisar issues `needs-input`, especialmente **#139** (bloqueo sistémico)
+4. Con main verde, las routines vuelven a aportar valor inmediatamente
+
+---
+
 ## 🚨 Última Routine: 2026-09-13 — DÍA 38 SIN ACCIÓN — BUCLE CONTINÚA
 
 **Resumen:** Sin cambios desde hace 38 días. Manuel no ha revisado el repo. 93 PRs abiertas sin merge (más reciente #138), 10 issues `needs-input` sin respuesta. Main roto (mismos 18 errores TS + 2 suites server rotas). Routine sigue sin crear nuevas PRs (política activa). Se ha enviado notificación push.
