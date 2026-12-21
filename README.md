@@ -6,7 +6,9 @@
 </p>
 
 <p align="center">
-  <a href="https://gainora.vercel.app"><b>Ver la demo en vivo</b></a>
+  <a href="https://gainora.vercel.app/login"><b>Ver la demo en vivo</b></a><br>
+  Usuario: <code>demo@gainora.app</code> · Contraseña: <code>GainoraDemo2026</code><br>
+  <sub>Cuenta de prueba con datos ficticios ya cargados. La primera carga puede tardar unos 50 segundos.</sub>
 </p>
 
 <p align="center">

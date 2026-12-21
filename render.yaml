@@ -15,7 +15,7 @@ services:
     region: frankfurt
     branch: main
     buildCommand: cd server && npm ci --include=dev && npm run build
-    startCommand: cd server && npx prisma db push --accept-data-loss && node $(ls dist/server.js dist/server/src/server.js 2>/dev/null | head -1)
+    startCommand: cd server && npx prisma db push --accept-data-loss && (npx tsx prisma/demo-account.ts || true) && node $(ls dist/server.js dist/server/src/server.js 2>/dev/null | head -1)
     healthCheckPath: /api/health/live
     envVars:
       - key: NODE_VERSION
