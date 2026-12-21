@@ -742,8 +742,11 @@ const Hero = () => {
           opacity: 0,
         }}
       >
-        <Btn primary onClick={() => navigate('/register')}>
-          Empezar gratis — es gratis de verdad <Ic n="arrow" c="#FFFFFF" s={16} />
+        <Btn primary onClick={() => navigate('/login')}>
+          Probar la demo, sin registrarte <Ic n="arrow" c="#FFFFFF" s={16} />
+        </Btn>
+        <Btn onClick={() => navigate('/register')}>
+          Crear mi empresa gratis
         </Btn>
         <Btn onClick={() => document.querySelector('#ai')?.scrollIntoView({ behavior: 'smooth' })}>
           Ver GainoraAI <Ic n="arrowDown" c={BRAND.text} s={15} />
