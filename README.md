@@ -71,7 +71,7 @@ tests/    Pruebas de carga
 .github/  Workflows de CI
 ```
 
-Despliegue: frontend en **Vercel**, API y base de datos en **Railway**.
+Despliegue: frontend en **Vercel**, API y base de datos PostgreSQL en **Render** (plan gratuito, definido en [`render.yaml`](render.yaml)). La API se duerme si nadie la usa: la primera carga puede tardar unos 50 segundos.
 
 ## Calidad
 
