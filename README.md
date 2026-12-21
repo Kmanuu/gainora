@@ -68,16 +68,16 @@ client/   SPA: React 19 + Vite + TypeScript + Tailwind 4 + React Router 7
 server/   API REST: Node 22 + Express 5 + Prisma 7 + PostgreSQL 16
 shared/   Tipos y utilidades compartidas entre cliente y servidor
 tests/    Pruebas de carga
-.github/  CI: lint, tipos y tests en cada push
+.github/  Workflows de CI
 ```
 
 Despliegue: frontend en **Vercel**, API y base de datos en **Railway**.
 
 ## Calidad
 
-- TypeScript en modo `strict`, sin errores.
+- TypeScript en modo `strict` en cliente y servidor.
 - Tests unitarios y de integración con **Vitest** en el servidor y E2E con **Playwright** en el cliente.
-- Integración continua con GitHub Actions y hooks de Husky antes de cada commit.
+- Integración continua con GitHub Actions (lint, tipos y tests) y hooks de Husky antes de cada commit.
 
 ## Puesta en marcha local
 
@@ -112,7 +112,7 @@ cd client && npx playwright test  # E2E
 
 ## Cómo se ha hecho
 
-Diseño, arquitectura y decisiones son míos. Parte del código se ha escrito con asistentes de IA (Claude Code), revisando, probando y corrigiendo lo que generan; por eso el repo da tanta importancia a los tests y al tipado estricto.
+Lo he dirigido yo: qué construir, la arquitectura, el modelo de datos y la revisión de cada cambio. Buena parte del código la ha escrito Claude Code bajo mi supervisión, y mi trabajo ha sido definir las tareas, leer y probar lo que genera y corregirlo. Por eso el repo da tanta importancia a los tests y al tipado estricto: son la forma de comprobar que el código generado hace lo que debe.
 
 ## Autor
 
