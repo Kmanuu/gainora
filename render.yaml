@@ -1,0 +1,36 @@
+# Despliegue gratuito de la API de Gainora en Render (Blueprint).
+# Render crea la base de datos y genera JWT_SECRET; no hay secretos en este archivo.
+databases:
+  - name: gainora-db
+    plan: free
+    region: frankfurt
+    databaseName: gainora
+    user: gainora
+
+services:
+  - type: web
+    name: gainora-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: cd server && npm ci --include=dev && npm run build
+    startCommand: cd server && npm start
+    healthCheckPath: /api/health/live
+    envVars:
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_URL
+        value: https://gainora.vercel.app
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gainora-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 15m
+      - key: REFRESH_TOKEN_EXPIRES_IN
+        value: 7d
