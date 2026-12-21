@@ -55,6 +55,25 @@ export default function LoginPage() {
     }
   }
 
+
+  // Cuenta pública de demostración (datos ficticios).
+  const DEMO = { email: 'demo@gainora.app', password: 'GainoraDemo2026' };
+
+  async function handleDemo() {
+    setForm(DEMO);
+    setLoading(true);
+    setError('');
+    try {
+      await login(DEMO);
+      toast('success', 'Sesión iniciada con la cuenta demo');
+      navigate('/dashboard');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Error al iniciar sesión');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#050A14] px-4 py-12 relative overflow-hidden font-['Inter',sans-serif]">
       {/* Aurora background - Consistent with Landing */}
@@ -109,6 +128,27 @@ export default function LoginPage() {
               <p className="text-[14px] text-[#6B7280] mt-2 font-medium">
                 Accede a tu panel de rentabilidad
               </p>
+            </div>
+
+            {/* Demo pública */}
+            <div className="mb-6 rounded-xl border border-sky-400/30 bg-sky-400/10 p-4 text-sm text-slate-200">
+              <p className="font-semibold text-white">¿Quieres probarla? Entra con la cuenta demo</p>
+              <p className="mt-1 text-slate-300">
+                Usuario: <span className="font-mono text-white">demo@gainora.app</span>
+                <br />
+                Contraseña: <span className="font-mono text-white">GainoraDemo2026</span>
+              </p>
+              <p className="mt-1 text-xs text-slate-400">
+                Datos ficticios ya cargados. La primera carga puede tardar unos 50 segundos.
+              </p>
+              <button
+                type="button"
+                onClick={handleDemo}
+                disabled={loading}
+                className="mt-3 w-full rounded-lg bg-sky-500 px-4 py-2.5 font-semibold text-white transition hover:bg-sky-400 disabled:opacity-60"
+              >
+                {loading ? 'Entrando…' : 'Entrar con la demo'}
+              </button>
             </div>
 
             {/* Form */}
