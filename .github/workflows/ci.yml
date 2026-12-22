@@ -16,7 +16,7 @@ env:
 jobs:
   lint-client:
     name: Lint client
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,7 +33,7 @@ jobs:
 
   test-server:
     name: Test server (Vitest + Postgres)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16-alpine
@@ -80,7 +80,7 @@ jobs:
 
   test-client:
     name: Test client (Vitest)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -97,7 +97,7 @@ jobs:
 
   build-client:
     name: Build client
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [lint-client, test-client]
     steps:
       - uses: actions/checkout@v4
@@ -117,7 +117,7 @@ jobs:
 
   e2e:
     name: E2E (Playwright)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [build-client, test-server]
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     services:
