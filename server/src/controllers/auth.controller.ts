@@ -17,7 +17,7 @@ function signTokens(payload: JwtPayload) {
   const accessToken = jwt.sign(payload, env.JWT_SECRET, {
     expiresIn: env.JWT_EXPIRES_IN as any,
   });
-  const refreshToken = jwt.sign(payload, env.JWT_SECRET, {
+  const refreshToken = jwt.sign({ ...payload, type: 'refresh' }, env.JWT_SECRET, {
     expiresIn: env.REFRESH_TOKEN_EXPIRES_IN as any,
   });
   return { accessToken, refreshToken };
@@ -158,15 +158,24 @@ export async function refreshToken(req: Request, res: Response) {
     throw new AppError(400, 'Token requerido');
   }
 
+  let payload: JwtPayload;
   try {
-    const payload = jwt.verify(token, env.JWT_SECRET) as JwtPayload;
-    const tokens = signTokens({
-      userId: payload.userId,
-      tenantId: payload.tenantId,
-      role: payload.role,
-    });
-    res.json(tokens);
+    payload = jwt.verify(token, env.JWT_SECRET) as JwtPayload;
   } catch {
     throw new AppError(401, 'Refresh token inválido');
   }
+  if (payload.type !== 'refresh') {
+    throw new AppError(401, 'Refresh token inválido');
+  }
+
+  // El rol se lee de la BD, no del token: si a alguien le quitan permisos o
+  // le desactivan la cuenta, deja de poder renovar en cuanto caduca el acceso.
+  const user = await prisma.user.findFirst({
+    where: { id: payload.userId, tenantId: payload.tenantId, isActive: true },
+    select: { id: true, tenantId: true, role: true },
+  });
+  if (!user?.tenantId) {
+    throw new AppError(401, 'Refresh token inválido');
+  }
+  res.json(signTokens({ userId: user.id, tenantId: user.tenantId, role: user.role }));
 }

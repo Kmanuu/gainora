@@ -8,6 +8,13 @@
 
 const BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? '/api';
 
+/** Despierta la API al abrir la web. El plan gratuito de Render la duerme sin
+ *  uso y tarda alrededor de un minuto en arrancar; así ese tiempo corre
+ *  mientras el visitante lee la portada. Si falla, no pasa nada. */
+export function wakeApi(): void {
+  void fetch(`${BASE_URL}/health/live`).catch(() => undefined);
+}
+
 // ---------------------------------------------------------------------------
 // Error tipado
 // ---------------------------------------------------------------------------

@@ -2,7 +2,7 @@
 // LoginPage.tsx — Inicio de sesión estilo Gainora (Premium Dark)
 // ============================================================================
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { GainoraMark } from '@/components/brand/GainoraLogo';
@@ -20,6 +20,17 @@ export default function LoginPage() {
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [slow, setSlow] = useState(false);
+
+  // Si la entrada tarda más de 4 s, el servidor gratuito estaba dormido: se avisa.
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setTimeout(() => setSlow(true), 4000);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [loading]);
 
   function handleChange(field: keyof typeof form) {
     return (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -139,7 +150,7 @@ export default function LoginPage() {
                 Contraseña: <span className="font-mono text-white">GainoraDemo2026</span>
               </p>
               <p className="mt-1 text-xs text-slate-400">
-                Datos ficticios ya cargados. La primera carga puede tardar unos 50 segundos.
+                Datos ficticios ya cargados. Si el servidor estaba dormido, la primera entrada tarda alrededor de un minuto.
               </p>
               <button
                 type="button"
@@ -147,7 +158,7 @@ export default function LoginPage() {
                 disabled={loading}
                 className="mt-3 w-full rounded-lg bg-sky-500 px-4 py-2.5 font-semibold text-white transition hover:bg-sky-400 disabled:opacity-60"
               >
-                {loading ? 'Entrando…' : 'Entrar con la demo'}
+                {loading ? (slow ? 'Despertando el servidor gratuito, un momento…' : 'Entrando…') : 'Entrar con la demo'}
               </button>
             </div>
 

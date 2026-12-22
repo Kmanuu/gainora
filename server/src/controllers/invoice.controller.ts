@@ -659,10 +659,14 @@ export async function issueInvoice(req: Request, res: Response) {
     });
     const number = reserved.nextNumber - 1;
     const issueDate = new Date();
-    await tx.invoice.update({
-      where: { id: id as string },
+    // El estado se vuelve a comprobar aquí dentro: si llegan dos peticiones a la
+    // vez, la segunda espera al bloqueo de la serie, no encuentra el borrador y
+    // se deshace entera, sin gastar número.
+    const claimed = await tx.invoice.updateMany({
+      where: { id: id as string, tenantId, status: 'DRAFT' },
       data: { number, status: 'ISSUED', issueDate },
     });
+    if (claimed.count === 0) throw new AppError(409, 'La factura ya está emitida.');
     await applyHashChain(tx, id as string, {
       seriesId: existing.seriesId,
       seriesCode: reserved.code,

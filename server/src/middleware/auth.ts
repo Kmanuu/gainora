@@ -8,6 +8,8 @@ export interface JwtPayload {
   userId: string;
   tenantId: string;
   role: string;
+  /** Solo en el token de renovación: así no sirve como token de acceso. */
+  type?: 'refresh';
 }
 
 declare global {
@@ -27,6 +29,7 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction) {
   try {
     const token = header.slice(7);
     const payload = jwt.verify(token, env.JWT_SECRET) as JwtPayload;
+    if (payload.type === 'refresh') throw new Error('Token de renovación usado como acceso');
     req.user = payload;
     next();
   } catch {
