@@ -35,6 +35,8 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
   // tienen un tenant que configurar — heredan del OWNER.
   useEffect(() => {
     if (user?.role !== 'OWNER') return;
+    // La cuenta demo ya viene configurada: el asistente taparía la app.
+    if (user.email === 'demo@gainora.app') return;
     const done = localStorage.getItem(STORAGE_KEY);
     if (!done) {
       const t = setTimeout(() => {
@@ -43,7 +45,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
       }, 800);
       return () => clearTimeout(t);
     }
-  }, [user?.role]);
+  }, [user?.role, user?.email]);
 
   const open = useCallback((flow: FlowType = 'main') => {
     setCurrentStep(0);

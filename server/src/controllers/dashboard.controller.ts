@@ -542,6 +542,8 @@ export async function getCollectionsHealth(
     const buckets = { d0_30: 0, d30_60: 0, d60_90: 0, d90_plus: 0 };
     let totalPendingGross = 0;
     let totalPendingNet = 0;
+    let overdueAmount = 0;
+    let overdueCount = 0;
 
     for (const p of payments) {
       if (p.status === 'PAID') continue;
@@ -558,6 +560,12 @@ export async function getCollectionsHealth(
 
       totalPendingGross += remaining;
       totalPendingNet += netRemaining;
+
+      // Vencido = el periodo facturado ya terminó y sigue sin cobrarse entero
+      if (new Date(p.periodEnd) < now) {
+        overdueAmount += remaining;
+        overdueCount++;
+      }
 
       if (ageDays < 30) buckets.d0_30 += remaining;
       else if (ageDays < 60) buckets.d30_60 += remaining;
@@ -577,6 +585,8 @@ export async function getCollectionsHealth(
           d60_90: round2(buckets.d60_90),
           d90_plus: round2(buckets.d90_plus),
         },
+        overdueAmount: round2(overdueAmount),
+        overdueCount,
         totalPendingGross: round2(totalPendingGross),
         totalPendingNet: round2(totalPendingNet),
       },

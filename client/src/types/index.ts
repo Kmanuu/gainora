@@ -404,6 +404,9 @@ export interface CollectionsHealth {
     d60_90: number;
     d90_plus: number;
   };
+  /** Importe pendiente con fecha de vencimiento ya pasada. */
+  overdueAmount: number;
+  overdueCount: number;
   totalPendingGross: number;
   totalPendingNet: number;
 }

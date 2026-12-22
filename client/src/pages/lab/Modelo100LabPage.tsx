@@ -85,7 +85,9 @@ Dame 1-2 consejos accionables para optimizar mi IRPF el próximo año o reducir 
             ['Edad', age, setAge, 'años'],
           ].map(([label, val, setter, suffix]) => (
             <div key={label as string} className="flex items-center justify-between gap-3">
-              <span className="text-[13px] text-[var(--color-text-secondary)]">{label}</span>
+              <span className="text-[13px] text-[var(--color-text-secondary)]">
+                {label as string}
+              </span>
               <NumberInput
                 value={val as number}
                 onChange={setter as (v: number) => void}

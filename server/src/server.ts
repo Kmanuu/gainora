@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { demoGuard } from './middleware/demoGuard.js';
 import { healthHandler, livenessHandler } from './lib/health.js';
 import { initSentry } from './lib/sentry.js';
 import { apiLimiter, tenantWriteLimiter } from './middleware/rateLimit.js';
@@ -62,6 +63,8 @@ app.use('/api/v1', apiLimiter);
 // vía req.user.tenantId, así que el orden importa: este limiter se
 // engancha aquí pero `skip()` ignora requests sin tenantId.
 app.use('/api/v1', tenantWriteLimiter);
+// La cuenta demo pública no puede borrar ni cambiar credenciales.
+app.use('/api/v1', demoGuard);
 
 // --- Rutas ---
 app.use('/api/auth', authRoutes);

@@ -15,6 +15,7 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { requireAuth } from '../middleware/auth.js';
+import { loadTenant } from '../middleware/tenantContext.js';
 import { validate } from '../middleware/validate.js';
 import { complete, completeStream, isConfigured, getModelName } from '../services/llm/provider.js';
 import { buildAssistantSystem } from '../services/llm/promptBuilder.js';
@@ -86,10 +87,9 @@ const reviewInvoiceSchema = z.object({
 // GET /starters — sugerencias contextuales personalizadas
 // ---------------------------------------------------------------------------
 
-router.get('/starters', requireAuth, async (req: Request, res: Response) => {
-  const user = req.user as { id?: string } | undefined;
-  const userId = user?.id ?? 'anonymous';
-  const tenantId = (req as Request & { tenant?: { id?: string } }).tenant?.id;
+router.get('/starters', requireAuth, loadTenant, async (req: Request, res: Response) => {
+  const userId = req.user?.userId ?? 'anonymous';
+  const tenantId = req.tenant?.id;
 
   const ctx = tenantId ? await buildTenantAiContext(tenantId, userId) : {};
 
@@ -101,7 +101,7 @@ router.get('/starters', requireAuth, async (req: Request, res: Response) => {
 // GET /status
 // ---------------------------------------------------------------------------
 
-router.get('/status', requireAuth, (_req: Request, res: Response) => {
+router.get('/status', requireAuth, loadTenant, (_req: Request, res: Response) => {
   res.json({
     configured: isConfigured(),
     model: getModelName(),
@@ -113,8 +113,8 @@ router.get('/status', requireAuth, (_req: Request, res: Response) => {
 // GET /alerts — alertas proactivas de negocio
 // ---------------------------------------------------------------------------
 
-router.get('/alerts', requireAuth, async (req: Request, res: Response) => {
-  const tenantId = (req as Request & { tenant?: { id?: string } }).tenant?.id;
+router.get('/alerts', requireAuth, loadTenant, async (req: Request, res: Response) => {
+  const tenantId = req.tenant?.id;
   if (!tenantId) {
     res.status(400).json({ error: 'Tenant no identificado' });
     return;
@@ -131,9 +131,9 @@ router.get('/alerts', requireAuth, async (req: Request, res: Response) => {
 // GET /tax-explain — narración IA del resumen fiscal trimestral
 // ---------------------------------------------------------------------------
 
-router.get('/tax-explain', requireAuth, async (req: Request, res: Response) => {
-  const tenantId = (req as Request & { tenant?: { id?: string; plan?: string } }).tenant?.id;
-  const plan = (req as Request & { tenant?: { plan?: string } }).tenant?.plan ?? 'STARTER';
+router.get('/tax-explain', requireAuth, loadTenant, async (req: Request, res: Response) => {
+  const tenantId = req.tenant?.id;
+  const plan = req.tenant?.plan ?? 'STARTER';
 
   if (!tenantId) {
     res.status(400).json({ error: 'Tenant no identificado' });
@@ -170,37 +170,42 @@ router.get('/tax-explain', requireAuth, async (req: Request, res: Response) => {
 // GET /client/:clientId/analysis — análisis IA de un cliente específico
 // ---------------------------------------------------------------------------
 
-router.get('/client/:clientId/analysis', requireAuth, async (req: Request, res: Response) => {
-  const tenantId = (req as Request & { tenant?: { id?: string } }).tenant?.id;
-  if (!tenantId) {
-    res.status(400).json({ error: 'Tenant no identificado' });
-    return;
-  }
-
-  const clientId = String(req.params.clientId ?? '');
-  if (!clientId) {
-    res.status(400).json({ error: 'clientId requerido' });
-    return;
-  }
-
-  try {
-    const analysis = await analyzeClient(tenantId, clientId);
-    if (!analysis) {
-      res.status(404).json({ error: 'Cliente no encontrado' });
+router.get(
+  '/client/:clientId/analysis',
+  requireAuth,
+  loadTenant,
+  async (req: Request, res: Response) => {
+    const tenantId = req.tenant?.id;
+    if (!tenantId) {
+      res.status(400).json({ error: 'Tenant no identificado' });
       return;
     }
-    res.json(analysis);
-  } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : 'Error al analizar' });
-  }
-});
+
+    const clientId = String(req.params.clientId ?? '');
+    if (!clientId) {
+      res.status(400).json({ error: 'clientId requerido' });
+      return;
+    }
+
+    try {
+      const analysis = await analyzeClient(tenantId, clientId);
+      if (!analysis) {
+        res.status(404).json({ error: 'Cliente no encontrado' });
+        return;
+      }
+      res.json(analysis);
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Error al analizar' });
+    }
+  },
+);
 
 // ---------------------------------------------------------------------------
 // GET /insights — análisis IA del negocio (30 min caché)
 // ---------------------------------------------------------------------------
 
-router.get('/insights', requireAuth, async (req: Request, res: Response) => {
-  const tenantId = (req as Request & { tenant?: { id?: string } }).tenant?.id;
+router.get('/insights', requireAuth, loadTenant, async (req: Request, res: Response) => {
+  const tenantId = req.tenant?.id;
   if (!tenantId) {
     res.status(400).json({ error: 'Tenant no identificado' });
     return;
@@ -228,74 +233,77 @@ router.get('/insights', requireAuth, async (req: Request, res: Response) => {
 // POST /chat — chat con contexto real del tenant
 // ---------------------------------------------------------------------------
 
-router.post('/chat', requireAuth, validate(chatSchema), async (req: Request, res: Response) => {
-  const user = req.user as { id?: string; tenantId?: string; fullName?: string } | undefined;
-  const userId = user?.id ?? 'anonymous';
-  const tenantId = (req as Request & { tenant?: { id?: string; plan?: string } }).tenant?.id;
-  const plan = (req as Request & { tenant?: { plan?: string } }).tenant?.plan ?? 'STARTER';
+router.post(
+  '/chat',
+  requireAuth,
+  loadTenant,
+  validate(chatSchema),
+  async (req: Request, res: Response) => {
+    const userId = req.user?.userId ?? 'anonymous';
+    const tenantId = req.tenant?.id;
+    const plan = req.tenant?.plan ?? 'STARTER';
 
-  const rate = checkRate(userId, plan);
-  if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Has alcanzado el límite diario de consultas de tu plan.',
-      remaining: 0,
-      limit: rate.limit,
-      resetAt: new Date(rate.resetAt).toISOString(),
-      upgradeHint:
-        plan === 'STARTER' || plan === 'FREE'
-          ? 'Mejora a Essential (20/día) o Pro (200/día) desde `/ajustes/plan`.'
-          : undefined,
-    });
-    return;
-  }
-
-  const { messages, stream } = req.body as z.infer<typeof chatSchema>;
-
-  // Construir contexto dinámico del tenant (degradación graciosa si la BD falla)
-  const tenantCtx = tenantId
-    ? await buildTenantAiContext(tenantId, userId)
-    : { userName: user?.fullName };
-
-  const systemPrompt = buildAssistantSystem(tenantCtx);
-
-  recordHit(userId, plan);
-
-  if (stream) {
-    res.setHeader('Content-Type', 'text/event-stream');
-    res.setHeader('Cache-Control', 'no-cache');
-    res.setHeader('Connection', 'keep-alive');
-    try {
-      for await (const chunk of completeStream({ systemPrompt, messages })) {
-        res.write(`data: ${JSON.stringify({ text: chunk })}\n\n`);
-      }
-      res.write('data: [DONE]\n\n');
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'error';
-      res.write(`data: ${JSON.stringify({ error: msg })}\n\n`);
-    } finally {
-      res.end();
-    }
-    return;
-  }
-
-  try {
-    const result = await complete({ systemPrompt, messages });
-    res.json({
-      text: result.text,
-      model: result.model,
-      isMock: result.isMock,
-      tokensIn: result.tokensIn,
-      tokensOut: result.tokensOut,
-      rateLimit: {
-        remaining: rate.remaining - 1,
+    const rate = checkRate(userId, plan);
+    if (!rate.allowed) {
+      res.status(429).json({
+        error: 'Has alcanzado el límite diario de consultas de tu plan.',
+        remaining: 0,
         limit: rate.limit,
         resetAt: new Date(rate.resetAt).toISOString(),
-      },
-    });
-  } catch (err) {
-    res.status(500).json({ error: err instanceof Error ? err.message : 'Error LLM' });
-  }
-});
+        upgradeHint:
+          plan === 'STARTER' || plan === 'FREE'
+            ? 'Mejora a Essential (20/día) o Pro (200/día) desde `/ajustes/plan`.'
+            : undefined,
+      });
+      return;
+    }
+
+    const { messages, stream } = req.body as z.infer<typeof chatSchema>;
+
+    // Construir contexto dinámico del tenant (degradación graciosa si la BD falla)
+    const tenantCtx = tenantId ? await buildTenantAiContext(tenantId, userId) : {};
+
+    const systemPrompt = buildAssistantSystem(tenantCtx);
+
+    recordHit(userId, plan);
+
+    if (stream) {
+      res.setHeader('Content-Type', 'text/event-stream');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Connection', 'keep-alive');
+      try {
+        for await (const chunk of completeStream({ systemPrompt, messages })) {
+          res.write(`data: ${JSON.stringify({ text: chunk })}\n\n`);
+        }
+        res.write('data: [DONE]\n\n');
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'error';
+        res.write(`data: ${JSON.stringify({ error: msg })}\n\n`);
+      } finally {
+        res.end();
+      }
+      return;
+    }
+
+    try {
+      const result = await complete({ systemPrompt, messages });
+      res.json({
+        text: result.text,
+        model: result.model,
+        isMock: result.isMock,
+        tokensIn: result.tokensIn,
+        tokensOut: result.tokensOut,
+        rateLimit: {
+          remaining: rate.remaining - 1,
+          limit: rate.limit,
+          resetAt: new Date(rate.resetAt).toISOString(),
+        },
+      });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Error LLM' });
+    }
+  },
+);
 
 // ---------------------------------------------------------------------------
 // POST /review-invoice — revisión IA de una factura borrador
@@ -304,11 +312,11 @@ router.post('/chat', requireAuth, validate(chatSchema), async (req: Request, res
 router.post(
   '/review-invoice',
   requireAuth,
+  loadTenant,
   validate(reviewInvoiceSchema),
   async (req: Request, res: Response) => {
-    const user = req.user as { id?: string } | undefined;
-    const userId = user?.id ?? 'anonymous';
-    const plan = (req as Request & { tenant?: { plan?: string } }).tenant?.plan ?? 'STARTER';
+    const userId = req.user?.userId ?? 'anonymous';
+    const plan = req.tenant?.plan ?? 'STARTER';
 
     const rate = checkRate(userId + ':review', plan);
     if (!rate.allowed) {
@@ -325,7 +333,7 @@ router.post(
 
     // Leer configuración IRPF del tenant para enriquecer la revisión
     let tenantConfiguredIrpfRate: number | undefined;
-    const tenantId = (req as Request & { tenant?: { id?: string } }).tenant?.id;
+    const tenantId = req.tenant?.id;
     if (tenantId) {
       try {
         const ctx = await buildTenantAiContext(tenantId);

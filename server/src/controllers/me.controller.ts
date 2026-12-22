@@ -46,7 +46,9 @@ export async function getMe(req: Request, res: Response) {
     },
   });
 
-  res.json({ user, tenant });
+  const activeClientsCount = await prisma.client.count({ where: { tenantId } });
+
+  res.json({ user, tenant: tenant ? { ...tenant, activeClientsCount } : null });
 }
 
 // ---------------------------------------------------------------------------
